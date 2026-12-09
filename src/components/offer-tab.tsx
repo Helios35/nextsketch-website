@@ -1,4 +1,4 @@
-import type { ServiceSlug } from "@/lib/types";
+import type { ServiceSlug, StepNumber } from "@/lib/types";
 
 /**
  * The offer tab — decision-log **#67**. Each offering carries its own
@@ -42,17 +42,34 @@ const TAB_COLOUR: Record<ServiceSlug, string> = {
   product: "bg-done",
 };
 
-export function OfferTab({
-  offer,
-  className,
-}: {
-  offer: ServiceSlug;
-  className: string;
-}) {
+/**
+ * **A step's tab (#85, V4 unit 04).** The V4 boards put the same tab on
+ * each step's tier, in the step's own colour (`step-1`, `step-2`,
+ * `step-3`), beside the step's caption and name, so the tab takes a
+ * `step` in place of an `offer` rather than being copied. One mark per
+ * step (#80): a tab on the card's hairline, and the small square
+ * (`StepMark`) beside its caption.
+ */
+const STEP_TAB_COLOUR: Record<StepNumber, string> = {
+  1: "bg-step-1",
+  2: "bg-step-2",
+  3: "bg-step-3",
+};
+
+export function OfferTab(
+  props: { className: string } & (
+    | { offer: ServiceSlug; step?: never }
+    | { step: StepNumber; offer?: never }
+  ),
+) {
+  const colour =
+    props.step !== undefined
+      ? STEP_TAB_COLOUR[props.step]
+      : TAB_COLOUR[props.offer];
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute -top-px h-0.5 w-10 rounded-full ${TAB_COLOUR[offer]} ${className}`}
+      className={`pointer-events-none absolute -top-px h-0.5 w-10 rounded-full ${colour} ${props.className}`}
     />
   );
 }
