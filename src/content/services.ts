@@ -1,7 +1,6 @@
-import type { QuickNeed } from "@/content/modal";
 import { stepOf } from "@/content/steps";
 import { serviceRoute } from "@/lib/types";
-import type { Service, ServiceSlug } from "@/lib/types";
+import type { Service, ServiceSlug, StepNumber } from "@/lib/types";
 
 /**
  * The two offerings — decision-log **#53** (2026-10-15). Agentic System
@@ -87,19 +86,20 @@ export const PRICES = {
 } as const satisfies Record<ServiceSlug, { monthly: string }>;
 
 /**
- * Offering slug -> the quick-door need its CTAs preselect.
+ * Offering slug -> the step its CTAs pick in the call form (decision-log
+ * #82, V4). The name is the old one ("need": the quick door's "What do
+ * you need?" until #82); the value is now a `StepNumber`.
  *
- * Typed to `QuickNeed`, the door's own options, so a card, tier or
- * block can never preselect a value the door does not show. Every CTA
- * on `/services/product` reads the `product` entry: Build from scratch,
- * Finish what someone started and Ongoing product support are three ways
- * into one offering, and the door offers that offering once. Display
- * slugs are kebab-case (§8) and payload values snake_case (§3), so the
- * mapping stays spelled out.
+ * **Both offerings pick Step 3, Agentic Systems** (Nate's call, V4
+ * unit 02): both old service routes redirect to Step 3 in unit 05,
+ * where building and finishing products now live (call O1, O4). Every
+ * CTA on the home cards, `/pricing`'s tiers and both service routes
+ * reads this map, so they all agree. It retires with its last reader in
+ * V4 units 04 to 06.
  */
-export const SERVICE_NEED: Record<ServiceSlug, QuickNeed> = {
-  "agentic-system": "agentic",
-  product: "new_product",
+export const SERVICE_NEED: Record<ServiceSlug, StepNumber> = {
+  "agentic-system": 3,
+  product: 3,
 };
 
 /**

@@ -1,20 +1,83 @@
+import { stepCaption } from "@/content/steps";
 import type {
   AUTHORITY_VALUES,
   EXPLORING,
   ProjectType,
   READINESS_VALUES,
+  StepChoice,
   VALIDATION_VALUES,
 } from "@/lib/schema";
+import type { StepNumber } from "@/lib/types";
 
 /**
  * Qualification modal copy and answer options.
  *
+ * **Since decision-log #82 (V4) the modal is one short call form**,
+ * `MODAL_CALL` below: which step, name, work email, company and an
+ * optional note, saved first, then the visitor picks a time (unit 03).
+ * The email-first form's step 1 (`MODAL_QUICK`), its step 2 questions
+ * (`MODAL_QUESTIONS`, `MODAL_STEP2`, `MODAL_CONTACT`,
+ * `MODAL_CONTACT_HEADING`, `MODAL_PROGRESS`) and the off-ramp
+ * (`MODAL_OFF_RAMP`) are DORMANT: on disk, unused, kept because the
+ * Sheet's older rows hold their labels.
+ *
  * Question text per docs/05-business-rules.md §1; label→payload
  * mapping per docs/06-taxonomy.md §3 — builders never invent
- * alternate values. The questions are step 2 of the email-first modal
- * (decision-log #65): every one optional. "exploring" routes to the
- * off-ramp's ending (Rule 2.1) and, since #65, is recorded on the lead.
+ * alternate values.
  */
+
+/**
+ * The call form (decision-log #82): the V4 Qualifier board's copy, word
+ * for word (sprint decision D4), except `stepRequired`, which the board
+ * has no line for (builder DRAFT). The three steps' captions come from
+ * `STEPS` (`stepCaption`), so the form names a step exactly as every
+ * other surface does; the line under each is the board's own for the
+ * form (Step 3's says "in your tools", unlike Home's card).
+ */
+export const MODAL_CALL = {
+  eyebrow: "Book a 20-minute call",
+  heading: "Tell us a little, then pick a time.",
+  /** The heading's coral payoff phrase, matched verbatim. */
+  accent: "pick a time",
+  body: "Four quick questions so the call starts in the right place. The step you clicked is already picked.",
+  stepQuestion: "Which step are you looking at?",
+  steps: [
+    { value: "step_1", step: 1, label: stepCaption(1), line: "Where AI fits, and your team using it" },
+    { value: "step_2", step: 2, label: stepCaption(2), line: "Software you own, built around how you work" },
+    { value: "step_3", step: 3, label: stepCaption(3), line: "AI agents doing real work in your tools" },
+    { value: "not_sure", step: null, label: "Not sure yet", line: "We will help you pick on the call" },
+  ] as const satisfies readonly {
+    value: StepChoice;
+    step: StepNumber | null;
+    label: string;
+    line: string;
+  }[],
+  /** Shown under the steps when the form is sent with none picked. Builder DRAFT. */
+  stepRequired: "Pick a step, or Not sure yet.",
+  fields: {
+    name: { label: "Your name", maxLength: 100 },
+    email: { label: "Work email" },
+    company: { label: "Company", maxLength: 100 },
+    note: {
+      label: "What does your team do by hand that you would like off their plate?",
+      optional: "(optional)",
+      maxLength: 1000,
+    },
+  },
+  /** The form action (Rule 3.1, #81). */
+  submit: "Pick a time",
+  next: "Next you pick a time on our calendar. No pitch, no pressure.",
+} as const;
+
+/** The form value a step button picks: Step 1 is `step_1`. */
+export function stepChoiceOf(step: StepNumber): StepChoice {
+  return `step_${step}`;
+}
+
+/** A step answer as the visitor saw it: "Step 1 · AI Strategy & Setup" or "Not sure yet". */
+export function stepChoiceLabel(choice: StepChoice): string {
+  return MODAL_CALL.steps.find((option) => option.value === choice)?.label ?? choice;
+}
 
 export interface ModalOption<V extends string> {
   readonly value: V;
@@ -26,6 +89,7 @@ type ReadinessValue = (typeof READINESS_VALUES)[number] | typeof EXPLORING;
 type AuthorityValue = (typeof AUTHORITY_VALUES)[number];
 type ValidationValue = (typeof VALIDATION_VALUES)[number];
 
+/** DORMANT since #82: the email-first form's step 2 questions. */
 export const MODAL_QUESTIONS = {
   project_type: {
     question: "What do you need built or improved?",
@@ -71,6 +135,7 @@ export const MODAL_QUESTIONS = {
 } as const;
 
 /**
+ * DORMANT since #82 (the call form's fields are `MODAL_CALL.fields`).
  * The visitor's fields and their labels. Step 1 asks `firstName`,
  * `lastName` and `email` (#65, amended 2026-10-21: all required); the
  * contact step (Business Rules 1.5), the last screen of step 2, asks
@@ -91,7 +156,7 @@ export const MODAL_CONTACT = {
 } as const;
 
 /**
- * Step 1, the quick door (Rule 1.7; email-first since decision-log #65,
+ * DORMANT since #82. Step 1, the quick door (Rule 1.7; email-first since decision-log #65,
  * amended 2026-10-21): first name, last name, email and at least one of
  * the two offerings, nothing else. Submitting it saves the lead;
  * everything else is step 2. Heading, label, options and submit are
@@ -132,7 +197,7 @@ export const MODAL_QUICK = {
 } as const;
 
 /**
- * Step 2 (decision-log #65): shown once step 1 has saved the lead. The
+ * DORMANT since #82. Step 2 (decision-log #65): shown once step 1 has saved the lead. The
  * heading and body sit above the first question; `skip` is on every
  * step 2 screen and lands on the success screen. Owner copy (#65).
  */
@@ -143,10 +208,8 @@ export const MODAL_STEP2 = {
 } as const;
 
 /**
+ * DORMANT since #82: a CTA now picks a step (`StepNumber`) instead.
  * A quick-door "What do you need?" value: one of the options above.
- * Every CTA that preselects a need is typed to this (`ModalTrigger`,
- * `ServiceCta`, `SERVICE_NEED`, `PRICING_NEED`), so a CTA can never
- * preselect an option the door does not show (decision-log #53).
  */
 export type QuickNeed = (typeof MODAL_QUICK.needsOptions)[number]["value"];
 
@@ -160,6 +223,8 @@ export const MODAL_ESCAPE_HATCH = {
 } as const;
 
 /**
+ * DORMANT since #82: the call form has no off-ramp ("Not sure yet" is
+ * an answer, D10).
  * Off-ramp (Rules 2.1–2.2): a success state for the business, not an
  * error state. Since #65 it is step 2's ending when a visitor answers
  * "I'm still exploring" or "Just exploring": the answer is already
@@ -173,19 +238,27 @@ export const MODAL_OFF_RAMP = {
   closing: "Until then, the door stays open:",
 } as const;
 
-/** Success screen (UX spec §Qualification modal). */
+/**
+ * Success screen (UX spec §Qualification modal). Builder DRAFT since
+ * #82, for the weeks before V4 unit 03 puts the calendar here: the call
+ * form saves the lead, then says how the time gets set. It no longer
+ * promises a reply "within two business days" (the brief), and unit 03
+ * replaces it with the calendar.
+ */
 export const MODAL_SUCCESS = {
-  headline: "That's everything we need.",
-  body: "You'll hear from Nathan within two business days.",
+  headline: "Got it. Your request is in.",
+  body: "We'll email you to set a time for the call.",
 } as const;
 
 /**
  * Failure fallback (Rule 2.7): submission failure shows the escape
- * hatch with composed answers preserved on screen.
+ * hatch with composed answers preserved on screen. The em dashes came
+ * out with #82 (#19; the V4 notes say none anywhere): builder DRAFT
+ * punctuation, the words unchanged.
  */
 export const MODAL_FAILURE = {
-  headline: "That didn't go through — your answers are safe.",
-  body: "Something failed on our end, not yours. Your answers are below — send them to us directly and we'll pick it up from there.",
+  headline: "That didn't go through. Your answers are safe.",
+  body: "Something failed on our end, not yours. Your answers are below. Send them to us directly and we'll pick it up from there.",
 } as const;
 
 export const MODAL_NAV = {
@@ -195,6 +268,7 @@ export const MODAL_NAV = {
 } as const;
 
 /**
+ * DORMANT since #82.
  * Contact-step heading — Business Rules 1.5 names only the fields;
  * no canonical heading exists for the step. DRAFT in brand voice
  * pending owner approval, see
@@ -203,6 +277,7 @@ export const MODAL_NAV = {
 export const MODAL_CONTACT_HEADING = "Last step — where do we reach you?";
 
 /**
+ * DORMANT since #82 (one screen, no progress meter).
  * Screen-reader step announcement for the progress dots (sr-only;
  * the NAV.menu microcopy pattern). DRAFT pending owner approval.
  */
@@ -214,6 +289,7 @@ export const MODAL_PROGRESS = {
 /**
  * Subject line for the failure-fallback mailto (Rule 2.7): the link
  * carries the visitor's composed answers in the body so a failed
- * submit is one click from recovery. DRAFT pending owner approval.
+ * submit is one click from recovery. Builder DRAFT, reworded for the
+ * call form by #82 (and no em dash).
  */
-export const MODAL_FAILURE_SUBJECT = "Project inquiry — my qualification answers";
+export const MODAL_FAILURE_SUBJECT = "Call request: my answers";

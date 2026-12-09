@@ -1,5 +1,3 @@
-import type { QuickNeed } from "@/content/modal";
-
 /**
  * Shared domain types. Canonical names and values come from
  * docs/06-taxonomy.md — never invent alternates.
@@ -431,12 +429,11 @@ export interface PricingTier {
  * visitor lands on when they click a topic, plus the CTA that carries
  * it into the modal.
  *
- * `need` is the quick-door value the block's CTA preselects. It is a
- * field rather than a second slug-to-need map because every value is
+ * `need` is the step the block's CTA picks in the call form (#82; it
+ * was the quick door's "What do you need?" value until then). It is a
+ * field rather than a second slug-to-step map because every value is
  * read out of `SERVICE_NEED` in content, so there is exactly one
- * mapping and this type only carries the result. It is typed to the
- * quick door's own options (`QuickNeed`), so a CTA can never preselect
- * a value the door does not show.
+ * mapping and this type only carries the result.
  *
  * `included` is `readonly string[]` and **may be empty**: a block with
  * no bullets renders no list at all, and no empty frame either (Rule
@@ -451,7 +448,7 @@ export interface ServicePageBlock {
   /** What the block delivers or what the agent does, in one paragraph. */
   readonly description: string;
   readonly mapFirst?: string;
-  readonly need: QuickNeed;
+  readonly need: StepNumber;
   readonly included: readonly string[];
   readonly level?: LevelNumber;
 }
@@ -492,7 +489,7 @@ export interface ServicePageContent {
   readonly accentPhrase?: string;
   readonly leadLine?: string;
   readonly intro?: string;
-  readonly need?: QuickNeed;
+  readonly need?: StepNumber;
   /**
    * Labels for the hero's capability strip — the same marquee the
    * landing hero carries (`CapabilityStrip`), with this route's own
