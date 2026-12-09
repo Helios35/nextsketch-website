@@ -27,11 +27,12 @@
  * The call email (decision-log #82, V4): the one email a visitor gets
  * the first time they ask for a call, sent once the request is in the
  * Sheet. It replaces the email-first form's auto-reply, which promised
- * a reply "within two business days" to someone who is now about to
- * pick a time. A repeat request from the same email gets none (one
- * person, one lead, #83). It reads true whether or not they picked a
- * time, so it holds before and after V4 unit 03 adds the calendar.
- * Builder DRAFT pending owner approval; no em dashes (#19).
+ * a reply "within two business days". A repeat request from the same
+ * email gets none (one person, one lead, #83). Calls are booked by
+ * email until the calendar sprint (#84), so the body asks for a few
+ * times that work, and Nate sets the call by reply. The body line is
+ * owner copy (#84); the subject, greeting, openings and sign-off are
+ * builder DRAFT pending owner approval. No em dashes (#19).
  */
 export const LEAD_CALL_EMAIL = {
   subject: "Your 20-minute call with NextSketch",
@@ -43,7 +44,7 @@ export const LEAD_CALL_EMAIL = {
   /** The opening when they picked "Not sure yet". */
   openingNotSure: "Thanks for asking for a 20-minute call. We'll help you pick the right step on the call.",
   body: [
-    "If you picked a time, the calendar invite is on its way. If you didn't, just reply to this email with a few times that work and we'll set it up.",
+    "Reply to this email with a few times that work and we'll set it up.",
   ],
   signoff: "Nate, NextSketch",
 } as const;

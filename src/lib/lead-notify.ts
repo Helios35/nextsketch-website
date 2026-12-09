@@ -177,10 +177,10 @@ export async function notifyLead(
 
 /**
  * The call email (#82): sent the first time a person asks for a call.
- * Names the step they picked, and says how the time gets set whether
- * or not they picked one. Reply-to is the brand inbox (`SITE.email`) so
- * any reply reaches Nate. Greets the first word of the name the form
- * asks.
+ * Names the step they picked, and asks for a few times that work:
+ * calls are booked by email until the calendar sprint (#84). Reply-to
+ * is the brand inbox (`SITE.email`) so the reply reaches Nate. Greets
+ * the first word of the name the form asks.
  */
 async function sendCallEmail(
   resend: Resend,

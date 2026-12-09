@@ -14,7 +14,8 @@ import type { StepNumber } from "@/lib/types";
  *
  * **Since decision-log #82 (V4) the modal is one short call form**,
  * `MODAL_CALL` below: which step, name, work email, company and an
- * optional note, saved first, then the visitor picks a time (unit 03).
+ * optional note, saved first; then we email the visitor to set a time
+ * (#84: booked by email until the calendar sprint).
  * The email-first form's step 1 (`MODAL_QUICK`), its step 2 questions
  * (`MODAL_QUESTIONS`, `MODAL_STEP2`, `MODAL_CONTACT`,
  * `MODAL_CONTACT_HEADING`, `MODAL_PROGRESS`) and the off-ramp
@@ -28,7 +29,8 @@ import type { StepNumber } from "@/lib/types";
 
 /**
  * The call form (decision-log #82): the V4 Qualifier board's copy, word
- * for word (sprint decision D4), except `stepRequired`, which the board
+ * for word (sprint decision D4), except `submit` and `next`, which are
+ * Nate's own words until the calendar sprint (#84), and `stepRequired`, which the board
  * has no line for (builder DRAFT). The three steps' captions come from
  * `STEPS` (`stepCaption`), so the form names a step exactly as every
  * other surface does; the line under each is the board's own for the
@@ -64,9 +66,15 @@ export const MODAL_CALL = {
       maxLength: 1000,
     },
   },
-  /** The form action (Rule 3.1, #81). */
-  submit: "Pick a time",
-  next: "Next you pick a time on our calendar. No pitch, no pressure.",
+  /**
+   * The form action and the line under it, booked by email until the
+   * calendar sprint (decision-log #84, owner copy, Nate, Dec 9). The
+   * board's "Pick a time" and "Next you pick a time on our calendar. No
+   * pitch, no pressure." come back with the calendar, once HubSpot is set
+   * up. "Book a 20-minute call" is a Rule 3.1 button (#81).
+   */
+  submit: "Book a 20-minute call",
+  next: "Next we email you to set a time. No pitch, no pressure.",
 } as const;
 
 /** The form value a step button picks: Step 1 is `step_1`. */
@@ -240,10 +248,10 @@ export const MODAL_OFF_RAMP = {
 
 /**
  * Success screen (UX spec §Qualification modal). Builder DRAFT since
- * #82, for the weeks before V4 unit 03 puts the calendar here: the call
- * form saves the lead, then says how the time gets set. It no longer
- * promises a reply "within two business days" (the brief), and unit 03
- * replaces it with the calendar.
+ * #82: the call form saves the lead, then says how the time gets set.
+ * Calls are booked by email until the calendar sprint (#84), so this
+ * stays until the calendar takes its place, once HubSpot is set up. It
+ * no longer promises a reply "within two business days" (#82).
  */
 export const MODAL_SUCCESS = {
   headline: "Got it. Your request is in.",
