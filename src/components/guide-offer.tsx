@@ -68,7 +68,9 @@ function downloadGuide(): void {
  * the failure line with the escape hatch (Rule 2.7), nothing downloaded.
  *
  * **Indigo.** The card is the site's `chart-2` indigo, the `guide`
- * token, used here and nowhere else. Everything on it is `guide-
+ * token, used here and nowhere else as a fill. Since #80 that indigo is
+ * Step 1's blue (`step-1`), which `guide` points at: the V4 colour plan
+ * gives the guide Step 1's colour. Everything on it is `guide-
  * foreground` (the page's dark step, 5.71:1). The card re-points two
  * tokens for its own subtree: `muted-foreground` (the shared caption's
  * colour, 1.07:1 on indigo) and `ring` (the focus outline, 2.06:1 on

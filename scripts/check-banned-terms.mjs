@@ -14,10 +14,14 @@ import { extname, join, relative } from "node:path";
 // decision-log #54 (2026-10-15): it is the word buyers search for, and
 // Rule 3.3 now uses "AI automation" to describe the offer that
 // "agentic system" names. Every other term still fails the build.
+//
+// "book a call" was dropped by decision-log #81 (V4 unit 01,
+// 2026-12-09): V4's main call, "Book a 20-minute call" (Rule 3.1),
+// books a call, and the V4 notes leave "Book a Call" off the never-use
+// list. "schedule a call" and every other term below still fail.
 const TERMS = [
   "get started",
   "free consultation",
-  "book a call",
   "schedule a call",
   "request a quote",
   "contact us",
