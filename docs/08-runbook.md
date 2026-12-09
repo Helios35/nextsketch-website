@@ -1,6 +1,6 @@
 # Runbook — NextSketch Website Rebuild
 
-**Version:** 2.3 · **Date:** 2026-11-12 · **Status:** Active (pre-launch) — the smoke test covers the free guide card (decision-log #76); before that, reconciled to the as-built pipeline (Sprint 03 doc audit); the smoke test covers the waitlist band (decision-log #58) and the email-first modal's two steps (#65), and the Apps Script redeploy #65 needs
+**Version:** 2.4 · **Date:** 2026-12-09 · **Status:** Active (pre-launch) — V4 unit 02 (decision-log #82, #83): the smoke test covers the call form and one person, one lead, and the #83 Apps Script redeploy (check it with a GET on the web app URL); before that, the smoke test covers the free guide card (decision-log #76); before that, reconciled to the as-built pipeline (Sprint 03 doc audit); the smoke test covers the waitlist band (decision-log #58) and the email-first modal's two steps (#65), and the Apps Script redeploy #65 needs
 **Answers:** How do we run it?
 **References:** `07-technical-spec.md` (what's deployed)
 
@@ -15,16 +15,23 @@
 3. CI gate: build fails on banned-term grep hit (Rule 3.2/3.4) or type errors.
 4. Verify after deploy: set the env vars below, then run the **Production smoke test** below. The **Sheet is the durable record** — not the email (email is best-effort notification). When triaging "no lead," check the Sheet first.
 
-## Production smoke test (lead capture) — **CURRENT**
+## Production smoke test (lead capture) — **CHANGED (V4, decision-log #82, #83)**
 
-Run on the deployed site **after** the env vars below are set **and the #65 Apps Script is deployed** (below). Proves both modal steps and honest failure handling end-to-end.
+**V4 (the call form).** Run on the `sprint/v4` preview, and on production after the V4 launch merge, **after** the env vars below are set **and the #83 Apps Script is deployed** (below; a `GET` on the `/exec` URL shows `"version": "2026-12-09 V4 upsert (#83)"`). Preview deployments use the same Sheet as production, so these rows are real: delete them afterwards. Wait three seconds after opening the form before sending (the minimum-time guard).
+
+1. **A general button:** open the form from the hero ("Start a Conversation" until V4 unit 06, then "Book a 20-minute call"). No step is picked. Press "Pick a time" with nothing picked: "Pick a step, or Not sure yet." shows under the steps. Pick a step, fill Your name, Work email and Company, add a note, "Pick a time" → "Got it. Your request is in." Confirm **one Sheet row** (`lead_type: call`, signal `[Call request]`, the step's label in Project / Needs, the company, the note in Details, **Asked For** `call`), an Asana task, **one** email to the visitor ("Your 20-minute call with NextSketch", naming the step) and Nate's `[Call request] <name>, <step>` alert.
+2. **The same person again:** open the form from a step button (or, until V4 units 04 to 06, an old offer button: Step 3 is picked), use the **same email** (any capitals), another step and another note → success. Confirm **no new row**: the same row now shows the new step, the new company if it changed, and the new note under the old one with its date. Nate gets a second alert ending "(again)" that says the row was updated; the visitor gets **no** second email.
+3. **Not sure yet:** a new email with "Not sure yet" → one row reading "Not sure yet"; the visitor's email says we'll help them pick the step.
+4. **The guide, for someone already in the Sheet:** sign up for the guide with the email from step 1 → the PDF downloads; **no new row** (Asked For becomes `call, guide`, the row stays a call lead); one guide email to the visitor; Nate's `[Guide lead]` alert says they were already in the Sheet. Sign up again with that email → no second guide email; Nate's alert ends "(again)".
+
+**The email-first form (#65, live until the V4 launch merge).** Run on production while it still serves the #65 site, after the #65 (or #83) Apps Script is deployed. Proves both modal steps and honest failure handling end-to-end.
 
 1. **Step 1 only:** open the modal → first name, last name, email + check one box → "Talk to Us" → step 2 opens ("Got it. Want to tell us more?") → close it. Confirm all four artifacts: one Sheet row (`lead_type: quick`, signal `[Lead — quick]`, the two names joined in Name, a Lead ID in the last column), an Asana task, the lead auto-reply ("Hi <first name>,"), and Nate's `[Lead — quick]` alert.
 2. **Step 1 + all of step 2:** email + both boxes → answer the four questions on a non-exploring path → company, "tell us about it" → "Let's See if We're a Fit" → success. Confirm it is **still one Sheet row**, now with every answer (`lead_type: qualified` or `flagged`), **one** extra email to Nate (subject ending "(follow-up)", same Lead ID), and no second auto-reply or Asana task.
 3. **Skip, and still exploring:** step 1, then "Skip for now" → success, and no follow-up alert. Again with "I'm still exploring" on Q1 → Next → the off-ramp message; the row reads `[Lead — exploring]`.
 3a. **Waitlist band (#58):** on `/`, in Services under the two cards, enter an email → "Join the Waitlist" (wait three seconds after load; the minimum-time guard applies). Confirm the on-page "You're on the list…" line, a Sheet row (`lead_type: waitlist`, signal `[Waitlist]`, email only), Nate's `[Waitlist]` alert, and **no** Asana task and **no** auto-reply.
 3b. **Free guide card (#76):** on `/` (or either service route), scroll half a screen: the indigo card slides up. Enter a name and an email, wait three seconds after it appears (the minimum-time guard), "Download the guide". Confirm the PDF downloads as "The Small Business Guide to AI.pdf" and the thank-you shows; one Sheet row (`lead_type: guide`, signal `[Guide lead]`, name and email only); an Asana task `[Guide lead] <name>`; Nate's `[Guide lead]` alert; and **one** email to the visitor, "Your copy of The Small Business Guide to AI", whose link opens the PDF (no attachment, no auto-reply). Reload: the card does not come back. Confirm it never shows on `/pricing`. To test again, clear the site's data (the flag is `localStorage` `nextsketch:guide-offer`). The visitor email needs `LEAD_FROM_EMAIL` on a verified domain to reach an outside address, the same as the auto-reply.
-4. **Honest failure (no fake success):** temporarily point `LEADS_SHEET_WEBHOOK_URL` at a failing/empty value and submit → the modal shows "That didn't go through — your answers are safe." with answers preserved + the escape hatch (Rule 2.7); restore the webhook after.
+4. **Honest failure (no fake success):** temporarily point `LEADS_SHEET_WEBHOOK_URL` at a failing/empty value and submit → the modal shows "That didn't go through — your answers are safe." (since V4: "That didn't go through. Your answers are safe.") with answers preserved + the escape hatch (Rule 2.7); restore the webhook after.
 5. **As-built checks:** modal renders full-height on mobile (≤375px); reduced-motion users get no animation; banned-terms gate green (CI).
 
 ## Environment variables — **CHANGED**
@@ -33,13 +40,23 @@ Set in Vercel project settings for **Production and Preview**; never committed. 
 
 | Var | Purpose | Gating |
 |---|---|---|
-| `LEADS_SHEET_WEBHOOK_URL` | Apps Script web-app URL for the "Inbound Leads" Sheet; appends a row (step 1, waitlist, the free guide card #76) or updates one (step 2, #65), returns 2xx on success | **Durable record — gates capture success.** Unset ⇒ every capture honestly reports not-ok (no fake success). **Set this first.** |
+| `LEADS_SHEET_WEBHOOK_URL` | Apps Script web-app URL for the "Inbound Leads" Sheet; appends a row (the waitlist; before V4, step 1 and the guide card) or updates one (#65's step 2; since V4 a call request or guide sign-up from an email already there, #83), returns 2xx on success | **Durable record — gates capture success.** Unset ⇒ every capture honestly reports not-ok (no fake success). **Set this first.** |
 | `ASANA_ACCESS_TOKEN` + `ASANA_PROJECT_ID` | Open a task in the Asana "Inbound Leads" project | Best-effort. Unset ⇒ task skipped, capture still succeeds. |
-| `RESEND_API_KEY` | Resend key for the lead auto-reply (or, for a guide lead, the guide email, #76) + Nate's alert | Notification only (best-effort, via `after()`). Unset ⇒ emails skipped, lead still captured. |
-| `NOTIFY_EMAIL` | Recipient of the `[Lead …]` alert (Nate's inbox) | Unset ⇒ alert skipped (auto-reply unaffected). |
+| `RESEND_API_KEY` | Resend key for the visitor's email (the call email since V4, #82; for a guide lead the guide email, #76; once per person, #83) + Nate's alert | Notification only (best-effort, via `after()`). Unset ⇒ emails skipped, lead still captured. |
+| `NOTIFY_EMAIL` | Recipient of Nate's alert (`[Call request]` since V4, `[Guide lead]`, `[Waitlist]`; `[Lead …]` before) | Unset ⇒ alert skipped (the visitor's email unaffected). |
 | `LEAD_FROM_EMAIL` *(optional)* | Verified branded sender (e.g. `"NextSketch <hello@nextsketch.com>"`) | Unset ⇒ sends from Resend's interim onboarding domain (decision-log #9); set once DNS verifies. |
 
 The "Inbound Leads" Apps Script ships as `scripts/inbound-leads.gs` (build-note 14) — paste it into the bound Sheet, deploy as a Web app (*Execute as: Me*, *Who has access: Anyone*), and use the `/exec` URL as `LEADS_SHEET_WEBHOOK_URL`. The script neutralizes spreadsheet formula injection on write (apostrophe-prefix on `= + - @`).
+
+**Redeploy for V4 (decision-log #83) — Nate, before the V4 launch merge (unit 13).** The site's V4 call form and guide sign-ups send an **upsert** that only the #83 script understands. The #83 script still takes everything the live site sends today (appends, and #65's step 2 updates by Lead ID), so **it can be deployed any time before launch without breaking the live site**. Steps:
+
+1. Open the "Inbound Leads" Sheet → **Extensions → Apps Script**.
+2. Select everything in the editor and paste the whole of `scripts/inbound-leads.gs` from `sprint/v4` over it. Save.
+3. **Deploy → Manage deployments →** the existing Web app **→ Edit (pencil) → Version: New version → Deploy.** Keep *Execute as: Me* and *Who has access: Anyone*. The `/exec` URL does not change, so nothing changes in Vercel.
+4. **Check it without writing a row:** open the `/exec` URL in a browser. It should show `"version": "2026-12-09 V4 upsert (#83)"`. (The #65 script shows no `version`.)
+5. The first V4 upsert adds an **Asked For** header after the last used column (right of Lead ID); no existing row or column moves. Older rows have no Asked For value; the script reads them from their Lead Type.
+
+If V4 goes live before this redeploy, nothing is lost: the old script appends each call request as a new row, so repeats are not merged and a repeat visitor gets the call email again. Vercel logs read "did not merge it by email. Is the #83 Apps Script deployed?" under `lead-delivery:`.
 
 **Updating the script (decision-log #65 and any later change):** paste the whole new file over the old one in the bound script, save, then **Deploy → Manage deployments → the existing Web app → Edit (pencil) → Version: New version → Deploy**. Editing the existing deployment keeps the `/exec` URL, so `LEADS_SHEET_WEBHOOK_URL` does not change. (A *new* deployment gets a new URL, which would then have to be set in Vercel.) **Deploy the #65 script before the #65 site goes live:** the new script still takes the old site's appends, but the old script would append a step 2 update as a stray half-empty row (the site reports that step 2 as failed). The first append after the update adds the **Lead ID** header after the last used column; no existing row or column moves.
 
@@ -62,7 +79,7 @@ Documented plan; **not executed**. Today's production bar is the Vercel `*.verce
 
 - **Vercel Analytics:** traffic + Web Vitals (review weekly post-launch).
 - **Lead pipeline:** any week with zero captures AND nonzero traffic → manually run the smoke test (silent pipeline failure is failure mode #1). The **Sheet is the source of truth** — check it, not just the inbox.
-- **Email (Resend):** Resend sends **two** emails per step 1 capture — the lead **auto-reply** and Nate's **alert** — plus Nate's **follow-up alert** when step 2 adds anything (#65), all fired via `after()` **only after** the durable Sheet write, so a Resend outage degrades notification but never the captured lead. Sends are logged in Vercel under `lead-notify:`; delivery failures/bounces show in the Resend dashboard. Interim sender (decision-log #9): until `LEAD_FROM_EMAIL` is set, email sends from Resend's onboarding domain — Nate's alert works immediately; the lead auto-reply may be limited to the account's own verified address until DNS verifies.
+- **Email (Resend):** since V4 (#82, #83) Resend sends Nate's **alert** on every call request and guide sign-up, and the visitor **one** email the first time they ask for each (the call email, the guide email); before V4, **two** emails per step 1 capture — the lead **auto-reply** and Nate's **alert** — plus Nate's **follow-up alert** when step 2 adds anything (#65). All are fired via `after()` **only after** the durable Sheet write, so a Resend outage degrades notification but never the captured lead. Sends are logged in Vercel under `lead-notify:`; delivery failures/bounces show in the Resend dashboard. Interim sender (decision-log #9): until `LEAD_FROM_EMAIL` is set, email sends from Resend's onboarding domain — Nate's alert works immediately; the lead auto-reply may be limited to the account's own verified address until DNS verifies.
 - **Delivery logs:** Sheet/Asana outcomes log in Vercel under `lead-delivery:` (incl. "Asana task NOT created — lead is safe").
 
 ## Common failure modes — **CURRENT**
@@ -71,6 +88,7 @@ Documented plan; **not executed**. Today's production bar is the Vercel `*.verce
 |---|---|---|
 | Modal always "didn't go through" (no capture) | `LEADS_SHEET_WEBHOOK_URL` unset/wrong, or the Apps Script not returning 2xx | Set/fix the webhook in Vercel env, redeploy; check Vercel logs under `lead-delivery:` |
 | Step 1 works, but every step 2 shows "didn't go through" (and stray half-empty rows appear) | The Sheet still runs the pre-#65 Apps Script, which appends instead of updating | Deploy the current `scripts/inbound-leads.gs` as a new version of the existing deployment (above); Vercel logs read "did not confirm the follow-up update" under `lead-delivery:`. Delete the stray rows by hand |
+| V4: a repeat visitor gets a second row and a second call email | The Sheet still runs a script older than #83, which appends the upsert as a row | Deploy the #83 `scripts/inbound-leads.gs` (above); check the `/exec` URL shows its `version`. Vercel logs read "did not merge it by email" under `lead-delivery:`. Merge the extra rows by hand |
 | Sheet row appears but no Asana task | `ASANA_ACCESS_TOKEN` / `ASANA_PROJECT_ID` unset/invalid (best-effort) | Set/fix in Vercel env; the lead is safe in the Sheet meanwhile (log: "Asana task NOT created") |
 | Capture works but no emails | `RESEND_API_KEY` unset/revoked/quota, or `NOTIFY_EMAIL` unset | Set/rotate in Vercel env; check Resend logs + Vercel `lead-notify:` logs (the lead is already captured) |
 | Lead emails in spam / auto-reply not reaching arbitrary recipients | Branded domain not verified in Resend (still on interim sender) | Verify `nextsketch.com` SPF/DKIM in Resend, set `LEAD_FROM_EMAIL` |
