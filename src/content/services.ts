@@ -79,6 +79,10 @@ export const SERVICES_CTA = "Build With Us";
  * figure, not a claim that an offering is a step. This map is the old
  * offerings' data and retires with its last reader, `/pricing`'s two
  * tiers, which unit 04 replaces with the three steps.
+ *
+ * **DORMANT since #85** (V4 unit 04): `/pricing` reads `STEPS`, so
+ * nothing reads this map. It stays on disk, like the rest of the old
+ * offer data, until V4 unit 13 checks nothing live reads it.
  */
 export const PRICES = {
   "agentic-system": { monthly: stepOf(2).price },

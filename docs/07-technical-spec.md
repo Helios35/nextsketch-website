@@ -1,6 +1,6 @@
 # Technical Spec — NextSketch Website Rebuild
 
-**Version:** 3.0.1 · **Date:** 2026-12-09 · **Status:** Active (3.0.1: calls are booked by email until the calendar sprint, decision-log #84: the call email asks for times; no booking tool is integrated; 3.0: the call form and one person, one lead, decision-log #82 and #83: the `call` kind, the Sheet upsert and its Asked For column, the reply the site reads, the call email once per person and Nathan's alert every time; the email-first kinds, `lead_id`, `updateLead` and `notifyFollowup` retired (§Data model, §API design, §Delivery seam, §Notification, §Business logic); 2.9.1: `src/content/steps.ts` joins the tree as the one place a price lives, and `PRICES` reads from it, decision-log #79; 2.9: the Work files dormant in the tree, decision-log #78; `PRICES` holds one monthly per offer, #77; 2.8: the free guide card, decision-log #76: the `guide` kind, its Sheet row and Asana task, the guide email in place of the auto-reply (linked from the request's origin), the PDF's headers in `next.config.ts`, `guide-offer.tsx`, `src/content/guide.ts`, `src/lib/guide-offer.ts` and `public/guides/`; 2.7: the email-first modal, decision-log #65 as amended the same day: the `quick` and `followup` kinds, step 1's two names, the lead ID, the Sheet update and the follow-up alert; 2.6: the About team, decision-log #63 and #64: `team-avatar.tsx`, `use-loop-video.ts`, `public/team/`, the portrait placeholder deleted; 2.5: the waitlist band's third payload kind, `waitlist`, decision-log #58, and the two offerings' tree, #53; 2.4: `hero-cta.tsx` left the tree, folded into `<Button>`, build-note 34): reconciled to the as-built lead pipeline (Sprint 03 doc audit); route count and project structure updated for the service routes (#30); the scroll-scrubbed video components and their engine removed from the tree (#46); styling, fonts, motion and the hero loop's assets reconciled to the fin Zen Linen dark rebrand (#47 to #50)
+**Version:** 3.0.2 · **Date:** 2026-12-09 · **Status:** Active (3.0.2: `faq-section.tsx` live again as the questions pattern, and `pricing.ts` keyed by step, decision-log #85 and #87; 3.0.1: calls are booked by email until the calendar sprint, decision-log #84: the call email asks for times; no booking tool is integrated; 3.0: the call form and one person, one lead, decision-log #82 and #83: the `call` kind, the Sheet upsert and its Asked For column, the reply the site reads, the call email once per person and Nathan's alert every time; the email-first kinds, `lead_id`, `updateLead` and `notifyFollowup` retired (§Data model, §API design, §Delivery seam, §Notification, §Business logic); 2.9.1: `src/content/steps.ts` joins the tree as the one place a price lives, and `PRICES` reads from it, decision-log #79; 2.9: the Work files dormant in the tree, decision-log #78; `PRICES` holds one monthly per offer, #77; 2.8: the free guide card, decision-log #76: the `guide` kind, its Sheet row and Asana task, the guide email in place of the auto-reply (linked from the request's origin), the PDF's headers in `next.config.ts`, `guide-offer.tsx`, `src/content/guide.ts`, `src/lib/guide-offer.ts` and `public/guides/`; 2.7: the email-first modal, decision-log #65 as amended the same day: the `quick` and `followup` kinds, step 1's two names, the lead ID, the Sheet update and the follow-up alert; 2.6: the About team, decision-log #63 and #64: `team-avatar.tsx`, `use-loop-video.ts`, `public/team/`, the portrait placeholder deleted; 2.5: the waitlist band's third payload kind, `waitlist`, decision-log #58, and the two offerings' tree, #53; 2.4: `hero-cta.tsx` left the tree, folded into `<Button>`, build-note 34): reconciled to the as-built lead pipeline (Sprint 03 doc audit); route count and project structure updated for the service routes (#30); the scroll-scrubbed video components and their engine removed from the tree (#46); styling, fonts, motion and the hero loop's assets reconciled to the fin Zen Linen dark rebrand (#47 to #50)
 **Answers:** How is it built?
 **References:** `05-business-rules.md` (logic to implement) · `06-taxonomy.md` (names/values) · `08-runbook.md` (ops) · Live code: `src/app/api/qualify/route.ts`, `src/lib/{schema,lead-delivery,lead-format,lead-notify,qualify}.ts`, `scripts/inbound-leads.gs`
 
@@ -142,7 +142,8 @@ src/
   components/     hero.tsx + hero-loop.tsx, site-nav.tsx,
                   site-footer.tsx, the five section components,
                   team-avatar.tsx (About's flip cards, #63),
-                  pricing-tiers.tsx (the /pricing grid, #25),
+                  pricing-tiers.tsx (the /pricing grid, #25; one
+                  tier per step since #85),
                   service-page.tsx + service-process.tsx (the two
                   service routes, one offering each since #53),
                   proof-band.tsx + waitlist-band.tsx (the home
@@ -150,6 +151,8 @@ src/
                   card, #76),
                   scroll-reveal.tsx,
                   parallax.tsx, section-heading.tsx, brand-wordmark.tsx,
+                  faq-section.tsx (the questions pattern, revived
+                  by #87; /pricing first),
                   qualification-modal(-provider).tsx (the call form,
                   #82), modal-trigger.tsx, step-mark.tsx (a step's
                   colour mark, #80, #82),

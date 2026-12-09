@@ -271,6 +271,19 @@ export const ROUTES = {
 } as const;
 
 /**
+ * The three step pages' routes (V4 call O1): Step 1
+ * `/services/ai-strategy-setup`, Step 2 `/services/internal-tool`, Step 3
+ * `/services/agentic-systems`. V4 unit 05 builds the pages; `/pricing`
+ * links to them first (unit 04), so until unit 05 lands those links 404,
+ * which the sprint expects between units (brief 00).
+ */
+export const STEP_ROUTES: Record<StepNumber, string> = {
+  1: "/services/ai-strategy-setup",
+  2: "/services/internal-tool",
+  3: "/services/agentic-systems",
+};
+
+/**
  * The two service routes (decision-log **#30**).
  *
  * The unit-26 brief specified four routes, one per service slug; the
@@ -363,6 +376,9 @@ export const serviceBlockHref = (block: ServiceBlockId): string =>
 export const sectionHref = <T extends SectionId>(id: T): `/#${T}` => `/#${id}`;
 
 /**
+ * DORMANT since #85 (V4 unit 04 keys the tiers by step). Read only by
+ * the dormant `PRICING_LEVELS` in `src/content/levels.ts`.
+ *
  * Pricing tier slugs, one per offering (decision-log #53, #56). They
  * are unchanged by the move to two tiers, so `workflow` carries Agentic
  * System Integration and `custom` carries AI Product Development: both
@@ -391,35 +407,29 @@ export type PricingTierSlug = "workflow" | "custom";
  * what we built, and ongoing work is priced separately). So the ongoing
  * figure and its label and caption (`ongoing`, `ongoingLabel`,
  * `ongoingNote`) and the second list with its label (`monthlyCovers`,
- * `coversLabel`) are gone. The first band keeps the `headlinePrice*`
- * names #75 gave it.
+ * `coversLabel`) are gone.
+ *
+ * **One tier per step since #85** (V4 unit 04). A tier is keyed by its
+ * step, and its name, price, price label, term, button and colour come
+ * from `STEPS` (`src/content/steps.ts`), so a tier can never show a
+ * price or a name the rest of the site doesn't. What stays here is what
+ * only the V4 Pricing board says: the description, the "after" band and
+ * the "Included" list. The `headlinePrice*`, `name` and `slug` fields
+ * retired with the two offer tiers.
  */
 export interface PricingTier {
-  readonly slug: PricingTierSlug;
-  readonly name: string;
+  /** The step this tier sells (#79). */
+  readonly step: StepNumber;
+  /** The line under the step's caption. */
   readonly description: string;
-  /** Mono label over the price: "While we work" or "While we build" (#77). */
-  readonly headlinePriceLabel: string;
-  /** The monthly figure at display size, e.g. "$2,998" / "$9,998". */
-  readonly headlinePrice: string;
-  /**
-   * What the headline price is per, set quieter beside it: "per month"
-   * on both tiers since #77. A one-time price would have none.
-   */
-  readonly headlinePriceUnit?: string;
-  /**
-   * Caption under the headline price: the term, and what the months
-   * cover. Optional since #45: a tier without an approved caption renders
-   * none rather than an invented line (Rule 4.3).
-   */
-  readonly headlinePriceNote?: string;
-  /**
-   * The ownership line that leads the "After the build" band (#77), above
-   * the owner line every tier carries ("Ongoing work is priced
-   * separately."). The product tier's today; a tier without one shows the
-   * owner line alone.
-   */
+  /** Mono label over the after band: "After Step 1" or "After the build". */
+  readonly afterLabel: string;
+  /** What the client keeps, in plain weight (Step 1). */
+  readonly keeps?: string;
+  /** The ownership line, set `font-medium` (Steps 2 and 3, #77). */
   readonly ownership?: string;
+  /** "Ongoing work is priced separately." where the tier carries it (#77). */
+  readonly ongoing?: string;
   /** "Included": what the paid months deliver (#56, #77). */
   readonly features: readonly string[];
 }
