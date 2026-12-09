@@ -246,8 +246,9 @@ interface QualificationModalProps {
  * The call form (decision-log #82, V4): one short form, as the V4
  * Qualifier board draws it. Which step (required; "Not sure yet" counts,
  * D10), name, work email and company, all required, and an optional note.
- * "Pick a time" saves the lead first (#65's save-first rule), then the
- * visitor picks a time (V4 unit 03; until then a success screen). One
+ * "Book a 20-minute call" saves the lead first (#65's save-first rule),
+ * then the success screen says we'll email to set a time (calls are
+ * booked by email until the calendar sprint, #84). One
  * person is one lead (#83): the server keeps one Sheet row per email.
  *
  * Mounted fresh on every open (E2: no cooldown, always fresh) on a
@@ -323,8 +324,8 @@ export function QualificationModal({
   };
 
   /**
-   * The step question is checked first, in form order: a click on "Pick
-   * a time" (and Enter in a field, which clicks it) runs before the
+   * The step question is checked first, in form order: a click on the
+   * submit button (and Enter in a field, which clicks it) runs before the
    * browser's own validation of the name, email and company. With no
    * step picked it holds back here, with the message under the steps and
    * focus on the first one.
