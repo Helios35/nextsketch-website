@@ -1,6 +1,10 @@
 import { PRICES, SERVICE_NEED, SERVICES } from "@/content/services";
-import type { QuickNeed } from "@/content/modal";
-import type { PricingTier, PricingTierSlug, ServiceSlug } from "@/lib/types";
+import type {
+  PricingTier,
+  PricingTierSlug,
+  ServiceSlug,
+  StepNumber,
+} from "@/lib/types";
 
 /**
  * Pricing page (`/pricing`) copy — decision-log #23 (the route),
@@ -112,18 +116,18 @@ export const PRICING = {
 } as const;
 
 /**
- * Tier slug -> the quick-door need its CTA preselects. The offerings'
- * own `SERVICE_NEED`, read through each tier's offering, so a tier and
- * the card for the same offering can never preselect different needs
- * (#29 was exactly that bug). Typed to `QuickNeed`, the door's own
- * options.
+ * Tier slug -> the step its CTA picks in the call form (a step since
+ * #82; both pick Step 3 until V4 unit 04 replaces the tiers). The
+ * offerings' own `SERVICE_NEED`, read through each tier's offering, so
+ * a tier and the card for the same offering can never pick different
+ * steps (#29 was exactly that bug).
  *
  * **The tier slugs are not renamed** (#53: slugs unchanged). `workflow`
  * carries Agentic System Integration and `custom` carries AI Product
  * Development, both fossils of retired tier names, recorded rather than
  * resolved.
  */
-export const PRICING_NEED: Record<PricingTierSlug, QuickNeed> = {
+export const PRICING_NEED: Record<PricingTierSlug, StepNumber> = {
   workflow: SERVICE_NEED["agentic-system"],
   custom: SERVICE_NEED.product,
 };

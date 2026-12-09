@@ -3,12 +3,14 @@
 import type { MouseEvent } from "react";
 import { ArrowIcon } from "@/components/arrow-icon";
 import { useQualificationModal } from "@/components/qualification-modal-provider";
-import { MODAL_ESCAPE_HATCH, type QuickNeed } from "@/content/modal";
+import { MODAL_ESCAPE_HATCH } from "@/content/modal";
+import type { StepNumber } from "@/lib/types";
 
 /**
  * Per-service conversion CTA (owner direction 2026-08-04): opens the
- * qualification modal with this card's service already selected in the
- * quick door's "What do you need?" step.
+ * call form with this card's step already picked (decision-log #82;
+ * until V4 units 04 to 06 replace the old offerings' cards, they pick
+ * Step 3).
  *
  * Shares ModalTrigger's seam — a real mailto anchor that the click
  * intercepts — so no-JS visitors still reach the escape hatch
@@ -23,8 +25,8 @@ import { MODAL_ESCAPE_HATCH, type QuickNeed } from "@/content/modal";
 
 interface ServiceCtaProps {
   label: string;
-  /** The project type this card's CTA preselects in the modal. */
-  need: QuickNeed;
+  /** The step this card's CTA picks in the call form. */
+  step: StepNumber;
   /**
    * Names the service in the accessible name, so four identical
    * "Build With Us" links don't read as four identical links out of
@@ -33,7 +35,7 @@ interface ServiceCtaProps {
   service: string;
 }
 
-export function ServiceCta({ label, need, service }: ServiceCtaProps) {
+export function ServiceCta({ label, step, service }: ServiceCtaProps) {
   const { openModal } = useQualificationModal();
 
   return (
@@ -42,7 +44,7 @@ export function ServiceCta({ label, need, service }: ServiceCtaProps) {
       aria-label={`${label}, ${service}`}
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault();
-        openModal(need);
+        openModal(step);
       }}
       className="group/cta inline-flex min-h-11 items-center gap-2 text-base font-medium text-brand underline underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >

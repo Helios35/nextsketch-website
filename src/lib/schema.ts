@@ -4,39 +4,35 @@ import { z } from "zod";
  * Lead payloads — the de-facto data contract (docs/07-technical-spec.md
  * §Data model). Shared client/server.
  *
- * The modal is email-first (decision-log #65), so a lead arrives in up
- * to two parts, and a payload is a discriminated union on `kind`:
- *   • "quick"    — step 1: first name, last name, email and at least one
- *     of the two offerings, all required (owner amendment, 2026-10-21).
- *     This alone is the lead: it is recorded, alerted and auto-replied,
- *     and the server answers with the `lead_id` it minted for the row.
- *   • "followup" — step 2: the four qualifier questions, company and
- *     "tell us about it", every one optional, attached to the step 1
- *     lead by its `lead_id` (and its email). It updates that lead's Sheet
- *     row rather than adding one, and alerts Nate once more.
+ * A payload is a discriminated union on `kind`:
+ *   • "call": the call form (decision-log #82, V4): which step,
+ *     name, work email and company, all required, and an optional note.
+ *     This is the lead: it is saved first, Nate is alerted every time,
+ *     and the visitor gets one email the first time they ask for a call
+ *     (one person, one lead, #83).
  *   • "waitlist" — the Services waitlist band (decision-log #58): an
  *     email and nothing else. Not a lead; it rides the same seam so it
  *     gets the same durable record, guards and failure fallback.
  *   • "guide" — the free guide card (decision-log #76): a name and an
- *     email for the guide. A lead, recorded and alerted like step 1,
- *     with the guide email in place of the auto-reply.
+ *     email for the guide. A lead, recorded and alerted like a call
+ *     request, with the guide email in place of the call email.
  *
  * The server re-validating with these schemas (POST /api/qualify) is what
  * keeps the guards un-bypassable by a direct POST: the honeypot (`_hp`)
  * and minimum-time (`_t`) anti-bot guards (Business Rules 2.8) sit on
  * every kind.
  *
- * Before #65 the qualifier was its own kind (`"qualified"`, with a
- * required single name and every answer required) and "exploring" was a UI-only
- * value the schema refused. Step 2 now carries the qualifier's answers,
- * and "I'm still exploring" / "Just exploring" are recorded on the lead
- * (Rule 2.1), so `exploring` is a stored value of Q1 and Q2.
+ * **Retired by #82:** the email-first form's two kinds, `quick` (step 1:
+ * first and last name, email, the two offerings) and `followup` (step 2:
+ * the four qualifier answers on the same lead, #65). The values below
+ * that they stored stay exported, because rows in the Sheet still hold
+ * their labels and the dormant step 2 copy in `src/content/modal.ts` is
+ * typed by them.
  */
 
 /**
- * Canonical project_type values (docs/06-taxonomy.md §3). Shared so the
- * qualifier's single-select answer and the quick door's multi-select
- * `project_types` enumerate from one source and can't drift.
+ * Canonical project_type values (docs/06-taxonomy.md §3). Stored by the
+ * retired form (#65) and still typing its dormant copy.
  */
 export const PROJECT_TYPE_VALUES = [
   "new_product",
@@ -45,19 +41,26 @@ export const PROJECT_TYPE_VALUES = [
   "partnership",
 ] as const;
 
-/**
- * The canonical project type as a type — so the service cards can name
- * the need their CTA preselects without re-declaring the union.
- */
+/** The canonical project type as a type (dormant since #82). */
 export type ProjectType = (typeof PROJECT_TYPE_VALUES)[number];
 
 /** Q1 and Q2's off-ramp answer (Rule 2.1), stored on a step 2 lead (#65). */
 export const EXPLORING = "exploring";
 
-/** Q2–Q4 answer values (docs/06-taxonomy.md §3). */
+/** Q2 to Q4 answer values (docs/06-taxonomy.md §3), dormant since #82. */
 export const READINESS_VALUES = ["now", "soon"] as const;
 export const AUTHORITY_VALUES = ["full", "shared", "none"] as const;
 export const VALIDATION_VALUES = ["validated", "willing", "build_first"] as const;
+
+/**
+ * The call form's answer to "Which step are you looking at?" (#82):
+ * one of the three steps or "Not sure yet". Required: "Not sure yet"
+ * counts as an answer (sprint decision D10). The Sheet stores the label
+ * the visitor saw ("Step 1 · AI Strategy & Setup"), never this value.
+ */
+export const STEP_CHOICES = ["step_1", "step_2", "step_3", "not_sure"] as const;
+
+export type StepChoice = (typeof STEP_CHOICES)[number];
 
 /** Anti-bot guards every entry carries (Business Rules 2.8). */
 const botGuards = {
@@ -72,77 +75,18 @@ const botGuards = {
 };
 
 /**
- * The offerings a visitor checked on step 1 (Rule 1.7): at least one,
- * and both is fine. The schema accepts all four canonical values; the
- * door shows two.
+ * The call form (#82): which step, name, work email and company, all
+ * required, and an optional note about what the team does by hand.
  */
-const projectTypes = z.array(z.enum(PROJECT_TYPE_VALUES)).min(1);
-
-/**
- * Step 1's name, as two required fields (#65, amended 2026-10-21). The
- * Sheet keeps its one Name column: the record joins them ("Jane Doe").
- */
-const visitorName = {
-  first_name: z.string().trim().min(1).max(50),
-  last_name: z.string().trim().min(1).max(50),
-};
-
-/**
- * Step 1, the quick door (Rule 1.7): first name, last name, email and at
- * least one offering, all required.
- */
-export const quickLeadPayloadSchema = z.object({
-  kind: z.literal("quick"),
-  /**
-   * The door the lead came through. One door is left: the off-ramp's own
-   * capture (`off_ramp`) retired with #65, since step 1 already has the
-   * email.
-   */
-  source: z.literal("quick_door"),
-  ...visitorName,
+export const callPayloadSchema = z.object({
+  kind: z.literal("call"),
+  step: z.enum(STEP_CHOICES),
+  name: z.string().trim().min(1).max(100),
   email: z.email(),
-  project_types: projectTypes,
+  company: z.string().trim().min(1).max(100),
+  details: z.string().trim().min(1).max(1000).optional(),
   ...botGuards,
 });
-
-/**
- * Step 2 (#65): every field optional, attached to the step 1 lead. The
- * `lead_id` is the random ID the server returned for step 1, and the
- * email must match the row's too, so a follow-up can only ever land on
- * the visitor's own lead. `project_types` repeats the step 1 picks so a
- * Q1 answer can be written beside them in the Sheet's one project
- * column, and the name repeats step 1's so Nate's follow-up alert can
- * say whose it is (the row's Name is never rewritten). A follow-up with
- * no answer in it is refused: the modal sends none, so a direct POST of
- * one is a probe.
- */
-export const followupPayloadSchema = z
-  .object({
-    kind: z.literal("followup"),
-    lead_id: z.uuid(),
-    ...visitorName,
-    email: z.email(),
-    project_types: projectTypes,
-    project_type: z.enum([...PROJECT_TYPE_VALUES, EXPLORING]).optional(),
-    readiness: z.enum([...READINESS_VALUES, EXPLORING]).optional(),
-    authority: z.enum(AUTHORITY_VALUES).optional(),
-    validation: z.enum(VALIDATION_VALUES).optional(),
-    company: z.string().trim().min(1).max(100).optional(),
-    details: z.string().trim().min(1).max(1000).optional(),
-    ...botGuards,
-  })
-  .refine(
-    (payload) =>
-      [
-        payload.project_type,
-        payload.readiness,
-        payload.authority,
-        payload.validation,
-        payload.company,
-        payload.details,
-      ].some((value) => value !== undefined),
-    { message: "a follow-up carries at least one answer" },
-  );
 
 /**
  * The waitlist band (decision-log #58): an email for the installable
@@ -159,11 +103,9 @@ export const waitlistPayloadSchema = z.object({
  * The free guide card (decision-log #76): a name and an email, both
  * required, for "The Small Business Guide to AI", and the same anti-bot
  * guards as every door, timed from when the card appeared. A lead in
- * its own right, recorded and alerted like step 1, under its own label
- * (`[Guide lead]`). One name field, not the modal's two: the card asks
- * for as little as it can, and the Sheet keeps one Name column anyway.
- * No offering is asked or stored; the modal's step 1 still requires
- * one (Rule 1.7), so the form's rules do not loosen.
+ * its own right, recorded and alerted like a call request, under its
+ * own label (`[Guide lead]`). Since #83 a sign-up from an email already
+ * in the Sheet updates that person's row.
  */
 export const guidePayloadSchema = z.object({
   kind: z.literal("guide"),
@@ -178,16 +120,14 @@ export const guidePayloadSchema = z.object({
  * direct POST can't smuggle one kind's fields past another's guards.
  */
 export const leadPayloadSchema = z.discriminatedUnion("kind", [
-  quickLeadPayloadSchema,
-  followupPayloadSchema,
+  callPayloadSchema,
   waitlistPayloadSchema,
   guidePayloadSchema,
 ]);
 
-export type QuickLeadPayload = z.infer<typeof quickLeadPayloadSchema>;
-export type FollowupPayload = z.infer<typeof followupPayloadSchema>;
+export type CallPayload = z.infer<typeof callPayloadSchema>;
 export type WaitlistPayload = z.infer<typeof waitlistPayloadSchema>;
 export type GuidePayload = z.infer<typeof guidePayloadSchema>;
 export type LeadPayload = z.infer<typeof leadPayloadSchema>;
-/** The kinds that add a Sheet row (a follow-up updates one). */
-export type NewEntryPayload = QuickLeadPayload | WaitlistPayload | GuidePayload;
+/** The kinds that are one person's lead, kept to one Sheet row each (#83). */
+export type PersonPayload = CallPayload | GuidePayload;

@@ -439,7 +439,7 @@ export function ServicePage({ page }: { page: ServicePageContent }) {
                 className="mt-10 flex flex-wrap items-center gap-3 motion-safe:animate-rise-in"
                 style={{ animationDelay: "200ms" }}
               >
-                <ModalTrigger variant="inverse" arrow need={page.need}>
+                <ModalTrigger variant="inverse" arrow step={page.need}>
                   {LANDING.cta}
                 </ModalTrigger>
                 <Button variant="ghost" href={NAV.featured.href}>
@@ -627,7 +627,7 @@ export function ServicePage({ page }: { page: ServicePageContent }) {
                   >
                     <ServiceCta
                       label={SERVICES_CTA}
-                      need={block.need}
+                      step={block.need}
                       service={block.name}
                     />
                   </div>
@@ -708,7 +708,7 @@ export function ServicePage({ page }: { page: ServicePageContent }) {
             action again. `/pricing` is still reached from the nav bar's
             featured button and the footer on every page. */}
           <ScrollReveal delay={120} className="mt-10">
-            <ModalTrigger variant="inverse" arrow need={page.need}>
+            <ModalTrigger variant="inverse" arrow step={page.need}>
               {FINAL_CTA.cta}
             </ModalTrigger>
           </ScrollReveal>

@@ -258,7 +258,7 @@ export function PricingTiers() {
             <div className="mt-8">
               <ModalTrigger
                 variant="ghost"
-                need={PRICING_NEED[tier.slug]}
+                step={PRICING_NEED[tier.slug]}
                 className="w-full"
               >
                 {tier.slug === "custom" ? PRICING_CTA_CUSTOM : PRICING_CTA}

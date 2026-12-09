@@ -170,7 +170,7 @@ export function ServicesSection() {
                   <span className="relative z-10 inline-flex">
                     <ServiceCta
                       label={SERVICES_CTA}
-                      need={SERVICE_NEED[service.slug]}
+                      step={SERVICE_NEED[service.slug]}
                       service={service.name}
                     />
                   </span>
