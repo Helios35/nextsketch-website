@@ -1,15 +1,38 @@
 /**
  * Inbound Leads — Google Apps Script web app (NextSketch · Sprint 02 Unit 06;
- * update action added by decision-log #65, the email-first modal)
+ * update action added by decision-log #65, the email-first modal; upsert
+ * action added by decision-log #83, V4's one person one lead)
  *
  * Receives one captured lead as JSON from the site's lead pipeline and
  * appends it as a row to the bound "Inbound Leads" spreadsheet, or, for a
- * step 2 follow-up, fills in the row an earlier append wrote. This is the
+ * step 2 follow-up, fills in the row an earlier append wrote, or, for a
+ * V4 call request or guide sign-up, updates that person's row if their
+ * email is already in the Sheet and appends one if not. This is the
  * script behind LEADS_SHEET_WEBHOOK_URL — the credential that gates
  * capture (build-note 10, Unit 02).
  *
  * THE SCRIPT MATCHES THE SITE — not the other way around.
  *
+ * It accepts every body the live site sends today (append, update) and
+ * the V4 site's (upsert), so it can be redeployed before V4 launches
+ * without breaking the live site.
+ *
+ *   • Upsert (V4: the call form and the guide sign-up, #82, #83): POST,
+ *     body = the append record below plus {action:"upsert",
+ *     asked_for:"call"|"guide"}. Finds the newest row whose Email matches
+ *     (case ignored; waitlist rows never match). No row: appends one, with
+ *     "Asked For" set. A row: updates it in place (never its Captured At,
+ *     Email or Lead ID): Name, Company and Project / Needs take the new
+ *     value when it is not blank; a new note is added under the old
+ *     Details with its date, so nothing the person wrote is lost; Lead
+ *     Type and Signal take the new values, except that a guide sign-up
+ *     never downgrades someone who asked for a call. "Asked For" (a
+ *     column added on the right the first time it is needed, like Lead
+ *     ID) lists what this person has asked for: "call", "guide" or
+ *     "call, guide". For a row older than the column it is read from the
+ *     row's Lead Type. Reply: {ok:true, upserted:true, created:true|false,
+ *     asked_before:[...]}; the site reads asked_before so nobody gets the
+ *     same email twice.
  *   • Append (step 1 of the modal, and the waitlist band): POST, body =
  *     JSON.stringify(toSheetRecord(...)) from src/lib/lead-format.ts — a
  *     flat object with these keys, in order:
@@ -72,8 +95,24 @@ const COLUMNS = [
 // on the right, and no existing row or column moves.
 const LEAD_ID = { key: "lead_id", header: "Lead ID" };
 
+// What a person has asked for (#83), one column, found by its header and
+// added after the last used column the first time an upsert needs it.
+const ASKED_FOR = { key: "asked_for", header: "Asked For" };
+
+// The two things an upsert can be for, in the order "Asked For" lists them.
+const ASK_KINDS = ["call", "guide"];
+
+// Lead Type values that mean the person asked to talk: V4's call request,
+// and every type the email-first form (#65) wrote. A row older than the
+// "Asked For" column is read through these.
+const CALL_LEAD_TYPES = ["call", "quick", "qualified", "partial", "flagged", "exploring"];
+
 // Keys an update may never write: the row's identity and capture time.
 const PROTECTED_KEYS = ["timestamp", "email", "lead_id"];
+
+// Which version of this script is deployed. A GET on the /exec URL shows it,
+// so the redeploy can be checked in a browser without writing a row.
+const SCRIPT_VERSION = "2026-12-09 V4 upsert (#83)";
 
 // Max time to wait for the write lock before giving up (→ throw → not-ok).
 const LOCK_TIMEOUT_MS = 15000;
@@ -87,7 +126,6 @@ function doPost(e) {
 
   // Malformed JSON throws here → non-2xx → site reports not-ok.
   const data = JSON.parse(e.postData.contents);
-  const isUpdate = data.action === "update";
 
   // Serialize writes so two concurrent captures can't clobber a row or
   // double-write the header. If the lock can't be taken, waitLock throws
@@ -95,48 +133,145 @@ function doPost(e) {
   // a lost or corrupted row).
   const lock = LockService.getScriptLock();
   lock.waitLock(LOCK_TIMEOUT_MS);
+  let reply;
   try {
-    if (isUpdate) {
+    if (data.action === "update") {
       updateLeadRow(data);
+      reply = { ok: true, updated: true };
+    } else if (data.action === "upsert") {
+      reply = upsertLeadRow(data);
     } else {
       appendLeadRow(data);
+      reply = { ok: true };
     }
   } finally {
     lock.releaseLock();
   }
 
   // Reached only if the write did not throw → the row is written.
-  return jsonOutput(isUpdate ? { ok: true, updated: true } : { ok: true });
+  return jsonOutput(reply);
 }
 
 // A GET is not part of the lead contract; provide a harmless liveness
 // reply so the deploy URL can be sanity-checked in a browser. Never
-// writes a row.
+// writes a row. `version` says which copy of this script is deployed.
 function doGet() {
   return jsonOutput({
     ok: true,
-    note: "Inbound Leads webhook is live. POST a lead JSON to append a row.",
+    version: SCRIPT_VERSION,
+    note: "Inbound Leads webhook is live. POST a lead JSON to append or update a row.",
   });
 }
 
 function appendLeadRow(data) {
   const sheet = getLeadsSheet();
+  ensureHeaderRow(sheet);
+  appendRowWith(sheet, data, [[LEAD_ID.header, data[LEAD_ID.key]]]);
+}
 
-  // Create the header row once, on a blank sheet, and freeze it.
+// Create the header row once, on a blank sheet, and freeze it.
+function ensureHeaderRow(sheet) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(COLUMNS.map((column) => column.header).concat(LEAD_ID.header));
     sheet.setFrozenRows(1);
   }
+}
 
+// Append one row: the eleven columns from `data`, plus each [header, value]
+// in `extras` written under its header (the header is added if missing).
+function appendRowWith(sheet, data, extras) {
   const row = COLUMNS.map((column) => sanitizeCell(data[column.key]));
-  const idColumn = leadIdColumn(sheet, true);
-  // Blank cells between the eleven columns and Lead ID, if the owner has
-  // added columns of their own there (a new row has nothing to lose).
-  while (row.length < idColumn - 1) row.push("");
-  row[idColumn - 1] = sanitizeCell(data[LEAD_ID.key]);
+  extras.forEach(function (extra) {
+    const column = headerColumn(sheet, extra[0], true);
+    // Blank cells up to the extra column, if the owner has added columns
+    // of their own there (a new row has nothing to lose).
+    while (row.length < column) row.push("");
+    row[column - 1] = sanitizeCell(extra[1]);
+  });
   // appendRow atomically writes a new last row; a write failure throws
   // and propagates → the site reports not-ok (no fake success).
   sheet.appendRow(row);
+}
+
+// V4's one person, one lead (#83): update the person's row, or append one.
+// Returns the reply, including what the person had asked for before this.
+function upsertLeadRow(data) {
+  if (!data.email || ASK_KINDS.indexOf(data.asked_for) === -1) {
+    throw new Error("inbound-leads: an upsert needs email and asked_for (call or guide)");
+  }
+  const sheet = getLeadsSheet();
+  ensureHeaderRow(sheet);
+  const askedColumn = headerColumn(sheet, ASKED_FOR.header, true);
+  const row = findPersonRow(sheet, data.email);
+
+  if (row === 0) {
+    appendRowWith(sheet, data, [
+      [LEAD_ID.header, data[LEAD_ID.key]],
+      [ASKED_FOR.header, data.asked_for],
+    ]);
+    return { ok: true, upserted: true, created: true, asked_before: [] };
+  }
+
+  const before = askedOf(sheet, row, askedColumn);
+  // A call request makes the row a call lead; a guide sign-up never
+  // downgrades someone who already asked for a call.
+  if (data.asked_for === "call" || before.indexOf("call") === -1) {
+    setCell(sheet, row, "lead_type", data.lead_type);
+    setCell(sheet, row, "signal", data.signal);
+  }
+  ["name", "company", "project_type"].forEach(function (key) {
+    if (!isBlank(data[key])) setCell(sheet, row, key, data[key]);
+  });
+  if (!isBlank(data.details)) {
+    const current = String(sheet.getRange(row, columnOf("details")).getValue());
+    const dated = String(data.timestamp || "").slice(0, 10) + ": " + data.details;
+    setCell(sheet, row, "details", current.trim() === "" ? data.details : current + "\n" + dated);
+  }
+  const asked = ASK_KINDS.filter(function (kind) {
+    return kind === data.asked_for || before.indexOf(kind) !== -1;
+  });
+  sheet.getRange(row, askedColumn).setValue(asked.join(", "));
+  return { ok: true, upserted: true, created: false, asked_before: before };
+}
+
+// The newest row (1-based) whose Email matches, ignoring waitlist rows, or 0.
+function findPersonRow(sheet, email) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const emails = sheet.getRange(2, columnOf("email"), lastRow - 1, 1).getValues();
+  const types = sheet.getRange(2, columnOf("lead_type"), lastRow - 1, 1).getValues();
+  const target = normalizeEmail(email);
+  for (let i = emails.length - 1; i >= 0; i--) {
+    if (String(types[i][0]) === "waitlist") continue;
+    if (normalizeEmail(emails[i][0]) === target) return i + 2;
+  }
+  return 0;
+}
+
+// What a row's person has asked for: its "Asked For" cell, or, for a row
+// older than that column, what its Lead Type says.
+function askedOf(sheet, row, askedColumn) {
+  const listed = String(sheet.getRange(row, askedColumn).getValue())
+    .split(",")
+    .map(function (kind) {
+      return kind.trim();
+    })
+    .filter(function (kind) {
+      return ASK_KINDS.indexOf(kind) !== -1;
+    });
+  if (listed.length > 0) return listed;
+  const type = String(sheet.getRange(row, columnOf("lead_type")).getValue());
+  if (CALL_LEAD_TYPES.indexOf(type) !== -1) return ["call"];
+  if (type === "guide") return ["guide"];
+  return [];
+}
+
+function setCell(sheet, row, key, value) {
+  sheet.getRange(row, columnOf(key)).setValue(sanitizeCell(value));
+}
+
+function isBlank(value) {
+  return value === null || value === undefined || String(value).trim() === "";
 }
 
 function updateLeadRow(data) {
@@ -144,7 +279,7 @@ function updateLeadRow(data) {
     throw new Error("inbound-leads: an update needs lead_id, email and fields");
   }
   const sheet = getLeadsSheet();
-  const idColumn = leadIdColumn(sheet, false);
+  const idColumn = headerColumn(sheet, LEAD_ID.header, false);
   const lastRow = sheet.getLastRow();
   if (idColumn === 0 || lastRow < 2) {
     throw new Error("inbound-leads: no row carries that lead_id");
@@ -171,18 +306,19 @@ function updateLeadRow(data) {
   });
 }
 
-// 1-based column of the Lead ID header, or 0 if the sheet has none yet.
-// With `create`, a missing header is written after the last used column.
-function leadIdColumn(sheet, create) {
+// 1-based column of a header found by name (Lead ID, Asked For), or 0 if
+// the sheet has none yet. With `create`, a missing header is written after
+// the last used column, so no existing row or column moves.
+function headerColumn(sheet, header, create) {
   const lastColumn = sheet.getLastColumn();
   if (lastColumn > 0) {
     const headers = sheet.getRange(1, 1, 1, lastColumn).getValues()[0];
-    const index = headers.indexOf(LEAD_ID.header);
+    const index = headers.indexOf(header);
     if (index !== -1) return index + 1;
   }
   if (!create) return 0;
   const column = Math.max(lastColumn, COLUMNS.length) + 1;
-  sheet.getRange(1, column).setValue(LEAD_ID.header);
+  sheet.getRange(1, column).setValue(header);
   return column;
 }
 
