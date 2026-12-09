@@ -90,6 +90,65 @@ export interface Service {
   readonly examples?: readonly string[];
 }
 
+/**
+ * The three steps of V4 (decision-log #79), in order: Step 1 AI Strategy
+ * & Setup, Step 2 Internal Tool, Step 3 Agentic Systems. They replace
+ * the two offerings of #53 surface by surface (V4 units 02 to 06); until
+ * a surface moves, it still reads `ServiceSlug`. Content lives in
+ * `src/content/steps.ts` (`STEPS`), per docs/06-taxonomy.md §1.
+ *
+ * A step is keyed by its number. Its route segment (unit 05) and its
+ * form payload value (unit 02) are added by the units that need them.
+ */
+export type StepNumber = 1 | 2 | 3;
+
+/**
+ * A step's colour mark, by job (decision-log #80): the token
+ * `step-{n}` in `globals.css`. A mark is a small shape beside the step's
+ * name, never a fill or a background, and never the only thing telling
+ * two steps apart (docs/04-ux-spec.md §Identifying colours).
+ */
+export type StepColor = `step-${StepNumber}`;
+
+export interface Step {
+  readonly number: StepNumber;
+  /** The step's name, exact casing: "AI Strategy & Setup". */
+  readonly name: string;
+  /** Its colour mark's token, `step-{n}`. */
+  readonly mark: StepColor;
+  /** The monthly price, the one place it is written: "$1,198". */
+  readonly price: string;
+  /** The label over the price: "While we work" or "While we build". */
+  readonly priceLabel: string;
+  /** The minimum term, the Pricing board's line: "Two months minimum." */
+  readonly term: string;
+  /** The step's button (Rule 3.1): "Start with Step 1". */
+  readonly cta: string;
+  /** The V4 Home board's "What we build" card lines, word for word. */
+  readonly home: {
+    /** The one line under the name. */
+    readonly line: string;
+    /** The tag after "Step n · ". */
+    readonly tag: string;
+    /** The line that names what comes next. */
+    readonly next: string;
+  };
+  /** The V4 Pricing board's tier lines, word for word. */
+  readonly pricing: {
+    /** The one line after "Step n. ". */
+    readonly line: string;
+    /**
+     * The line that names the next step, split around that step's name
+     * (the board links it): `${lead}Step ${step}${tail}`. Step 3 has none.
+     */
+    readonly next?: {
+      readonly lead: string;
+      readonly step: StepNumber;
+      readonly tail: string;
+    };
+  };
+}
+
 /** Process phase slugs per Taxonomy §2, ordered, exactly four (#55). */
 export type ProcessPhaseSlug = "map" | "build" | "validate" | "optimize";
 

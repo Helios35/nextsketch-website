@@ -58,9 +58,12 @@ const STEP_HEIGHT: Record<LevelNumber, string> = {
   5: "lg:min-h-76",
 };
 
+/* The offer tab's colours, renamed by job (#80), same values: the
+   agentic yellow is `step-3`, the product green `done`. This band leaves
+   the site in V4 unit 06. */
 const OFFER_LINE: Record<ServiceSlug, string> = {
-  "agentic-system": "bg-offer-agentic-system",
-  product: "bg-offer-product",
+  "agentic-system": "bg-step-3",
+  product: "bg-done",
 };
 
 function Step({ level, start }: { level: LevelNumber; start?: boolean }) {

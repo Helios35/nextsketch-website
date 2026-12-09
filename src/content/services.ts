@@ -1,4 +1,5 @@
 import type { QuickNeed } from "@/content/modal";
+import { stepOf } from "@/content/steps";
 import { serviceRoute } from "@/lib/types";
 import type { Service, ServiceSlug } from "@/lib/types";
 
@@ -26,6 +27,11 @@ import type { Service, ServiceSlug } from "@/lib/types";
  *
  * Decision-log #19 (no em dashes in rendered site copy) binds every
  * string here; the doc blocks are exempt.
+ *
+ * **Being replaced (#79, V4).** The three steps in
+ * `src/content/steps.ts` replace the two offerings, surface by surface
+ * (V4 units 02 to 06). This file keeps working until its last reader
+ * moves, then stays on disk unused, the way retired data does here.
  */
 
 /**
@@ -66,10 +72,18 @@ export const SERVICES_CTA = "Build With Us";
  * offering's $3,998 upfront and the product's $4,998 support rate are
  * gone; ongoing work after the build is priced separately and has no
  * figure anywhere. The product's $9,998 is #75's build rate, unchanged.
+ *
+ * **Read from the steps since #79** (V4 unit 01). The three steps'
+ * prices live once, in `src/content/steps.ts`. The two figures these
+ * tiers show are now Step 2's ($2,998) and Step 3's ($9,998), so they
+ * are read from there and no price is written twice. That is a shared
+ * figure, not a claim that an offering is a step. This map is the old
+ * offerings' data and retires with its last reader, `/pricing`'s two
+ * tiers, which unit 04 replaces with the three steps.
  */
 export const PRICES = {
-  "agentic-system": { monthly: "$2,998" },
-  product: { monthly: "$9,998" },
+  "agentic-system": { monthly: stepOf(2).price },
+  product: { monthly: stepOf(3).price },
 } as const satisfies Record<ServiceSlug, { monthly: string }>;
 
 /**
