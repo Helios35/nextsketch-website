@@ -53,8 +53,16 @@ export function downloadGuide(file: GuideFile): void {
  * mark in `src/lib/guide-offer.ts`), after the form has rendered its
  * thank-you, so the pop-up is done for them and the Guides page asks
  * them no more.
+ *
+ * **`download: false`** (a guide page's box, #95): the save, the email
+ * and the mark are the same, but nothing downloads, since the guide
+ * opens on the page instead and its PDF sits at its end.
  */
-export function useGuideSignup(file: GuideFile, startedAt: () => number) {
+export function useGuideSignup(
+  file: GuideFile,
+  startedAt: () => number,
+  { download = true }: { download?: boolean } = {},
+) {
   const [status, setStatus] = useState<GuideSignupStatus>("idle");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -86,7 +94,7 @@ export function useGuideSignup(file: GuideFile, startedAt: () => number) {
     try {
       const result = await submitQualification(parsed.data);
       if (result.ok) {
-        downloadGuide(file);
+        if (download) downloadGuide(file);
         setStatus("success");
       } else {
         setStatus("failure");

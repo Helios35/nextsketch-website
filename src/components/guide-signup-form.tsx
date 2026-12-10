@@ -25,8 +25,11 @@ import type { GuideSignup } from "@/lib/guide-signup";
  *   markup: the fields side by side from `md:`, the stone `primary`
  *   button at its own width, the small print in `muted-foreground`, and
  *   the coral inline link in the failure line.
+ * - `gate`: a guide page's name and email box (#95), the V4 guide page
+ *   board's markup: the `card` tone with the fields closer to the copy
+ *   above them (`mt-6`, as the board sets them).
  */
-type Tone = "guide" | "card";
+type Tone = "guide" | "card" | "gate";
 
 const TONES: Record<
   Tone,
@@ -65,6 +68,17 @@ const TONES: Record<
     buttonWrap: "mt-6",
     smallPrint: "mt-3 text-sm leading-relaxed text-muted-foreground",
   },
+  gate: {
+    success: "mt-6 text-base leading-relaxed font-medium text-foreground outline-none md:text-lg",
+    form: "mt-6",
+    grid: "grid gap-4 md:grid-cols-2",
+    failure: "mt-4 text-base leading-relaxed text-foreground",
+    failureLink: INLINE_LINK_CLASS,
+    button: "",
+    buttonVariant: "primary",
+    buttonWrap: "mt-6",
+    smallPrint: "mt-3 text-sm leading-relaxed text-muted-foreground",
+  },
 };
 
 /**
@@ -90,12 +104,18 @@ export function GuideSignupForm({
   subject,
   tone,
   noJsMailto = false,
+  submitLabel = GUIDE_OFFER.submit,
+  smallPrint = GUIDE_OFFER.smallPrint,
 }: {
   signup: GuideSignup;
   /** The escape hatch's subject: the guide's title. */
   subject: string;
   tone: Tone;
   noJsMailto?: boolean;
+  /** The button's words; the pop-up's ("Download the guide") unless set. */
+  submitLabel?: string;
+  /** The line under the button; the pop-up's unless set. */
+  smallPrint?: string;
 }) {
   const t = TONES[tone];
   const successRef = useRef<HTMLParagraphElement>(null);
@@ -120,7 +140,7 @@ export function GuideSignupForm({
       disabled={signup.status === "submitting"}
       className={t.button || undefined}
     >
-      {GUIDE_OFFER.submit}
+      {submitLabel}
     </Button>
   );
 
@@ -176,7 +196,7 @@ export function GuideSignupForm({
         </p>
       )}
       {t.buttonWrap === null ? button : <div className={t.buttonWrap}>{button}</div>}
-      <p className={t.smallPrint}>{GUIDE_OFFER.smallPrint}</p>
+      <p className={t.smallPrint}>{smallPrint}</p>
     </form>
   );
 }
