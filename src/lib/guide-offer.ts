@@ -29,6 +29,14 @@ const EVENT = "nextsketch:guide-offer";
 
 export type GuideOfferMark = "closed" | "downloaded" | "form";
 
+/**
+ * The storage key and the marks that mean "signed up", for a guide
+ * page's pre-paint check (#95, `guide-gate.tsx`), which runs as a plain
+ * inline script before React and so cannot call `isGuideSignedUp`.
+ */
+export const GUIDE_OFFER_KEY = KEY;
+export const SIGNED_UP_MARKS: readonly GuideOfferMark[] = ["downloaded", "form"];
+
 /** Before hydration there is no storage to read: treated as "not yet". */
 export const GUIDE_OFFER_PENDING = "pending";
 
@@ -84,5 +92,5 @@ export function useGuideOfferMark(): string | null {
  * so nothing new is stored.
  */
 export function isGuideSignedUp(mark: string | null): boolean {
-  return mark === "downloaded" || mark === "form";
+  return (SIGNED_UP_MARKS as readonly (string | null)[]).includes(mark);
 }

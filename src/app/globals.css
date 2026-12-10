@@ -247,6 +247,10 @@
      grows upward a little (the card sets `origin-bottom`), inside the
      200ms ceiling. */
   --animate-guide-in: guide-in 200ms var(--ease-out) both;
+  /* A guide page's rest opening once the box is sent (#95): it was
+     shown faded, so it fades the rest of the way in, inside the 200ms
+     ceiling. Components apply it motion-safe only. */
+  --animate-guide-open: guide-open 200ms var(--ease-out) both;
   /* The capability strip's marquee is continuous, ambient motion like
      the hero footage, not a transition: exempt from the 200ms ceiling
      and stopped under reduced motion (components gate it motion-safe). */
@@ -277,6 +281,12 @@
     from {
       opacity: 0;
       transform: translateY(24px) scale(0.96);
+    }
+  }
+
+  @keyframes guide-open {
+    from {
+      opacity: 0.4;
     }
   }
 
@@ -594,4 +604,38 @@ section[id] {
 dialog::backdrop {
   background-color: rgb(20 20 20 / 0.72);
   backdrop-filter: blur(8px);
+}
+
+/*
+ * A guide page's locked rest (decision-log #95, V4 unit 10; sprint
+ * decision D18): the part after the first three paragraphs shows its
+ * first 15rem, fading to nothing, as the V4 guide page board draws it,
+ * with the name and email box under it. The whole guide is in the HTML
+ * (D13); this only hides it from people. `guide-gate.tsx` sets
+ * `data-locked` and removes it once the visitor has signed up.
+ *
+ * `html[data-guide-open]` is set before paint for a visitor who already
+ * signed up (the gate's inline script), so their page opens before
+ * React runs: the rest shows in full and the box is never drawn.
+ */
+[data-guide-rest][data-locked] {
+  max-height: 15rem;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+:root[data-guide-open] [data-guide-rest][data-locked] {
+  max-height: none;
+  overflow: visible;
+  pointer-events: auto;
+  user-select: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:root[data-guide-open] [data-guide-box] {
+  display: none;
 }

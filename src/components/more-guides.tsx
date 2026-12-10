@@ -34,24 +34,50 @@ import { guideRoute } from "@/lib/types";
  */
 const TILE_CAPTION =
   "font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground";
-export function MoreGuides({ guides }: { guides: readonly Guide[] }) {
+
+/** The heading block's words: the Guides page's own unless a page sets them. */
+type MoreGuidesCopy = {
+  readonly eyebrow: string;
+  readonly headline: string;
+  readonly accentPhrase: string;
+  readonly intro: string;
+};
+
+/**
+ * Also **a guide page's "What to read next"** (decision-log #95, V4
+ * unit 10), which the V4 guide page board draws as this grid with its
+ * own heading and line, tiles without covers, and "See all guides"
+ * under them (`copy`, `covers`, `all`). The Guides page passes none of
+ * them and renders as before.
+ */
+export function MoreGuides({
+  guides,
+  headingId = "more-guides-heading",
+  copy = GUIDES_PAGE.more,
+  covers = true,
+  all,
+}: {
+  guides: readonly Guide[];
+  headingId?: string;
+  copy?: MoreGuidesCopy;
+  covers?: boolean;
+  /** A link to every guide, under the tiles. */
+  all?: { readonly href: string; readonly label: string };
+}) {
   return (
     <section
-      aria-labelledby="more-guides-heading"
+      aria-labelledby={headingId}
       className="w-full px-6 pb-24 sm:px-8 sm:pb-28 lg:px-16 lg:pb-32"
     >
       <div className={PAGE_MEASURE}>
         <ScrollReveal>
-          <SectionHeading as="h2" eyebrow={GUIDES_PAGE.more.eyebrow} className="max-w-3xl">
-            <span id="more-guides-heading">
-              <Accented
-                text={GUIDES_PAGE.more.headline}
-                phrase={GUIDES_PAGE.more.accentPhrase}
-              />
+          <SectionHeading as="h2" eyebrow={copy.eyebrow} className="max-w-3xl">
+            <span id={headingId}>
+              <Accented text={copy.headline} phrase={copy.accentPhrase} />
             </span>
           </SectionHeading>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-foreground md:text-lg">
-            {GUIDES_PAGE.more.intro}
+            {copy.intro}
           </p>
         </ScrollReveal>
         <ul className="mt-10 grid gap-4 md:mt-12 md:grid-cols-2 lg:grid-cols-3">
@@ -59,16 +85,20 @@ export function MoreGuides({ guides }: { guides: readonly Guide[] }) {
             <li key={guide.slug} className="h-full">
               <ScrollReveal delay={120 + i * 80} className="h-full">
                 <article className="relative flex h-full flex-col rounded-xl border border-border bg-card p-6 transition-colors duration-150 hover:border-muted-foreground/50 md:p-8">
-                  <div className="relative aspect-[5/7] w-full overflow-hidden rounded-lg border border-border">
-                    <Image
-                      src={guide.cover}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 320px, (min-width: 768px) 45vw, 90vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <p className={`mt-6 ${TILE_CAPTION}`}>{guideTileDetails(guide)}</p>
+                  {covers && (
+                    <div className="relative aspect-[5/7] w-full overflow-hidden rounded-lg border border-border">
+                      <Image
+                        src={guide.cover}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 320px, (min-width: 768px) 45vw, 90vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+                  <p className={covers ? `mt-6 ${TILE_CAPTION}` : TILE_CAPTION}>
+                    {guideTileDetails(guide)}
+                  </p>
                   <h3 className="mt-3 font-serif text-xl leading-[1.08] font-bold tracking-tight text-foreground md:text-2xl">
                     {guide.title}
                   </h3>
@@ -90,6 +120,11 @@ export function MoreGuides({ guides }: { guides: readonly Guide[] }) {
             </li>
           ))}
         </ul>
+        {all !== undefined && (
+          <ScrollReveal delay={120} className="mt-8">
+            <ArrowLink href={all.href}>{all.label}</ArrowLink>
+          </ScrollReveal>
+        )}
       </div>
     </section>
   );
