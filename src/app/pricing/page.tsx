@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { BrandWordmark } from "@/components/brand-wordmark";
+import { FaqSection } from "@/components/faq-section";
+import { PageLockup } from "@/components/inner-page";
 import { PageGlow } from "@/components/page-glow";
 import { PricingTiers } from "@/components/pricing-tiers";
 import { SectionHeading } from "@/components/section-heading";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { NAV } from "@/content/copy";
-import { PRICING } from "@/content/pricing";
+import { PRICING, PRICING_QUESTIONS } from "@/content/pricing";
 
 export const metadata: Metadata = {
   title: PRICING.title,
@@ -25,7 +25,8 @@ const ACCENT_PHRASE = PRICING.accentPhrase;
 
 /**
  * `/pricing` — the site's first standalone route (decision-log #23,
- * 2026-08-25), carrying the tiers (**#25**; two since **#56**, one per
+ * 2026-08-25), carrying the tiers (**#25**; three since **#85**, one per
+ * step, with the pricing questions under them; two from **#56**, one per
  * offering). Pricing was owed
  * as a *section* under #16; the owner superseded that with a nav item
  * plus a separate page. A static route is not a backend, so #8 still
@@ -97,16 +98,9 @@ export default function Pricing() {
           aria-labelledby="pricing-headline"
           className="relative flex w-full flex-col"
         >
-          <div className="sticky top-0 z-10 h-0">
-            <header>
-              <a
-                href={NAV.home}
-                className="pointer-events-auto inline-flex px-6 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-8 lg:px-16"
-              >
-                <BrandWordmark className="h-7 w-auto" />
-              </a>
-            </header>
-          </div>
+          {/* The lockup (doc block above), shared with the step pages and
+              the Guides page as `PageLockup` since #93. */}
+          <PageLockup />
           <div className="w-full px-6 pt-32 pb-16 sm:px-8 sm:pt-40 lg:px-16 lg:pt-48 lg:pb-20">
             <SectionHeading
               as="h1"
@@ -131,15 +125,11 @@ export default function Pricing() {
             >
               {PRICING.intro}
             </p>
-            {/* The commitment, in `foreground` at medium weight behind
-                the system's coral list marker (decision-log #47). The
-                intro above it is `foreground` too now that fin has one
-                body step, so the weight is what keeps the term the
-                emphasized line, as white once did against white/70. It is
-                deliberately not a muted footnote and not the coral
-                serif-italic aside: a term that hides is the surprise
-                invoice Brand Philosophy §6 rejects, and the aside is the
-                hero's decorative device, not a disclosure treatment. */}
+            {/* The board's line under the intro (#85), in `foreground` at
+                medium weight behind the system's coral list marker
+                (decision-log #47), where the term sat until #85: each card
+                now states its own term, so the commitment is still on the
+                page, once per step. */}
             <p
               className="mt-6 flex max-w-2xl gap-3 text-base leading-relaxed text-foreground motion-safe:animate-rise-in"
               style={{ animationDelay: "200ms" }}
@@ -148,11 +138,22 @@ export default function Pricing() {
                 aria-hidden="true"
                 className="mt-2.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-brand"
               />
-              <span className="font-medium">{PRICING.term}</span>
+              <span className="font-medium">{PRICING.ladder}</span>
             </p>
           </div>
         </section>
         <PricingTiers />
+        {/* The pricing questions (#85), on the shared questions pattern
+            the step pages and Home reuse (V4 units 05 and 06). */}
+        <FaqSection
+          headingId="pricing-faq-headline"
+          eyebrow={PRICING_QUESTIONS.eyebrow}
+          headline={PRICING_QUESTIONS.headline}
+          accentPhrase={PRICING_QUESTIONS.accentPhrase}
+          items={PRICING_QUESTIONS.items}
+          name="pricing-faq"
+          className="w-full px-6 pb-24 sm:px-8 lg:px-16 lg:pb-32"
+        />
       </main>
       <SiteFooter />
     </>

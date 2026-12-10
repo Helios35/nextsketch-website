@@ -3,7 +3,8 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/button";
 import { useQualificationModal } from "@/components/qualification-modal-provider";
-import { MODAL_ESCAPE_HATCH, type QuickNeed } from "@/content/modal";
+import { MODAL_ESCAPE_HATCH } from "@/content/modal";
+import type { StepNumber } from "@/lib/types";
 
 interface ModalTriggerProps {
   children: ReactNode;
@@ -16,12 +17,13 @@ interface ModalTriggerProps {
   /** Runs before the modal opens (e.g. close the menu). */
   onBeforeOpen?: () => void;
   /**
-   * Preselects this project type in the quick door's "What do you
-   * need?" selector — how a pricing tier carries its own need into the
-   * form. Omitted, the modal opens with nothing selected, exactly as
-   * every other CTA on the site does.
+   * Picks this step in the call form's "Which step are you looking
+   * at?" (decision-log #82): how a step button, or until V4 units 04
+   * to 06 an old offering's button (Step 3), carries its step into the
+   * form. Omitted, the form opens with no step picked, as a general
+   * "Book a 20-minute call" button does (D10).
    */
-  need?: QuickNeed;
+  step?: StepNumber;
 }
 
 /**
@@ -30,15 +32,12 @@ interface ModalTriggerProps {
  * no-JS visitors degrade to the email escape hatch (Business Rules
  * E3); with JS the click is intercepted and the modal opens instead.
  *
- * `need` extends this with the preselection `ServiceCta` already
- * carries (decision-log #25). The two are deliberately not merged:
- * `ServiceCta` is the §Interaction-vocabulary **coral (`brand`)
- * underlined text link** and this is the **`rounded-md` block button**
- * (decision-log #47, #48), so they are the same
- * behaviour on two different affordances. The pricing tiers need a
- * button, and the provider's `openModal(need?)` signature already
- * supported this — nothing new was invented, the argument was simply
- * not reachable from a Button until now.
+ * `step` extends this with the preselection `ServiceCta` already
+ * carries (decision-log #25; a step since #82). The two are
+ * deliberately not merged: `ServiceCta` is the §Interaction-vocabulary
+ * **coral (`brand`) underlined text link** and this is the
+ * **`rounded-md` block button** (decision-log #47, #48), so they are
+ * the same behaviour on two different affordances.
  */
 export function ModalTrigger({
   children,
@@ -47,7 +46,7 @@ export function ModalTrigger({
   size,
   className,
   onBeforeOpen,
-  need,
+  step,
 }: ModalTriggerProps) {
   const { openModal } = useQualificationModal();
 
@@ -61,7 +60,7 @@ export function ModalTrigger({
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault();
         onBeforeOpen?.();
-        openModal(need);
+        openModal(step);
       }}
     >
       {children}

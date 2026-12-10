@@ -57,10 +57,13 @@
   --brand-foreground: #141414;
 
   /* fin's dark categorical steps, kept under fin's names as the source
-     values of the five level colours below (decision-log #67). Their
-     interface-chrome job (#31, carried by #47) retired with the
-     wireframes (#60). A component never writes `chart-*`: it writes the
-     `level-*` name that says what the colour is for. */
+     values of the colours below that say what each is for: `step-1`,
+     `step-2`, `law` and `real-estate` (decision-log #80); the five
+     level colours (#67) retired with #90. `chart-3` (amber) has no job
+     of its own since Level 2 retired and is for charts only. Their interface-chrome job (#31,
+     carried by #47) retired with the wireframes (#60). A component never
+     writes `chart-*`: it writes the name that says what the colour is
+     for. */
   --chart-1: #d17359;
   --chart-2: #698edd;
   --chart-3: #c2802d;
@@ -68,49 +71,66 @@
   --chart-5: #7a9f46;
 
   /*
-   * Identifying colours (decision-log #67, narrowing #47 and #31). Seven
-   * colours join coral, each with one job, from "NextSketch Messaging:
-   * The 5 Levels of AI" (2026-10-29) at their dark-page values. They
-   * tell things apart; they never emphasise. Coral keeps every job it
-   * had and is still the only emphasis.
+   * Identifying colours, named by job (decision-log #80, V4's colour
+   * plan of Dec 1, narrowing #67 and #76). Coral means "look here"; each
+   * of these only says which thing is which, and never emphasises.
+   * Coral keeps every job it had and is still the only emphasis.
    *
-   * The five levels of AI are fin's chart steps, one each (the doc's
-   * light values are fin's light set). Each level keeps one colour and
-   * one shape everywhere (Brief 2 draws the shapes). No level is on the
-   * site yet, so none of these renders today.
+   *   step-1       Step 1, AI Strategy & Setup; and the guide (pop-up
+   *                and covers)                                 blue
+   *   step-2       Step 2, Internal Tool                       purple
+   *   step-3       Step 3, Agentic Systems                     ochre
+   *   done         done and live states in visuals             green
+   *   law          law firms                                   terracotta
+   *   real-estate  real estate                                 olive
    *
-   * The two offers. Their values are fin's dark `status-warning` and
-   * `status-good`, which the site does not otherwise carry; here they
-   * mean the offer, never a status. They are the doc's two, swapped
-   * (owner, 2026-10-30): each offer takes the colour its own levels sit
-   * near, so dark yellow (agentic) neighbours amber (level 2, agentic)
-   * and green (product) nearly matches olive (level 5, product). An
-   * offer colour is still only ever a line, the offer tab
-   * (`offer-tab.tsx`, docs/04-ux-spec.md §Color), always beside the
-   * offering's name, so it never shares a shape with a level.
+   * A rename with the same values: `step-3` and `done` are the values
+   * #67 named `offer-agentic-system` and `offer-product` (fin's dark
+   * `status-warning` and `status-good`; here they mean a step and a
+   * done state, never a status), and the other four point at the chart
+   * step that already held their value, so each value lives once.
+   * Until units 04 to 06 replaced the two offerings' surfaces, the
+   * offer tab and the levels band's offer lines read `step-3` (agentic)
+   * and `done` (product). Since #90 (V4 unit 06) no live surface draws
+   * an offering: `step-3` marks Step 3 and `done` the done states.
    *
-   * Measured (WCAG): 5.5 to 7.2:1 on `background`, 5.1 to 6.6:1 on
-   * `card`, 4.8 to 6.2:1 on `secondary`, so all seven are legal as text
-   * there; as marks they clear 3:1 on every surface, `accent` included.
+   * A colour is a mark (a dot, a square, a thin bar, an icon or a small
+   * label), never a fill or a background, except the guide card and
+   * the guide covers. A label or an icon always does the work too:
+   * colour alone never tells two things apart.
+   *
+   * Measured (WCAG, #67's figures for the same values): 5.5 to 7.2:1
+   * on `background`, 5.1 to 6.6:1 on `card`, 4.8 to 6.2:1 on
+   * `secondary`, so all six are legal as text there; as marks they
+   * clear 3:1 on every surface, `accent` included.
    */
-  --level-1: var(--chart-2);
-  --level-2: var(--chart-3);
-  --level-3: var(--chart-1);
-  --level-4: var(--chart-4);
-  --level-5: var(--chart-5);
-  --offer-agentic-system: #c99a2e;
-  --offer-product: #7fa85e;
+  --step-1: var(--chart-2);
+  --step-2: var(--chart-4);
+  --step-3: #c99a2e;
+  --done: #7fa85e;
+  --law: var(--chart-1);
+  --real-estate: var(--chart-5);
+
+  /*
+   * The five level colours (`level-1` to `level-5`, decision-log #67,
+   * #69) are RETIRED (#90, V4 unit 06): the levels band was the last
+   * level surface, and it left Home (sprint decision D8). The dormant
+   * `LevelMark` and `LevelsBand` still compile; their level classes
+   * now generate no CSS. The values were fin's chart steps 2, 3, 1, 4
+   * and 5.
+   */
 
   /*
    * The free guide card (decision-log #76), and nothing else: the
-   * site's existing indigo, `chart-2`, as the card's fill, so the one
+   * site's indigo, which is Step 1's blue since #80 (the guide's colour
+   * is Step 1's by the V4 colour plan), as the card's fill, so the one
    * offer that floats over a page reads apart from coral at a glance.
-   * Named for its one use (Taxonomy §8), pointing at its chart step so
-   * the value lives once. Everything written on it is the page's own
+   * Named for its one use (Taxonomy §8), pointing at `step-1` so the
+   * value lives once. Everything written on it is the page's own
    * `background` step, 5.71:1 (the way a coral fill carries
    * `brand-foreground`); linen on indigo is 2.52:1 and never used.
    */
-  --guide: var(--chart-2);
+  --guide: var(--step-1);
   --guide-foreground: var(--background);
 }
 
@@ -151,13 +171,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-level-1: var(--level-1);
-  --color-level-2: var(--level-2);
-  --color-level-3: var(--level-3);
-  --color-level-4: var(--level-4);
-  --color-level-5: var(--level-5);
-  --color-offer-agentic-system: var(--offer-agentic-system);
-  --color-offer-product: var(--offer-product);
+  --color-step-1: var(--step-1);
+  --color-step-2: var(--step-2);
+  --color-step-3: var(--step-3);
+  --color-done: var(--done);
+  --color-law: var(--law);
+  --color-real-estate: var(--real-estate);
   --color-guide: var(--guide);
   --color-guide-foreground: var(--guide-foreground);
 
@@ -228,6 +247,10 @@
      grows upward a little (the card sets `origin-bottom`), inside the
      200ms ceiling. */
   --animate-guide-in: guide-in 200ms var(--ease-out) both;
+  /* A guide page's rest opening once the box is sent (#95): it was
+     shown faded, so it fades the rest of the way in, inside the 200ms
+     ceiling. Components apply it motion-safe only. */
+  --animate-guide-open: guide-open 200ms var(--ease-out) both;
   /* The capability strip's marquee is continuous, ambient motion like
      the hero footage, not a transition: exempt from the 200ms ceiling
      and stopped under reduced motion (components gate it motion-safe). */
@@ -258,6 +281,12 @@
     from {
       opacity: 0;
       transform: translateY(24px) scale(0.96);
+    }
+  }
+
+  @keyframes guide-open {
+    from {
+      opacity: 0.4;
     }
   }
 
@@ -575,4 +604,38 @@ section[id] {
 dialog::backdrop {
   background-color: rgb(20 20 20 / 0.72);
   backdrop-filter: blur(8px);
+}
+
+/*
+ * A guide page's locked rest (decision-log #95, V4 unit 10; sprint
+ * decision D18): the part after the first three paragraphs shows its
+ * first 15rem, fading to nothing, as the V4 guide page board draws it,
+ * with the name and email box under it. The whole guide is in the HTML
+ * (D13); this only hides it from people. `guide-gate.tsx` sets
+ * `data-locked` and removes it once the visitor has signed up.
+ *
+ * `html[data-guide-open]` is set before paint for a visitor who already
+ * signed up (the gate's inline script), so their page opens before
+ * React runs: the rest shows in full and the box is never drawn.
+ */
+[data-guide-rest][data-locked] {
+  max-height: 15rem;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+:root[data-guide-open] [data-guide-rest][data-locked] {
+  max-height: none;
+  overflow: visible;
+  pointer-events: auto;
+  user-select: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:root[data-guide-open] [data-guide-box] {
+  display: none;
 }

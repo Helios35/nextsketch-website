@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { Button } from "@/components/button";
@@ -33,11 +34,11 @@ function BurgerIcon() {
  * without pushing it down: transparent over the hero, elevated `card`
  * glass (bg-card/95 + backdrop-blur, `border` hairline; decision-log
  * #47) with reduced height after 80px of scroll. The shrink is plain
- * CSS transitions gated by motion-safe. Items ride NAV.items: the live redesign
- * sections (decision-log #13: why / services / process / about; Work
- * led them from #21 until its band came off the page, #78; #start is
- * reached via the CTA, not a nav item) plus Pricing, the one
- * item that leaves the page (#23/#24). The hero renders the brand
+ * CSS transitions gated by motion-safe. Items ride NAV.items: since
+ * decision-log #97 (V4 unit 12) seven plain links, Home's Why,
+ * Services, Process, About and FAQ, then Pricing and Guides (before it,
+ * the redesign sections of #13 plus Pricing, #23/#24; Work led them
+ * from #21 until #78; #start is reached via the CTA, not a nav item). The hero renders the brand
  * wordmark itself, so the nav's wordmark appears only once scrolled —
  * otherwise it would double over the hero. `/pricing` has no hero, so
  * that page renders the same above-the-fold lockup for itself; this
@@ -57,28 +58,36 @@ function BurgerIcon() {
  * visible sideways jump of up to 40px at lg.
  *
  * **The bar carries one button, beside the burger** (owner direction,
- * 2026-08-25; decision-log #26): `NAV.featured`, which is Pricing. It
+ * 2026-08-25; decision-log #26): `NAV.featured`, which is **Guides
+ * since #97** (Pricing until then; it moved into the menu). On
+ * `/guides` itself the button stays, marked as the current page
+ * (`aria-current="page"`, and its hover fill, `accent`, at rest). It
  * is the shared `<Button>` at the `ghost` variant (§Interaction
  * vocabulary's de-emphasized action: `secondary` fill, `border`
  * hairline), deliberately not the stone `primary` divided-arrow advance
  * the hero CTA owns. This narrowly supersedes the
  * 2026-07-06 "no CTA in the nav" direction: that call was about
  * conversion, and this is navigation to a page, so the nav still has no
- * conversion CTA. Pricing keeps its menu row too, so the button is a
+ * conversion CTA. Guides keeps its menu row too, so the button is a
  * shortcut rather than the only way to reach it.
  *
- * It hides below 375px, the smoke-test width (build-note 07), because
- * that is where it measurably stops fitting. Scrolled, the bar carries
- * the lockup (128px), the button (112px) and the burger (44px) plus
- * gaps, needing ~320px inside the gutters. At 375 the burger lands
- * exactly on its 24px gutter; at 360 it creeps 7px inside it, which the
- * binding gutter rhythm does not allow; at 320 it is pushed 23px
- * off-screen entirely.
+ * Until #97 it hid below 375px, the smoke-test width (build-note 07),
+ * because that is where Pricing measurably stopped fitting: scrolled,
+ * the bar carried the lockup (128px), that button (112px) and the
+ * burger (44px) plus gaps, needing ~320px inside the gutters; at 360
+ * the burger crept 7px inside its 24px gutter.
  * The gate lives on a **wrapper**, not the button: `<Button>`'s base
  * class already sets `inline-flex`, and `hidden` on the same element
  * loses to it — same specificity, so stylesheet order decides, not
  * class order. Measured, not assumed; the first attempt did nothing at
- * all. The menu carries Pricing at every width regardless.
+ * all. The menu carries Guides at every width regardless.
+ *
+ * **Since #97 the gate is 360px, not 375px.** Those figures were
+ * Pricing's; Guides is an 81px button, and scrolled at 360 it sits 47px
+ * clear of the lockup with the burger on its 24px gutter, so it shows
+ * from the brief's smallest checked width up. Below 360 it would close
+ * to 7px of the lockup at 320, so it still hides there. (The V4 boards
+ * kept the 375 gate from Pricing; build-note 58 records the change.)
  *
  * **The bar does not intercept pointer events; only its controls do.**
  * `<header>` is fixed, full-width and `z-40`, so its box sat over the
@@ -99,13 +108,16 @@ function BurgerIcon() {
  * without JS this bar is a wordmark slot and an inert burger. That is
  * a real narrowing — the retired tab row was the nav's no-JS surface —
  * and it is deliberate rather than overlooked: `<SiteFooter>` maps the
- * same `NAV.items` as plain anchors on every page, so all six
+ * same `NAV.items` as plain anchors on every page, so all seven
  * destinations stay reachable with scripting off, and the burger was
  * already inert without JS at mobile widths. A `@media (scripting:
  * none)` fallback row is the fix if the owner wants the nav itself to
  * carry them; flagged in build-note 22, not built.
  */
 export function SiteNav() {
+  const pathname = usePathname();
+  /** On the featured item's own page: the button says so (#97). */
+  const featuredCurrent = pathname === NAV.featured.href;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -203,12 +215,13 @@ export function SiteNav() {
           {/* Grouped so justify-between still pins both to the right
               against the wordmark slot. */}
           <div className="flex items-center gap-3">
-            <div className="max-[374px]:hidden">
+            <div className="max-[360px]:hidden">
               <Button
                 variant="ghost"
                 size="compact"
                 href={NAV.featured.href}
-                className="pointer-events-auto"
+                aria-current={featuredCurrent ? "page" : undefined}
+                className="pointer-events-auto aria-[current=page]:bg-accent"
               >
                 {NAV.featured.label}
               </Button>
@@ -232,8 +245,12 @@ export function SiteNav() {
           role="dialog"
           aria-modal="true"
           aria-label={NAV.label}
-          className="pointer-events-auto fixed inset-0 z-50 flex flex-col bg-card/95 px-6 text-foreground backdrop-blur-xl sm:px-8 lg:px-16"
+          className="pointer-events-auto fixed inset-0 z-50 flex flex-col overflow-y-auto bg-card/95 px-6 text-foreground backdrop-blur-xl sm:px-8 lg:px-16"
         >
+          {/* `overflow-y-auto` (#97): seven items need about 550px, more
+              than a phone held sideways has, and the page behind is
+              scroll-locked, so the overlay scrolls instead of cutting
+              the last items off. Where they fit, nothing changes. */}
           <div className="flex items-center justify-between py-5">
             {/* The overlay covers the hero, so its wordmark always
                renders (no doubling risk here). */}

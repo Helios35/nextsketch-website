@@ -1,6 +1,6 @@
-import type { QuickNeed } from "@/content/modal";
-import { serviceRoute } from "@/lib/types";
-import type { Service, ServiceSlug } from "@/lib/types";
+import { stepOf } from "@/content/steps";
+import { ROUTES, serviceRoute } from "@/lib/types";
+import type { Service, ServiceSlug, StepNumber } from "@/lib/types";
 
 /**
  * The two offerings — decision-log **#53** (2026-10-15). Agentic System
@@ -26,6 +26,14 @@ import type { Service, ServiceSlug } from "@/lib/types";
  *
  * Decision-log #19 (no em dashes in rendered site copy) binds every
  * string here; the doc blocks are exempt.
+ *
+ * **Replaced (#79, V4).** The three steps in `src/content/steps.ts`
+ * replaced the two offerings, surface by surface (V4 units 02 to 06).
+ * **Since V4 unit 06 (#90) nothing live reads the offerings**: Home's
+ * What we build cards are the steps. `SERVICES`, `SERVICE_NEED`,
+ * `SERVICE_PAGE_HREF`, `SERVICES_CTA` and `PRICES` stay on disk unused,
+ * the way retired data does here; unit 13 checks nothing live reads them.
+ * What we build's heading and intro (below) are live.
  */
 
 /**
@@ -34,18 +42,33 @@ import type { Service, ServiceSlug } from "@/lib/types";
  */
 export const SERVICES_EYEBROW = "What we build";
 
-/** Owner copy, 2026-10-15 (#53). Supersedes the #19 headline. */
-export const SERVICES_HEADLINE =
-  "Agentic systems and AI products, built for how your business actually works.";
+/**
+ * The V4 Home board's What we build heading (#90), word for word. It
+ * replaces #53's "Agentic systems and AI products, built for how your
+ * business actually works."
+ */
+export const SERVICES_HEADLINE = "Start small. Grow when it pays off.";
 
 /**
  * The headline's coral payoff phrase (docs/04-ux-spec.md §Typography),
  * matched against `SERVICES_HEADLINE` verbatim. Edit the two together.
  * Moved here from services-section.tsx (build-note 34).
  */
-export const SERVICES_ACCENT_PHRASE = "actually works";
+export const SERVICES_ACCENT_PHRASE = "pays off";
 
 /**
+ * The intro under the heading, and the link that closes it ("See
+ * pricing."), the V4 Home board's (#90). The link reads `/pricing`.
+ */
+export const SERVICES_INTRO = {
+  text: "Three steps. Most clients start with Step 1, and you can start at any step. Every one begins with a map of how your work runs.",
+  link: { label: "See pricing", href: ROUTES.pricing },
+} as const;
+
+/**
+ * DORMANT since #90 (V4 unit 06): each step card carries its step's own
+ * button (`STEPS`' `cta`, Rule 3.1, #81).
+ *
  * Per-card CTA (owner direction 2026-08-04): opens the qualification
  * modal with that card's offering preselected. Owner first asked for
  * the generic read-on phrasing that Rule 3.2 bans by name (the gate
@@ -66,26 +89,39 @@ export const SERVICES_CTA = "Build With Us";
  * offering's $3,998 upfront and the product's $4,998 support rate are
  * gone; ongoing work after the build is priced separately and has no
  * figure anywhere. The product's $9,998 is #75's build rate, unchanged.
+ *
+ * **Read from the steps since #79** (V4 unit 01). The three steps'
+ * prices live once, in `src/content/steps.ts`. The two figures these
+ * tiers show are now Step 2's ($2,998) and Step 3's ($9,998), so they
+ * are read from there and no price is written twice. That is a shared
+ * figure, not a claim that an offering is a step. This map is the old
+ * offerings' data and retires with its last reader, `/pricing`'s two
+ * tiers, which unit 04 replaces with the three steps.
+ *
+ * **DORMANT since #85** (V4 unit 04): `/pricing` reads `STEPS`, so
+ * nothing reads this map. It stays on disk, like the rest of the old
+ * offer data, until V4 unit 13 checks nothing live reads it.
  */
 export const PRICES = {
-  "agentic-system": { monthly: "$2,998" },
-  product: { monthly: "$9,998" },
+  "agentic-system": { monthly: stepOf(2).price },
+  product: { monthly: stepOf(3).price },
 } as const satisfies Record<ServiceSlug, { monthly: string }>;
 
 /**
- * Offering slug -> the quick-door need its CTAs preselect.
+ * Offering slug -> the step its CTAs pick in the call form (decision-log
+ * #82, V4). The name is the old one ("need": the quick door's "What do
+ * you need?" until #82); the value is now a `StepNumber`.
  *
- * Typed to `QuickNeed`, the door's own options, so a card, tier or
- * block can never preselect a value the door does not show. Every CTA
- * on `/services/product` reads the `product` entry: Build from scratch,
- * Finish what someone started and Ongoing product support are three ways
- * into one offering, and the door offers that offering once. Display
- * slugs are kebab-case (§8) and payload values snake_case (§3), so the
- * mapping stays spelled out.
+ * **Both offerings pick Step 3, Agentic Systems** (Nate's call, V4
+ * unit 02): both old service routes redirect to Step 3 since unit 05
+ * (#88), where building and finishing products now live (call O1, O4).
+ * The home cards read this map (the old routes' blocks did until #88),
+ * so they agree with the redirect. It retires with its last reader in
+ * V4 unit 06.
  */
-export const SERVICE_NEED: Record<ServiceSlug, QuickNeed> = {
-  "agentic-system": "agentic",
-  product: "new_product",
+export const SERVICE_NEED: Record<ServiceSlug, StepNumber> = {
+  "agentic-system": 3,
+  product: 3,
 };
 
 /**
@@ -98,6 +134,11 @@ export const SERVICE_NEED: Record<ServiceSlug, QuickNeed> = {
  *
  * The block anchors still work for a shared or bookmarked link, and
  * `serviceBlockHref` remains the only typo-proof way to build one.
+ *
+ * **Since #88 (V4 unit 05) both routes redirect for good to Step 3**, so
+ * both home cards land on `/services/agentic-systems` through the
+ * redirect until V4 unit 06 replaces the cards. Left as it is, because
+ * unit 05 doesn't touch Home.
  */
 export const SERVICE_PAGE_HREF: Record<ServiceSlug, string> = {
   "agentic-system": serviceRoute("agentic-system"),

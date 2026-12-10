@@ -1,5 +1,3 @@
-import type { QuickNeed } from "@/content/modal";
-
 /**
  * Shared domain types. Canonical names and values come from
  * docs/06-taxonomy.md — never invent alternates.
@@ -17,6 +15,13 @@ export const SECTION_IDS = [
   "fit",
   "faq",
   "start",
+  /**
+   * Home's "What we do" (the V4 Home board's anchor). The step pages'
+   * "See them working" links point at it from V4 unit 05 (#88); the
+   * section itself lands on `/` in unit 07, so until then the link
+   * opens Home at the top.
+   */
+  "what-we-do",
 ] as const;
 
 export type SectionId = (typeof SECTION_IDS)[number];
@@ -90,6 +95,67 @@ export interface Service {
   readonly examples?: readonly string[];
 }
 
+/**
+ * The three steps of V4 (decision-log #79), in order: Step 1 AI Strategy
+ * & Setup, Step 2 Internal Tool, Step 3 Agentic Systems. They replace
+ * the two offerings of #53 surface by surface (V4 units 02 to 06); until
+ * a surface moves, it still reads `ServiceSlug`. Content lives in
+ * `src/content/steps.ts` (`STEPS`), per docs/06-taxonomy.md §1.
+ *
+ * A step is keyed by its number. Its route segment (unit 05) and its
+ * form payload value (unit 02) are added by the units that need them.
+ */
+export type StepNumber = 1 | 2 | 3;
+
+/**
+ * A step's colour mark, by job (decision-log #80): the token
+ * `step-{n}` in `globals.css`. A mark is a small shape beside the step's
+ * name, never a fill or a background, and never the only thing telling
+ * two steps apart (docs/04-ux-spec.md §Identifying colours).
+ */
+export type StepColor = `step-${StepNumber}`;
+
+export interface Step {
+  readonly number: StepNumber;
+  /** The step's name, exact casing: "AI Strategy & Setup". */
+  readonly name: string;
+  /** Its colour mark's token, `step-{n}`. */
+  readonly mark: StepColor;
+  /** The monthly price, the one place it is written: "$1,198". */
+  readonly price: string;
+  /** The label over the price: "While we work" or "While we build". */
+  readonly priceLabel: string;
+  /** The minimum term, the Pricing board's line: "Two months minimum." */
+  readonly term: string;
+  /** The step's button (Rule 3.1): "Start with Step 1". */
+  readonly cta: string;
+  /** The V4 Home board's "What we build" card lines, word for word. */
+  readonly home: {
+    /** The one line under the name. */
+    readonly line: string;
+    /** The tag after "Step n · ". */
+    readonly tag: string;
+    /** What the step covers, the card's body line (V4 unit 06, #90). */
+    readonly covers: string;
+    /** The line that names what comes next. */
+    readonly next: string;
+  };
+  /** The V4 Pricing board's tier lines, word for word. */
+  readonly pricing: {
+    /** The one line after "Step n. ". */
+    readonly line: string;
+    /**
+     * The line that names the next step, split around that step's name
+     * (the board links it): `${lead}Step ${step}${tail}`. Step 3 has none.
+     */
+    readonly next?: {
+      readonly lead: string;
+      readonly step: StepNumber;
+      readonly tail: string;
+    };
+  };
+}
+
 /** Process phase slugs per Taxonomy §2, ordered, exactly four (#55). */
 export type ProcessPhaseSlug = "map" | "build" | "validate" | "optimize";
 
@@ -105,6 +171,12 @@ export interface ProcessPhase {
 export interface FaqItem {
   readonly question: string;
   readonly answer: string;
+  /**
+   * A link that closes the answer, as the V4 Home board's "How much
+   * does it cost?" ends on "See pricing." (#90). Rendered after the
+   * answer with a space before it and the sentence's period after it.
+   */
+  readonly link?: { readonly label: string; readonly href: string };
 }
 
 /**
@@ -207,13 +279,45 @@ export type TeamMember = {
  * here, so the segment and the slug can never disagree. There is
  * deliberately **no `/services` index** — the home page's `#services`
  * section is the hub.
+ *
+ * `/guides` is every free guide (decision-log #93, V4 unit 09); each
+ * guide's own page is `guideRoute(slug)` (V4 unit 10).
  */
 export const ROUTES = {
   home: "/",
   pricing: "/pricing",
+  guides: "/guides",
 } as const;
 
 /**
+ * A guide's own page, `/guides/{slug}` (V4 unit 10 builds them; until
+ * then the address answers 404). The slug is the guide's in `GUIDES`.
+ */
+export function guideRoute(slug: string): string {
+  return `${ROUTES.guides}/${slug}`;
+}
+
+/**
+ * The three step pages' routes (V4 call O1): Step 1
+ * `/services/ai-strategy-setup`, Step 2 `/services/internal-tool`, Step 3
+ * `/services/agentic-systems`. `/pricing` linked to them first (unit
+ * 04); V4 unit 05 builds the pages (#88), one folder each under
+ * `src/app/services/`. `next.config.ts` reads Step 3's entry as the
+ * destination of the two old service routes' permanent redirects.
+ */
+export const STEP_ROUTES: Record<StepNumber, string> = {
+  1: "/services/ai-strategy-setup",
+  2: "/services/internal-tool",
+  3: "/services/agentic-systems",
+};
+
+/**
+ * DORMANT since #88 (V4 unit 05): both routes redirect for good to Step
+ * 3's page (`next.config.ts`), and their page files are gone. Read by the
+ * dormant `src/content/service-pages.ts` and, until V4 unit 06, by the
+ * home Services cards' `SERVICE_PAGE_HREF` (which the redirects carry on
+ * to Step 3).
+ *
  * The two service routes (decision-log **#30**).
  *
  * The unit-26 brief specified four routes, one per service slug; the
@@ -238,6 +342,10 @@ export const serviceRoute = <P extends ServicePageSlug>(
 ): `/services/${P}` => `/services/${page}`;
 
 /**
+ * DORMANT since #88 (V4 unit 05): no page carries these blocks now. An
+ * old link to one lands on Step 3's page, at the top (the redirect keeps
+ * the fragment, which matches nothing there and is ignored).
+ *
  * The anchored blocks a service route carries — the "sections covering
  * each topic clicked" (owner direction, 2026-08-28). Each is the `id`
  * of a real `<section>`, so `globals.css`'s `section[id]` scroll-margin
@@ -306,6 +414,9 @@ export const serviceBlockHref = (block: ServiceBlockId): string =>
 export const sectionHref = <T extends SectionId>(id: T): `/#${T}` => `/#${id}`;
 
 /**
+ * DORMANT since #85 (V4 unit 04 keys the tiers by step). Read only by
+ * the dormant `PRICING_LEVELS` in `src/content/levels.ts`.
+ *
  * Pricing tier slugs, one per offering (decision-log #53, #56). They
  * are unchanged by the move to two tiers, so `workflow` carries Agentic
  * System Integration and `custom` carries AI Product Development: both
@@ -334,50 +445,46 @@ export type PricingTierSlug = "workflow" | "custom";
  * what we built, and ongoing work is priced separately). So the ongoing
  * figure and its label and caption (`ongoing`, `ongoingLabel`,
  * `ongoingNote`) and the second list with its label (`monthlyCovers`,
- * `coversLabel`) are gone. The first band keeps the `headlinePrice*`
- * names #75 gave it.
+ * `coversLabel`) are gone.
+ *
+ * **One tier per step since #85** (V4 unit 04). A tier is keyed by its
+ * step, and its name, price, price label, term, button and colour come
+ * from `STEPS` (`src/content/steps.ts`), so a tier can never show a
+ * price or a name the rest of the site doesn't. What stays here is what
+ * only the V4 Pricing board says: the description, the "after" band and
+ * the "Included" list. The `headlinePrice*`, `name` and `slug` fields
+ * retired with the two offer tiers.
  */
 export interface PricingTier {
-  readonly slug: PricingTierSlug;
-  readonly name: string;
+  /** The step this tier sells (#79). */
+  readonly step: StepNumber;
+  /** The line under the step's caption. */
   readonly description: string;
-  /** Mono label over the price: "While we work" or "While we build" (#77). */
-  readonly headlinePriceLabel: string;
-  /** The monthly figure at display size, e.g. "$2,998" / "$9,998". */
-  readonly headlinePrice: string;
-  /**
-   * What the headline price is per, set quieter beside it: "per month"
-   * on both tiers since #77. A one-time price would have none.
-   */
-  readonly headlinePriceUnit?: string;
-  /**
-   * Caption under the headline price: the term, and what the months
-   * cover. Optional since #45: a tier without an approved caption renders
-   * none rather than an invented line (Rule 4.3).
-   */
-  readonly headlinePriceNote?: string;
-  /**
-   * The ownership line that leads the "After the build" band (#77), above
-   * the owner line every tier carries ("Ongoing work is priced
-   * separately."). The product tier's today; a tier without one shows the
-   * owner line alone.
-   */
+  /** Mono label over the after band: "After Step 1" or "After the build". */
+  readonly afterLabel: string;
+  /** What the client keeps, in plain weight (Step 1). */
+  readonly keeps?: string;
+  /** The ownership line, set `font-medium` (Steps 2 and 3, #77). */
   readonly ownership?: string;
+  /** "Ongoing work is priced separately." where the tier carries it (#77). */
+  readonly ongoing?: string;
   /** "Included": what the paid months deliver (#56, #77). */
   readonly features: readonly string[];
 }
 
 /**
+ * DORMANT since #88 (V4 unit 05), with `ServicePageContent` below: the
+ * step pages read `StepPageContent` instead.
+ *
  * One anchored block on a service route (decision-log **#30**) — what a
  * visitor lands on when they click a topic, plus the CTA that carries
  * it into the modal.
  *
- * `need` is the quick-door value the block's CTA preselects. It is a
- * field rather than a second slug-to-need map because every value is
+ * `need` is the step the block's CTA picks in the call form (#82; it
+ * was the quick door's "What do you need?" value until then). It is a
+ * field rather than a second slug-to-step map because every value is
  * read out of `SERVICE_NEED` in content, so there is exactly one
- * mapping and this type only carries the result. It is typed to the
- * quick door's own options (`QuickNeed`), so a CTA can never preselect
- * a value the door does not show.
+ * mapping and this type only carries the result.
  *
  * `included` is `readonly string[]` and **may be empty**: a block with
  * no bullets renders no list at all, and no empty frame either (Rule
@@ -392,7 +499,7 @@ export interface ServicePageBlock {
   /** What the block delivers or what the agent does, in one paragraph. */
   readonly description: string;
   readonly mapFirst?: string;
-  readonly need: QuickNeed;
+  readonly need: StepNumber;
   readonly included: readonly string[];
   readonly level?: LevelNumber;
 }
@@ -433,7 +540,7 @@ export interface ServicePageContent {
   readonly accentPhrase?: string;
   readonly leadLine?: string;
   readonly intro?: string;
-  readonly need?: QuickNeed;
+  readonly need?: StepNumber;
   /**
    * Labels for the hero's capability strip — the same marquee the
    * landing hero carries (`CapabilityStrip`), with this route's own
@@ -448,4 +555,90 @@ export interface ServicePageContent {
     /** The ongoing work we can pick up once the build is done (#77). */
     readonly afterBuild: readonly string[];
   };
+}
+
+/**
+ * A section heading as the V4 boards draw it: the mono eyebrow, the
+ * Playfair heading and its coral payoff phrase. The phrase is matched
+ * against `headline` verbatim, so an unmatched phrase renders the heading
+ * unaccented instead of breaking it (the site's `ACCENT_PHRASE` rule).
+ */
+export interface AccentHeading {
+  readonly eyebrow: string;
+  readonly headline: string;
+  readonly accentPhrase: string;
+}
+
+/**
+ * One card in a step page's examples section (decision-log #88): Step
+ * 1's "What we set up", Step 2's "What it can be", Step 3's "Three ways
+ * in". `tag` is the mono label over the name ("Example", or Step 3's
+ * way in, "In your tools"); `examples` is Step 3's "Examples" line, and
+ * a card without one renders no label and no line.
+ */
+export interface StepPageCard {
+  readonly tag: string;
+  readonly name: string;
+  readonly description: string;
+  readonly examples?: string;
+}
+
+/**
+ * One step page's content (decision-log **#88**, V4 unit 05): what the
+ * shared service page layout (`ServicePage`) renders at the step's route
+ * (`STEP_ROUTES`). Every string is the step's V4 board, word for word
+ * (sprint decision D4), except the search `title` and `description` and
+ * the price line, which are builder DRAFT. The step's name, price, label
+ * and button are read from `STEPS` (#79), not repeated here.
+ *
+ * In board order: the hero (`strip`, the heading, `leadLine`, `intro`),
+ * Step 2's "Who it's for" (`who`, the only optional section), the
+ * examples (`covers`), "How the monthly works" (`monthly`), "How we
+ * work" (`process`), the questions and the close.
+ */
+export interface StepPageContent {
+  readonly step: StepNumber;
+  /** Browser tab and search-result title, in the `PRICING.title` house form. DRAFT. */
+  readonly title: string;
+  /** Search description. DRAFT. */
+  readonly description: string;
+  /** The hero ribbon's labels, the board's six. */
+  readonly strip: readonly string[];
+  readonly headline: string;
+  readonly accentPhrase: string;
+  readonly leadLine: string;
+  readonly intro: string;
+  /** Step 2's "Who it's for": a heading and a paragraph, no cards. */
+  readonly who?: AccentHeading & { readonly body: string };
+  readonly covers: AccentHeading & {
+    readonly intro: string;
+    readonly cards: readonly StepPageCard[];
+    /** Columns from `lg:` (two from `md:` either way), as the board's grid. */
+    readonly columns: 2 | 3;
+    /** Whether the section ends on "See them working" (Home's What we do). */
+    readonly seeThemWorking: boolean;
+  };
+  readonly monthly: {
+    readonly headline: string;
+    readonly accentPhrase: string;
+    /** The first card's list ("While we work" or "While we build"). */
+    readonly during: readonly string[];
+    /** The second card's title: "After Step 1" or "After the build". */
+    readonly afterLabel: string;
+    readonly after: readonly string[];
+    /** The link under the second card's list. */
+    readonly link: { readonly label: string; readonly href: string };
+  };
+  /** "How we work": the heading and its four cards, Map first. */
+  readonly process: {
+    readonly headline: string;
+    readonly accentPhrase: string;
+    readonly phases: readonly {
+      readonly name: string;
+      readonly description: string;
+    }[];
+  };
+  readonly questions: readonly FaqItem[];
+  /** The close's heading; its eyebrow and button are every step page's. */
+  readonly close: { readonly headline: string; readonly accentPhrase: string };
 }

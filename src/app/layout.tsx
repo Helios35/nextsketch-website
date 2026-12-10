@@ -61,11 +61,13 @@ export default function RootLayout({
           all in-flow content. */}
       <body className="flex min-h-full flex-col font-sans text-foreground">
         <QualificationModalProvider>
-          {/* The free guide card (decision-log #76): every route but
-              /pricing, after a scroll, once per visitor. Inside the
-              provider so it can stay hidden while the form is open, and
-              first in the document so the first Tab on a page reaches it
-              (it renders nothing until it is due). */}
+          {/* The free guide card (decision-log #76, #96): every route but
+              /pricing, /guides and the guide pages, after a scroll, every
+              visit until the visitor signs up; closed, a corner strip for
+              the rest of the visit. Inside the provider so it can stay
+              hidden while the form is open, and first in the document so
+              the first Tab on a page reaches it (it renders nothing until
+              it is due). */}
           <GuideOffer />
           {children}
         </QualificationModalProvider>

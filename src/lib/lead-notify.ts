@@ -3,55 +3,56 @@ import { Resend } from "resend";
 import { SITE } from "@/content/copy";
 import {
   LEAD_ALERT,
-  LEAD_AUTOREPLY_QUICK,
-  LEAD_FOLLOWUP_ALERT,
+  LEAD_CALL_EMAIL,
   LEAD_GUIDE_ALERT,
   LEAD_GUIDE_EMAIL,
 } from "@/content/email";
-import { GUIDE_ASSETS, GUIDE_OFFER } from "@/content/guide";
-import { MODAL_CONTACT, MODAL_QUICK } from "@/content/modal";
+import { GUIDE_OFFER, guideBySlug, UNNAMED_GUIDE } from "@/content/guide";
+import { stepChoiceLabel } from "@/content/modal";
+import type { Delivery } from "@/lib/lead-delivery";
 import {
-  followupAnswers,
-  fullName,
+  type AskKind,
+  askedBefore,
+  callLines,
+  firstName,
+  guideOf,
   leadSignal,
-  quickNeeds,
 } from "@/lib/lead-format";
 import type {
-  FollowupPayload,
+  CallPayload,
   GuidePayload,
-  NewEntryPayload,
-  QuickLeadPayload,
+  LeadPayload,
   WaitlistPayload,
 } from "@/lib/schema";
 
 /**
- * Lead notification (Sprint 02 Unit 03 — notify). Fires two emails via
- * Resend (already installed; Decision 3) on every successful capture:
+ * Lead notification (Sprint 02 Unit 03, notify). Fires up to two
+ * emails via Resend (already installed; Decision 3) on every successful
+ * capture:
  *
- *   • Auto-reply to the lead — an instant acknowledgment in NextSketch
- *     voice that honors the modal's success-screen promise
- *     (`MODAL_SUCCESS`: "you'll hear from Nathan within two business
- *     days"). Reply-to is the brand inbox so a reply reaches Nate.
- *   • Alert to Nate — the Rule 2.5 signal in the subject + every answer
- *     and contact detail in the body, so he can respond without digging.
+ *   • An email to the visitor: the call email for a call request
+ *     (decision-log #82), the guide email for a guide sign-up (#76).
+ *     **Once per person per kind (#83):** the Sheet's upsert reports
+ *     what this person had asked for before, and a repeat of the same
+ *     thing gets no second email. Reply-to is the brand inbox so a reply
+ *     reaches Nate.
+ *   • Alert to Nate, **every time**: the signal in the subject (tagged
+ *     "(again)" on a repeat) and the contact details and answer in the
+ *     body, plus a line when the person was already in the Sheet.
  *     Reply-to is the lead's address so one reply reaches them directly.
  *
  * A waitlist entry (decision-log #58) gets the alert only: no
  * auto-reply, because the band's on-page confirmation is the whole
  * acknowledgement.
  *
- * A free guide lead (decision-log #76) gets the guide email in place of
- * the auto-reply: one email with a link to the guide, never an
- * attachment, so the visitor gets exactly one email. Nate gets his
- * usual alert under `[Guide lead]`. The link is built from the origin
- * the visitor submitted from, which the route passes in, so it points
- * at the host that served them.
+ * A free guide lead (decision-log #76) gets the guide email: one email
+ * with a link to the guide, never an attachment. Nate gets his usual
+ * alert under `[Guide lead]`. The link is built from the origin the
+ * visitor submitted from, which the route passes in, so it points at
+ * the host that served them.
  *
- * Email-first (decision-log #65): both emails go out on step 1, which
- * is the lead (name, email and the offerings). Step 2's answers
- * arrive later as a `followup`: `notifyFollowup` sends Nate one short
- * follow-up alert pointing at the same lead, and the visitor gets no
- * second auto-reply.
+ * The email-first form's auto-reply and step 2 follow-up alert (#65)
+ * retired with #82; their copy is dormant in `src/content/email.ts`.
  *
  * Best-effort by contract (brief Outcome 4): this is invoked from the
  * route via `after()`, so it runs *after* the response is sent and
@@ -130,8 +131,9 @@ function resolveMailer(): { resend: Resend; from: string } | null {
 }
 
 export async function notifyLead(
-  payload: NewEntryPayload,
-  leadId: string,
+  payload: LeadPayload,
+  /** What the Sheet reported: a new row, and what the person asked for before (#83). */
+  delivery: Delivery,
   /** The origin the visitor submitted from; the guide email links there. */
   origin: string,
 ): Promise<void> {
@@ -140,31 +142,34 @@ export async function notifyLead(
   const { resend, from } = mailer;
 
   const capturedAt = new Date().toISOString();
+  // A repeat of the same thing gets no second visitor email (#83); for a
+  // guide, the same guide (#94), so a new guide still gets its email.
+  const askedAlready =
+    payload.kind !== "waitlist" && askedBefore(payload, delivery.askedBefore);
 
   // Send both concurrently; `allSettled` so one failing can never stop
   // the other (mirrors lead-delivery). Both are best-effort. The
-  // waitlist band sends no auto-reply (decision-log #58): its on-page
-  // confirmation is the whole acknowledgement, so that slot resolves as
-  // nothing to send rather than as a failure. Nate's alert still fires,
-  // under the `[Waitlist]` label. A guide lead's slot is the guide email
-  // (#76), which replaces the auto-reply.
-  const [autoReply, alert] = await Promise.allSettled([
-    payload.kind === "waitlist"
+  // waitlist band sends no visitor email (decision-log #58): its on-page
+  // confirmation is the whole acknowledgement. A repeat request sends
+  // none either. Either slot resolves as nothing to send rather than as
+  // a failure. Nate's alert always fires.
+  const [visitorEmail, alert] = await Promise.allSettled([
+    payload.kind === "waitlist" || askedAlready
       ? Promise.resolve(true)
       : payload.kind === "guide"
         ? sendGuideEmail(resend, from, payload, origin)
-        : sendAutoReply(resend, from, payload),
+        : sendCallEmail(resend, from, payload),
     payload.kind === "waitlist"
       ? sendWaitlistAlert(resend, from, payload, capturedAt)
       : payload.kind === "guide"
-        ? sendGuideAlert(resend, from, payload, capturedAt)
-        : sendAlert(resend, from, payload, capturedAt, leadId),
+        ? sendGuideAlert(resend, from, payload, capturedAt, delivery, askedAlready)
+        : sendCallAlert(resend, from, payload, capturedAt, delivery, askedAlready),
   ]);
 
-  if (autoReply.status === "rejected") {
-    console.error("lead-notify: visitor email threw —", String(autoReply.reason));
-  } else if (!autoReply.value) {
-    console.error("lead-notify: visitor email (auto-reply or guide email) NOT sent (see error above).");
+  if (visitorEmail.status === "rejected") {
+    console.error("lead-notify: visitor email threw:", String(visitorEmail.reason));
+  } else if (!visitorEmail.value) {
+    console.error("lead-notify: visitor email (call email or guide email) NOT sent (see error above).");
   }
   if (alert.status === "rejected") {
     console.error("lead-notify: Nate alert threw —", String(alert.reason));
@@ -174,33 +179,30 @@ export async function notifyLead(
 }
 
 /**
- * Instant acknowledgment to the lead, sent on step 1 (#65). Plain,
- * on-brand, and consistent with the success screen. Reply-to is the
- * brand inbox (`SITE.email`) so any reply reaches Nate. Greets the
- * first name step 1 requires.
+ * The call email (#82): sent the first time a person asks for a call.
+ * Names the step they picked, and asks for a few times that work:
+ * calls are booked by email until the calendar sprint (#84). Reply-to
+ * is the brand inbox (`SITE.email`) so the reply reaches Nate. Greets
+ * the first word of the name the form asks.
  */
-async function sendAutoReply(
+async function sendCallEmail(
   resend: Resend,
   from: string,
-  payload: QuickLeadPayload,
+  payload: CallPayload,
 ): Promise<boolean> {
-  const copy = LEAD_AUTOREPLY_QUICK;
-  const greeting = copy.greeting(payload.first_name);
+  const copy = LEAD_CALL_EMAIL;
+  const greeting = copy.greeting(firstName(payload.name));
+  const opening =
+    payload.step === "not_sure"
+      ? copy.openingNotSure
+      : copy.opening(stepChoiceLabel(payload.step));
 
-  const text = [
-    greeting,
-    "",
-    copy.heading,
-    "",
-    ...copy.body,
-    "",
-    copy.signoff,
-  ].join("\n");
+  const text = [greeting, "", opening, "", ...copy.body, "", copy.signoff].join("\n");
 
   const html = wrapHtml(
     [
       `<p>${escapeHtml(greeting)}</p>`,
-      `<p><strong>${escapeHtml(copy.heading)}</strong></p>`,
+      `<p>${escapeHtml(opening)}</p>`,
       ...copy.body.map((line) => `<p>${escapeHtml(line)}</p>`),
       `<p>${escapeHtml(copy.signoff)}</p>`,
     ].join("\n"),
@@ -216,10 +218,45 @@ async function sendAutoReply(
   });
 
   if (error) {
-    console.error("lead-notify: auto-reply send error —", describeSendError(error));
+    console.error("lead-notify: call email send error:", describeSendError(error));
     return false;
   }
   return true;
+}
+
+/**
+ * What a person asked for before, for Nate's repeat line: "a call", and
+ * since #94 each guide by its title ("a call and The Small Business Guide
+ * to AI"). A plain "guide" is The Small Business Guide to AI (#94); a
+ * slug no guide has any more reads as "the guide". Each is named once: a
+ * row from before #94 can list that guide both ways ("guide,
+ * guide:small-business-guide-to-ai").
+ */
+function askedPhrase(kinds: readonly AskKind[]): string {
+  const names = kinds.map((kind) => {
+    if (kind === "call") return LEAD_ALERT.askedCall;
+    if (kind === "guide") return UNNAMED_GUIDE.title;
+    return guideBySlug(kind.slice("guide:".length))?.title ?? LEAD_ALERT.askedGuide;
+  });
+  return [...new Set(names)].join(" and ");
+}
+
+/**
+ * The alert's subject and repeat line for a person already in the Sheet
+ * (#83): the subject is tagged "(again)" when they asked for the same
+ * thing before, and the body says the row was updated, not added.
+ */
+function repeatParts(
+  delivery: Delivery,
+  askedAlready: boolean,
+): { tag: string; lines: AlertLine[] } {
+  return {
+    tag: askedAlready ? ` ${LEAD_ALERT.repeatTag}` : "",
+    lines:
+      !delivery.created && delivery.askedBefore.length > 0
+        ? [{ text: LEAD_ALERT.repeatLine(askedPhrase(delivery.askedBefore)) }]
+        : [],
+  };
 }
 
 /**
@@ -237,21 +274,23 @@ async function sendGuideEmail(
   origin: string,
 ): Promise<boolean> {
   const copy = LEAD_GUIDE_EMAIL;
-  const link = new URL(GUIDE_ASSETS.pdf, origin).toString();
-  const firstName = payload.name.trim().split(/\s+/)[0] ?? payload.name;
-  const opening = copy.opening(firstName);
+  // The guide asked for (#93): its title, its PDF and its pointer line.
+  const guide = guideOf(payload);
+  const link = new URL(guide.pdf, origin).toString();
+  const opening = copy.opening(firstName(payload.name), guide.title);
+  const body = [guide.emailPointer, ...copy.body];
 
   const text = [
     `${opening} ${copy.linkLabel} (${link}).`,
     "",
-    ...copy.body.flatMap((line) => [line, ""]),
+    ...body.flatMap((line) => [line, ""]),
     copy.signoff,
   ].join("\n");
 
   const html = wrapHtml(
     [
       `<p>${escapeHtml(opening)} <a href="${escapeHtml(link)}">${escapeHtml(copy.linkLabel)}</a>.</p>`,
-      ...copy.body.map((line) => `<p>${escapeHtml(line)}</p>`),
+      ...body.map((line) => `<p>${escapeHtml(line)}</p>`),
       `<p>${escapeHtml(copy.signoff)}</p>`,
     ].join("\n"),
   );
@@ -260,7 +299,7 @@ async function sendGuideEmail(
     from,
     to: payload.email,
     replyTo: SITE.email,
-    subject: copy.subject,
+    subject: copy.subject(guide.title),
     text,
     html,
   });
@@ -273,28 +312,33 @@ async function sendGuideEmail(
 }
 
 /**
- * Nate's alert for a guide lead (#76): the step 1 alert's shape under
- * `[Guide lead]`, with the guide in place of the offerings. Reply-to is
- * the visitor, so one reply reaches them.
+ * Nate's alert for a guide lead (#76) under `[Guide lead]`, with the
+ * guide in place of a step, and the repeat line when the person was
+ * already in the Sheet (#83). Reply-to is the visitor, so one reply
+ * reaches them.
  */
 async function sendGuideAlert(
   resend: Resend,
   from: string,
   payload: GuidePayload,
   capturedAt: string,
+  delivery: Delivery,
+  askedAlready: boolean,
 ): Promise<boolean> {
   const to = notifyAddress();
   if (to === null) return false;
+  const repeat = repeatParts(delivery, askedAlready);
 
   return sendToNate(resend, from, {
     to,
     replyTo: payload.email,
-    subject: `${leadSignal(payload).label} ${payload.name}`,
+    subject: `${leadSignal(payload).label} ${payload.name}${repeat.tag}`,
     lines: [
       { text: LEAD_ALERT.intro },
+      ...repeat.lines,
       { label: GUIDE_OFFER.fields.name.label, text: payload.name },
       { label: GUIDE_OFFER.fields.email.label, text: payload.email },
-      { label: LEAD_GUIDE_ALERT.guideLabel, text: GUIDE_OFFER.heading },
+      { label: LEAD_GUIDE_ALERT.guideLabel, text: guideOf(payload).title },
       { label: LEAD_ALERT.capturedLabel, text: capturedAt },
       { text: LEAD_ALERT.replyHint },
     ],
@@ -303,89 +347,38 @@ async function sendGuideAlert(
 }
 
 /**
- * Real-time alert to Nate for a step 1 lead. Subject carries the signal
- * label, the name and the offerings; the body carries the name, the
- * email, the lead ID step 2 attaches by and the offerings, so he can
- * respond without digging. Reply-to is the lead's
- * address so one reply reaches them directly.
+ * Real-time alert to Nate for a call request (#82), every time, repeats
+ * included (#83). The subject carries the signal label, the name and
+ * the step, tagged "(again)" on a repeat; the body carries the name,
+ * email, company, step and note, and the repeat line when the person
+ * was already in the Sheet. Reply-to is the lead's address so one reply
+ * reaches them directly.
  */
-async function sendAlert(
+async function sendCallAlert(
   resend: Resend,
   from: string,
-  payload: QuickLeadPayload,
+  payload: CallPayload,
   capturedAt: string,
-  leadId: string,
+  delivery: Delivery,
+  askedAlready: boolean,
 ): Promise<boolean> {
   const to = notifyAddress();
   if (to === null) return false;
+  const repeat = repeatParts(delivery, askedAlready);
 
-  const needs = quickNeeds(payload.project_types);
   return sendToNate(resend, from, {
     to,
     replyTo: payload.email,
-    subject: `${leadSignal(payload).label} ${fullName(payload)} — ${needs}`,
+    subject: `${leadSignal(payload).label} ${payload.name}, ${stepChoiceLabel(payload.step)}${repeat.tag}`,
     lines: [
       { text: LEAD_ALERT.intro },
-      { label: MODAL_CONTACT.fields.name.label, text: fullName(payload) },
-      { label: MODAL_CONTACT.fields.email.label, text: payload.email },
-      { label: LEAD_ALERT.leadIdLabel, text: leadId },
-      { label: MODAL_QUICK.messageLabel, text: needs },
+      ...repeat.lines,
+      ...callLines(payload),
       { label: LEAD_ALERT.capturedLabel, text: capturedAt },
       { text: LEAD_ALERT.replyHint },
     ],
     what: "alert",
   });
-}
-
-/**
- * Nate's follow-up alert when step 2 adds answers (#65): one short email
- * pointing at the lead step 1 alerted, by its name, email and lead ID, under
- * the recomputed signal (so `[Lead — exploring]`, a Rule 2.5 flag,
- * `[Lead]` or `[Lead — partial]` tells him how far it got). The body is
- * only what step 2 added. No auto-reply goes with it.
- */
-export async function notifyFollowup(payload: FollowupPayload): Promise<void> {
-  const mailer = resolveMailer();
-  if (mailer === null) return;
-  const to = notifyAddress();
-  if (to === null) return;
-
-  const { fields } = MODAL_CONTACT;
-  const answers = followupAnswers(payload);
-  const lines: AlertLine[] = [
-    { text: LEAD_FOLLOWUP_ALERT.intro },
-    { label: fields.name.label, text: fullName(payload) },
-    { label: fields.email.label, text: payload.email },
-    { label: LEAD_ALERT.leadIdLabel, text: payload.lead_id },
-  ];
-  if (payload.company) {
-    lines.push({ label: fields.company.label, text: payload.company });
-  }
-  if (answers.length > 0) {
-    lines.push({ heading: LEAD_ALERT.answersHeading, items: answers });
-  }
-  if (payload.details) {
-    lines.push({ label: fields.details.label, text: payload.details });
-  }
-  lines.push(
-    { label: LEAD_ALERT.capturedLabel, text: new Date().toISOString() },
-    { text: LEAD_ALERT.replyHint },
-  );
-
-  try {
-    const sent = await sendToNate(mailer.resend, mailer.from, {
-      to,
-      replyTo: payload.email,
-      subject: `${leadSignal(payload).label} ${fullName(payload)} ${LEAD_FOLLOWUP_ALERT.subjectTag}`,
-      lines,
-      what: "follow-up alert",
-    });
-    if (!sent) {
-      console.error("lead-notify: follow-up alert NOT sent (see error above).");
-    }
-  } catch (error) {
-    console.error("lead-notify: follow-up alert threw —", String(error));
-  }
 }
 
 /** Nate's inbox, or `null` (logged) when `NOTIFY_EMAIL` is not set. */
@@ -502,7 +495,7 @@ async function sendWaitlistAlert(
   if (to === null) return false;
 
   const lines = [
-    `${MODAL_CONTACT.fields.email.label}: ${payload.email}`,
+    `${LEAD_ALERT.emailLabel}: ${payload.email}`,
     `${LEAD_ALERT.capturedLabel}: ${capturedAt}`,
   ];
   const { error } = await resend.emails.send({

@@ -10,7 +10,8 @@ import { FOOTER, NAV, SITE } from "@/content/copy";
  *
  * It maps the same `NAV.items` the nav does, which is why the Pricing
  * item and the root-relative hrefs land here for free (decision-log
- * #23/#24) — the array is the single source, and a footer that
+ * #23/#24), and since #97 (V4 unit 12) FAQ and Guides too: the seven
+ * links, in the menu's order — the array is the single source, and a footer that
  * derived its own `#${id}` would have silently grown a dead link the
  * moment one item became a route. The wordmark's target moves to
  * `NAV.home` for the same reason: from `/pricing`, a bare `#top`

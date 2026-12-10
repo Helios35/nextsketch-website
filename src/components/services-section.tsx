@@ -1,20 +1,19 @@
-import { LevelMark } from "@/components/level-mark";
-import { LevelsBand } from "@/components/levels-band";
+import { INLINE_LINK_CLASS } from "@/components/arrow-link";
 import { OfferTab } from "@/components/offer-tab";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { ServiceCta } from "@/components/service-cta";
+import { StepMark } from "@/components/step-mark";
 import { WaitlistBand } from "@/components/waitlist-band";
-import { levelsLabel, OFFER_LEVELS } from "@/content/levels";
+import { PRICING } from "@/content/pricing";
 import {
-  SERVICE_NEED,
-  SERVICE_PAGE_HREF,
-  SERVICES,
   SERVICES_ACCENT_PHRASE,
-  SERVICES_CTA,
   SERVICES_EYEBROW,
   SERVICES_HEADLINE,
+  SERVICES_INTRO,
 } from "@/content/services";
+import { STEPS, stepLabel } from "@/content/steps";
+import { STEP_ROUTES } from "@/lib/types";
 
 /**
  * The promise the section exists to land takes the coral payoff
@@ -27,24 +26,45 @@ import {
 const ACCENT_PHRASE = SERVICES_ACCENT_PHRASE;
 
 /**
- * Services (#services) — the two offerings (decision-log #53;
- * docs/03-site-architecture.md row 6), agentic first, each card naming
- * the offering, what it is, its levels (#69) and what it does. No
- * price: prices live on `/pricing` only (#73). No example-job list
- * either (#74): the agentic page and its ribbon still show the four. The
- * waitlist band sits under the cards (#58). Rebuilt in place to the
- * hero-derived design system (Redesign Unit 02): a transparent band,
- * built to sit over the site's fixed scroll-synced video backdrop
- * (owner direction 2026-07-06). That backdrop is retired
- * (decision-log #46, 2026-10-05), so the band now sits on the page's
- * `background`. The two leftovers #46 shipped and build-note 32
- * flagged are settled by the rebrand (decision-log #47): the display
- * heading drops the over-imagery text shadow, and the four engagements
- * are solid `card` panels with a `border` hairline at fin's card
- * radius, `rounded-xl` (decision-log #48), since the glass blur had
- * nothing behind it to blur. This replaces the paper-era accent-block cards
- * (accent bg + paired -ink text + sketch arrow); the per-service
- * `accent` field is orphaned by the redesign and deliberately unread.
+ * What we build (#services, index 02): **the three steps** (decision-log
+ * #90, V4 unit 06), in order, as the V4 Home board draws them. It was
+ * the two offerings (#53) with the five levels band above them (#69)
+ * until #90; the band left with it, the last level surface on the site
+ * (sprint decision D8).
+ *
+ * **The heading and intro are the board's**, word for word: "Start
+ * small. Grow when it pays off." and "Three steps. Most clients start
+ * with Step 1...", closing on the inline coral "See pricing" link.
+ *
+ * **Each card, top to bottom, as the board:** the index behind the
+ * coral diamond; the step's name, linked to its step page; its one line
+ * in `muted-foreground`; the step's caption ("Step 1 · Most clients
+ * start here") behind its colour mark (`StepMark`, #80); what it covers;
+ * **its monthly price** (call O2, #89: "$1,198 per month", the figure
+ * from `STEPS`, the unit `/pricing`'s; the board has no price row, so
+ * the placement is builder DRAFT); the "Next" line; and the step's
+ * button. Every string is `STEPS`' `home` lines (#79, #90), so a card
+ * can never name, price or label a step differently from `/pricing`, the
+ * step pages or the call form. Three across from `lg:` (two then one
+ * from `md:`), as the board's grid.
+ *
+ * **The whole card opens its step page (#70's pattern, kept):** the name
+ * is the one link, and its `::after` is stretched over the card
+ * (`after:absolute after:inset-0`, the card is the nearest positioned
+ * box), so a click anywhere on the card follows it and a screen reader
+ * hears the step's name as the link once. The button sits above that
+ * layer (`relative z-10`) and opens the call form with the card's step
+ * picked (#82); its accessible name adds the step's name ("Start with
+ * Step 1, AI Strategy & Setup"), as the board's does. The name rests as
+ * the linen heading under a `muted-foreground` hairline and takes coral
+ * only on hover and focus, so coral is spent once per card at rest, on
+ * the button. The step's colour sits on the card twice, both as marks
+ * beside its name or caption (#80): the tab on the top hairline
+ * (`OfferTab` with `step`) and the square beside the caption.
+ *
+ * Unchanged: the waitlist band under the cards (#58), the solid `card`
+ * panels at fin's radius (#47, #48), and the transparent band on the
+ * page's `background`.
  */
 export function ServicesSection() {
   const headline = SERVICES_HEADLINE;
@@ -75,24 +95,25 @@ export function ServicesSection() {
               )}
             </span>
           </SectionHeading>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-foreground md:text-lg">
+            {SERVICES_INTRO.text}{" "}
+            <a href={SERVICES_INTRO.link.href} className={INLINE_LINK_CLASS}>
+              {SERVICES_INTRO.link.label}
+            </a>
+            .
+          </p>
         </ScrollReveal>
-        {/* The five levels of AI (#69), above the cards they map onto. */}
-        <LevelsBand />
-        {/* Two cards since #53: side by side from md. The 4-up `xl`
-            step left with the other two services. The cards do not
-            open on hover (#69, amended): what each level means lives
-            in the band above and on the service routes. */}
-        <div className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2">
-          {SERVICES.map((service, i) => (
+        <div className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2 lg:grid-cols-3">
+          {STEPS.map((step, i) => (
             <ScrollReveal
-              key={service.slug}
+              key={step.number}
               delay={120 + i * 80}
               className="h-full"
             >
-              {/* flex-col + mt-auto on the CTA row so the two CTAs
-                  line up across cards whose copy runs to different
-                  lengths. `relative` holds the offer tab (#67) and the
-                  name link's stretched hit area (#70). */}
+              {/* flex-col + mt-auto on the button row so the three
+                  buttons line up across cards whose copy runs to
+                  different lengths. `relative` holds the step's tab and
+                  the name link's stretched hit area (#70). */}
               <div className="relative flex h-full flex-col rounded-xl border border-border bg-card p-6 transition-colors duration-150 hover:border-muted-foreground/50 md:p-8">
                 <p className="flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.14em] uppercase text-muted-foreground">
                   {/* Click-through: a rotated mark paints above the
@@ -103,82 +124,54 @@ export function ServicesSection() {
                   />
                   {String(i + 1).padStart(2, "0")}
                 </p>
-                {/* One line at every breakpoint (owner direction
-                    2026-08-04). nowrap is the guarantee. Measured for
-                    the #53 names in Inter semibold with tight tracking:
-                    the longer, "Agentic System Integration", sets at
-                    224px at 18px against a 264px column at 360, and at
-                    249px at 20px against a 280px column at 768, the two
-                    narrowest cards. The `xl:text-lg` step back down
-                    existed for the retired 4-up grid and went with it. */}
-                {/* **The whole card opens the service route (#70,
-                    superseding #30's name-only link).** The name is
-                    still the one link, so a screen reader hears the
-                    offering's name as the link and nothing doubles up,
-                    but its `::after` is stretched over the card
-                    (`after:absolute after:inset-0`, the card is the
-                    nearest positioned box), so a click anywhere on the
-                    card follows it. The Build With Us CTA sits above
-                    that layer (`relative z-10`) and still opens the
-                    modal on this offering. Because the hit area is the
-                    link's own, hovering anywhere on the card is hovering
-                    the link, so the name takes its coral there; and the
-                    focus ring moves from the name to the card's edge,
-                    the size of what Enter opens. Root-relative by
-                    construction: `SERVICE_PAGE_HREF` builds every href
-                    through `serviceBlockHref`.
-
-                    Deliberately not the §Interaction-vocabulary coral
-                    text link: coral on the card heading would put a
-                    second coral element above the coral CTA and spend
-                    the page's one accent twice per card. It rests as
-                    the linen (`foreground`) heading it already was
-                    under a `muted-foreground` hairline underline, and
-                    takes coral (`brand`, decision-log #47) only on
-                    hover and focus. An underline adds no width, so the
-                    measured one-line nowrap guarantee above still
-                    holds. */}
-                <h3 className="mt-6 font-sans text-lg font-semibold tracking-tight whitespace-nowrap text-foreground md:text-xl">
+                <h3 className="mt-6 font-sans text-lg font-semibold tracking-tight text-foreground md:text-xl">
                   <a
-                    href={SERVICE_PAGE_HREF[service.slug]}
+                    href={STEP_ROUTES[step.number]}
                     className="underline decoration-muted-foreground underline-offset-4 transition-colors duration-150 after:absolute after:inset-0 after:rounded-xl hover:text-brand hover:decoration-brand focus-visible:text-brand focus-visible:decoration-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
                   >
-                    {service.name}
+                    {step.name}
                   </a>
                 </h3>
-                {/* What the offering is, in buyer words: secondary text
-                    under the name, the step the system keeps for it. */}
                 <p className="mt-2 text-base font-medium text-muted-foreground">
-                  {service.subtitle}
+                  {step.home.line}
                 </p>
-                {/* The levels this offering covers (#69): each level's
-                    mark, then "Levels 2 and 3". */}
                 <p className="mt-4 flex items-center gap-2 font-mono text-[0.7rem] tracking-[0.14em] uppercase text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    {OFFER_LEVELS[service.slug].map((level) => (
-                      <LevelMark key={level} level={level} />
-                    ))}
-                  </span>
-                  {levelsLabel(service.slug)}
+                  <StepMark step={step.number} />
+                  {stepLabel(step.number)} · {step.home.tag}
                 </p>
                 <p className="mt-4 text-base leading-relaxed text-foreground">
-                  {service.description}
+                  {step.home.covers}
+                </p>
+                {/* The step's monthly price (call O2, #89, #90). The
+                    board has no price row: builder DRAFT placement, in
+                    the card's own type scale, the figure at the body
+                    size in Inter `font-medium` with tabular figures
+                    (§Typography: figures are Inter), the unit in
+                    `muted-foreground`. */}
+                <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+                  <span className="font-medium text-foreground tabular-nums">
+                    {step.price}
+                  </span>{" "}
+                  {PRICING.perMonth}
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  {step.home.next}
                 </p>
                 <div className="mt-auto pt-6">
                   {/* Above the card's stretched link (#70), so it still
-                      opens the modal with this offering picked. */}
+                      opens the call form with this step picked. */}
                   <span className="relative z-10 inline-flex">
                     <ServiceCta
-                      label={SERVICES_CTA}
-                      need={SERVICE_NEED[service.slug]}
-                      service={service.name}
+                      label={step.cta}
+                      step={step.number}
+                      service={step.name}
                     />
                   </span>
                 </div>
-                {/* The offering's own colour (#67), on the card's top
-                    hairline above the index; coral keeps the index's
-                    diamond and the CTA. */}
-                <OfferTab offer={service.slug} className="left-6 md:left-8" />
+                {/* The step's colour (#80), on the card's top hairline
+                    above the index; coral keeps the index's diamond and
+                    the button. */}
+                <OfferTab step={step.number} className="left-6 md:left-8" />
               </div>
             </ScrollReveal>
           ))}

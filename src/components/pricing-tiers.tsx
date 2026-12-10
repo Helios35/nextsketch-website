@@ -1,117 +1,76 @@
-import { LevelMark } from "@/components/level-mark";
+import { INLINE_LINK_CLASS } from "@/components/arrow-link";
 import { ModalTrigger } from "@/components/modal-trigger";
 import { OfferTab } from "@/components/offer-tab";
-import { OFFER_LEVELS, PRICING_LEVELS } from "@/content/levels";
-import {
-  PRICING,
-  PRICING_CTA,
-  PRICING_CTA_CUSTOM,
-  PRICING_NEED,
-  PRICING_OFFER,
-  PRICING_TIERS,
-} from "@/content/pricing";
-import type { PricingTier } from "@/lib/types";
+import { StepMark } from "@/components/step-mark";
+import { PRICING, PRICING_TIERS } from "@/content/pricing";
+import { stepLabel, stepOf } from "@/content/steps";
+import { STEP_ROUTES, type PricingTier } from "@/lib/types";
 
 /**
- * The pricing tiers (`/pricing`) — decision-log #25; **two since #56**,
- * one per offering.
+ * The pricing tiers (`/pricing`): decision-log #25; two from #56, one
+ * per offering; **three since #85** (V4 unit 04), one per step, as the
+ * V4 Pricing board draws them.
  *
  * Composition is adapted from an owner-supplied pricing-module
  * reference, which contributed **layout only**, the same posture PR #27
  * took with the gallery reference: a titled block above a card grid,
  * each card running name -> description -> price -> included list ->
- * CTA. Its own vocabulary was refused wholesale. #56 added a second list
- * and #75 a second figure; **#77 takes both out again**: each tier has
- * one price (a monthly while we work), then an "After the build" band
- * with no figure (ownership on the product tier, and "Ongoing work is
- * priced separately." on both), then one list.
+ * CTA. Its own vocabulary was refused wholesale (no new dependencies,
+ * no billing toggle, no recommended tier, no struck-out exclusions, no
+ * seat counts, no hover lift: state is shown by colour, fin). The list
+ * marker is the §Interaction-vocabulary coral diamond; the button is the
+ * shared `<Button>` through `<ModalTrigger>`.
  *
- * **Zero new dependencies.** The reference imports `lucide-react`,
- * `@radix-ui/react-slot`, `class-variance-authority` and
- * `react-aria-components`, plus shadcn `Card`/`Button`/`Switch` and a
- * `cn()` helper this repo does not have. None of it ships. The list
- * marker is the §Interaction-vocabulary coral diamond, not a lucide
- * `Check` ("Icons are inline SVG, never `lucide-react`"); the button is
- * the shared `<Button>` through `<ModalTrigger>`; class composition is
- * the repo's array join.
+ * **Each card, as the board draws it (#85):**
  *
- * **What else was refused, and why:**
+ * 1. the step's name, a link to its page (V4 unit 05 builds the pages;
+ *    until then the links 404, which the sprint expects), then its
+ *    caption line ("Step 1. Where most clients start.") behind the
+ *    step's colour mark (`StepMark`, #80). The five-level marks and
+ *    lines that sat here (#69) are gone (D8);
+ * 2. the line under it;
+ * 3. the price: the step's label ("While we work"), its monthly figure
+ *    with "per month", and its term ("Two months minimum. Planned for
+ *    about three.");
+ * 4. the "after" band under a hairline: what the client keeps (Step 1)
+ *    or owns (Steps 2 and 3, `font-medium`), "Ongoing work is priced
+ *    separately." where it applies (#77), and the line that names the
+ *    next step, with that step's name as a coral text link to its page;
+ * 5. "Included";
+ * 6. the step's button ("Start with Step 1", "Plan your tool", "Scope
+ *    your system"), which opens the call form with that step picked
+ *    (#82).
  *
- * - **The monthly/annual billing toggle.** The reference's centrepiece.
- *   There is no such choice here: every tier publishes its price, and
- *   its monthly runs for two months at least, while we work (#25, #75,
- *   #77). A toggle would invent an annual plan that does not exist and
- *   imply the commitment is optional from day one, which is the exact
- *   "surprise invoice" Brand Philosophy §6 rejects.
- * - **The `recommended` tier** — its badge, its `ring`, its `scale`
- *   emphasis. There is no recommended tier (owner call), and marking
- *   one would need a second accent, which the one-accent rule forbids
- *   (#14, carried by #47). Coral
- *   (`brand`, #47) is the only accent on this page as everywhere else.
- * - **`included: false` features with a strikethrough X.** A
- *   what-you-do-not-get column is the comparison-table gimmickry the
- *   unit's guardrails ban, and the exclusions would be invented
- *   (Rule 4.3). Each tier lists what it includes, or lists nothing.
- * - **Seat counts** (`Up to 3 users`). We do not sell seats.
- * - **`hover:shadow-md`.** State is shown by colour, not by lift (fin),
- *   so the hover moves the hairline instead. The reference's
- *   `rounded-xl` and its shadcn token names are no longer refused: the
- *   site now runs fin's shadcn-shaped tokens and radius scale
- *   (decision-log #47, #48), and the default Tailwind palette is still
- *   cleared in `globals.css` so only those tokens compile.
+ * Every figure, name, label, term and button is the step's (`STEPS`,
+ * #79), so a tier cannot drift from the rest of the site. The tab on the
+ * card's hairline is the step's colour (`OfferTab` with `step`).
  *
- * **Surface.** Cards are the elevated surface of §Surfaces at **solid**
- * `card` with a `border` hairline and fin's `rounded-xl` (#47, #48),
- * not the glass `card/95 + backdrop-blur-xl`. Glass exists so a
- * surface reads over something moving; `/pricing` mounts no video, so
- * there is nothing behind the card to blur. This was the Work band's
- * precedent (build-note 20; the band is dormant since #78), applied for
- * the same reason. The fill is
- * the same `card` the Services cards use, so these read as one family
- * with them.
+ * **Surface.** Solid `card` with a `border` hairline and fin's
+ * `rounded-xl` (#47, #48), the `muted-foreground/50` hover lift, not the
+ * glass recipe: `/pricing` mounts no video, so there is nothing behind a
+ * card to blur.
  *
- * **The CTA sits last**, where the reference puts it above the feature
- * list. It is the one place the reference's ordering was overridden.
+ * **Every band starts on the same line across a row: CSS subgrid.**
+ * Each card is a **six-row subgrid** sharing its neighbours' row tracks,
+ * so each band's track is the tallest across the row and the bands start
+ * together. Content-driven, so it survives a copy edit, a font swap and
+ * every breakpoint.
  *
- * **Every band starts on the same line across the row — CSS subgrid.**
- * The descriptions run to different lengths, so a plain flex column
- * staggers the bands down the row and only the `mt-auto` CTA lines up
- * (owner feedback, 2026-08-25). Each card is therefore a **six-row
- * subgrid** (name, description, price, after the build, included, CTA;
- * seven from #56 until #77 took the second list out), sharing its
- * neighbours' row tracks, so each band's track is the tallest across the
- * row and every card's bands start together.
- * Content-driven, so it survives a copy edit, a font swap and every
- * breakpoint; a `min-h` in pixels or `lh` survives none of those, and
- * clamping would truncate a price description.
+ * 1. **A subgrid cannot reliably override the row gap it inherits.** So
+ *    the **parent** carries `gap-x-4 gap-y-0` and the row separation is
+ *    a uniform `mb-4` on the cards. **Three cards (#85):** from `md` two
+ *    sit side by side and the third wraps to a second row, so the
+ *    `mb-4` holds until `lg`, where all three share one row (the board
+ *    drew `md:mb-0`, which left the wrapped row touching the first).
+ * 2. **Identical padding on every card preserves alignment**: all three
+ *    carry `p-6 md:p-8`.
  *
- * Two things were measured in-browser rather than assumed, because both
- * decide the markup:
- *
- * 1. **A subgrid cannot reliably override the row gap it inherits.**
- *    Setting `row-gap: 0` on the subgrid produced inconsistent gaps
- *    (20px then 40px against a 40px parent), not zero. So the **parent**
- *    carries `gap-x-4 gap-y-0` and the row separation is a uniform
- *    `mb-4` on the cards — uniform because a `last:mb-0` would inflate
- *    the final row's track for its siblings and leave that one card
- *    taller than the rest.
- * 2. **Identical padding on every card preserves alignment.** A
- *    subgrid's tracks are positioned inside its own content box, so
- *    padding shifts them; all four cards carry the same `p-6 md:p-8`,
- *    so they shift identically and stay aligned with each other.
- *
- * The list row is rendered even when a tier has no bullets for it:
- * every card must span the same six rows or the subgrids stop lining
- * up. Empty, a row's track collapses to nothing.
- *
- * Alignment is per grid row, which is what matters visually — the two
- * cards side by side from `md`. `mt-auto` is gone; the CTA no longer
- * needs pinning because its row is shared.
- *
- * Server component — `<ModalTrigger>` is the only interactive part, and
- * it carries each tier's `need` so the modal opens with that tier
- * already selected (the `SERVICE_NEED` pattern, `PRICING_NEED` here).
+ * Server component: `<ModalTrigger>` is the only interactive part.
  */
+
+/** The inline coral link (`arrow-link.tsx`, shared since #90). */
+const LINK_CLASS = INLINE_LINK_CLASS;
+
 /**
  * One labelled list row inside a tier card: the mono micro-label over
  * the system's coral-diamond list. A tier with no items for a row shows
@@ -160,121 +119,113 @@ export function PricingTiers() {
       <h2 id="pricing-tiers-heading" className="sr-only">
         {PRICING.tiersHeading}
       </h2>
-      <div className="grid gap-x-4 gap-y-0 md:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-0 md:grid-cols-2 lg:grid-cols-3">
         {/* Widened to PricingTier: `as const satisfies` narrows each entry
             to its own literal type, so an optional field would not exist
-            on a tier that omits it. The component reads the interface,
-            not the content's literals, which is the right coupling anyway. */}
-        {PRICING_TIERS.map((tier: PricingTier) => (
-          /* Six-row subgrid (#77; seven before it): the row tracks are
-             the parent's, so every card's bands start on the same line as
-             its neighbours'. The mb-4 is the row separation the parent's
-             zeroed row-gap no longer provides, and is uniform on purpose;
-             from md both cards share one row and need none. */
-          /* `relative` holds the offer tab (#67); the tab is absolutely
-             positioned, so it takes no subgrid row. */
-          <div
-            key={tier.slug}
-            className="relative row-span-6 mb-4 grid grid-rows-subgrid rounded-xl border border-border bg-card p-6 transition-colors duration-150 hover:border-muted-foreground/50 md:mb-0 md:p-8"
-          >
-            {/* Row one: the name, then which levels of AI the tier
-                covers (#69), so the price says what it buys. Inside the
-                name's cell, so it takes no subgrid row of its own and
-                both cards' rows still start together. */}
-            <div>
-              <h3 className="font-sans text-lg font-semibold tracking-tight text-foreground md:text-xl">
-                {tier.name}
-              </h3>
-              <p className="mt-3 flex gap-2.5 text-sm leading-relaxed text-muted-foreground">
-                <span className="mt-1 flex shrink-0 items-center gap-1">
-                  {OFFER_LEVELS[PRICING_OFFER[tier.slug]].map((level) => (
-                    <LevelMark key={level} level={level} />
-                  ))}
-                </span>
-                {PRICING_LEVELS[tier.slug]}
+            on a tier that omits it. */}
+        {PRICING_TIERS.map((tier: PricingTier) => {
+          const step = stepOf(tier.step);
+          const next = step.pricing.next;
+          return (
+            /* Six-row subgrid: the row tracks are the parent's, so every
+               card's bands start on the same line as its neighbours'.
+               `relative` holds the step's tab, which is absolutely
+               positioned and so takes no subgrid row. */
+            <div
+              key={tier.step}
+              className="relative row-span-6 mb-4 grid grid-rows-subgrid rounded-xl border border-border bg-card p-6 transition-colors duration-150 hover:border-muted-foreground/50 md:p-8 lg:mb-0"
+            >
+              {/* Row one: the step's name, linked to its page, then its
+                  caption line behind its colour mark. */}
+              <div>
+                <h3 className="font-sans text-lg font-semibold tracking-tight text-foreground md:text-xl">
+                  <a
+                    href={STEP_ROUTES[tier.step]}
+                    className="underline decoration-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-brand hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {step.name}
+                  </a>
+                </h3>
+                <p className="mt-3 flex gap-2.5 text-sm leading-relaxed text-muted-foreground">
+                  <span className="mt-1 flex shrink-0 items-center gap-1">
+                    <StepMark step={tier.step} />
+                  </span>
+                  {stepLabel(tier.step)}. {step.pricing.line}
+                </p>
+              </div>
+              <p className="mt-3 text-base leading-relaxed text-foreground">
+                {tier.description}
               </p>
-            </div>
-            <p className="mt-3 text-base leading-relaxed text-foreground">
-              {tier.description}
-            </p>
 
-            {/* Price block. The one price (#77) is at display size but
-                set as a figure (Inter, tabular numerals, never Playfair:
-                fin §1), and its caption states the term, so the
-                commitment is on every card rather than once in a
-                footnote (#25). */}
-            <div className="mt-8">
-              <p className="font-mono text-[0.7rem] tracking-[0.14em] uppercase text-muted-foreground">
-                {tier.headlinePriceLabel}
-              </p>
-              {/* The figure, with its unit set quieter when it has one
-                  (#75): the struck former price that sat beside it
-                  retired with #56. */}
-              <p className="mt-2 font-sans text-3xl leading-[1.05] font-medium tracking-tight text-foreground tabular-nums">
-                {tier.headlinePrice}
-                {tier.headlinePriceUnit !== undefined && (
+              {/* Price block. The figure is set as a figure (Inter,
+                  tabular numerals, never Playfair: fin §1), and its
+                  caption states the term, so the commitment is on every
+                  card (#25). */}
+              <div className="mt-8">
+                <p className="font-mono text-[0.7rem] tracking-[0.14em] uppercase text-muted-foreground">
+                  {step.priceLabel}
+                </p>
+                <p className="mt-2 font-sans text-3xl leading-[1.05] font-medium tracking-tight text-foreground tabular-nums">
+                  {step.price}
                   <span className="text-base font-normal tracking-normal text-muted-foreground">
                     {" "}
-                    {tier.headlinePriceUnit}
+                    {PRICING.perMonth}
                   </span>
-                )}
-              </p>
-              {/* Optional (#45): a tier with no approved caption renders
-                  none. The subgrid row is shared, so the card's bands
-                  still line up with its neighbours'. */}
-              {tier.headlinePriceNote !== undefined && (
+                </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {tier.headlinePriceNote}
+                  {step.term}
                 </p>
-              )}
-            </div>
-            {/* After the build (#77): no figure, under the same hairline
-                the ongoing monthly sat under until #77. Ownership leads
-                where a tier has it (the product tier), then the owner
-                line every tier carries. Plain `foreground`: there is no
-                figure here to set in coral, and nothing here hides. */}
-            <div className="mt-6 border-t border-border pt-6">
-              <p className="font-mono text-[0.7rem] tracking-[0.14em] uppercase text-muted-foreground">
-                {PRICING.afterLabel}
-              </p>
-              {tier.ownership !== undefined && (
-                <p className="mt-2 text-base leading-relaxed font-medium text-foreground">
-                  {tier.ownership}
+              </div>
+
+              {/* The after band (#77, #85): what the client keeps or owns,
+                  "Ongoing work is priced separately." where it applies,
+                  and the next step, linked. No figure. */}
+              <div className="mt-6 border-t border-border pt-6">
+                <p className="font-mono text-[0.7rem] tracking-[0.14em] uppercase text-muted-foreground">
+                  {tier.afterLabel}
                 </p>
-              )}
-              <p className="mt-2 text-base leading-relaxed text-foreground">
-                {PRICING.ongoingWork}
-              </p>
+                <p className="mt-2 text-base leading-relaxed text-foreground">
+                  {tier.keeps !== undefined && <>{tier.keeps} </>}
+                  {tier.ownership !== undefined && (
+                    <>
+                      <span className="font-medium">{tier.ownership}</span>{" "}
+                    </>
+                  )}
+                  {tier.ongoing !== undefined && <>{tier.ongoing} </>}
+                  {next !== undefined && (
+                    <>
+                      {next.lead}
+                      <a href={STEP_ROUTES[next.step]} className={LINK_CLASS}>
+                        {stepLabel(next.step)}
+                      </a>
+                      {next.tail}
+                    </>
+                  )}
+                </p>
+              </div>
+
+              {/* Row five: what the paid months deliver. Always rendered,
+                  even empty: the six-row spans must match across cards or
+                  the subgrids stop aligning. */}
+              <TierList label={PRICING.featuresLabel} items={tier.features} />
+
+              <div className="mt-8">
+                <ModalTrigger variant="ghost" step={tier.step} className="w-full">
+                  {step.cta}
+                </ModalTrigger>
+              </div>
+              {/* The step's own colour (#80), on the card's hairline; the
+                  diamonds stay coral. */}
+              <OfferTab step={tier.step} className="left-6 md:left-8" />
             </div>
-
-            {/* Row five (#56): what the paid months deliver. Always
-                rendered, even empty: the six-row spans must match across
-                cards or the subgrids stop aligning. The second list
-                ("What the monthly covers", then "What support covers")
-                came out with #77. */}
-            <TierList label={PRICING.featuresLabel} items={tier.features} />
-
-
-            <div className="mt-8">
-              <ModalTrigger
-                variant="ghost"
-                need={PRICING_NEED[tier.slug]}
-                className="w-full"
-              >
-                {tier.slug === "custom" ? PRICING_CTA_CUSTOM : PRICING_CTA}
-              </ModalTrigger>
-            </div>
-            {/* The offering's own colour (#67), the tab its Services
-                card and route carry; the diamonds stay coral. */}
-            <OfferTab
-              offer={PRICING_OFFER[tier.slug]}
-              className="left-6 md:left-8"
-            />
-          </div>
-        ))}
+          );
+        })}
       </div>
       <p className="mt-10 max-w-2xl text-base leading-relaxed text-muted-foreground">
         {PRICING.footnote}
+      </p>
+      <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+        {PRICING.marketing}
       </p>
     </section>
   );
