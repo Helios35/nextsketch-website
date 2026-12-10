@@ -237,8 +237,8 @@ export function ServicePage({ page }: { page: StepPageContent }) {
               {page.intro}
             </p>
             {/* The step's button, then Pricing: the shared `<Button>` at
-                `ghost`, reading `NAV.featured` as the nav bar's Pricing
-                button does, so label and href cannot drift (#26). */}
+                `ghost`, reading `NAV.pricing`, the item the menu and the
+                footer read, so label and href cannot drift (#26). */}
             <div
               className="mt-10 flex flex-wrap items-center gap-3 motion-safe:animate-rise-in"
               style={{ animationDelay: "200ms" }}
@@ -246,8 +246,8 @@ export function ServicePage({ page }: { page: StepPageContent }) {
               <ModalTrigger variant="inverse" arrow step={page.step}>
                 {step.cta}
               </ModalTrigger>
-              <Button variant="ghost" href={NAV.featured.href}>
-                {NAV.featured.label}
+              <Button variant="ghost" href={NAV.pricing.href}>
+                {NAV.pricing.label}
               </Button>
             </div>
           </div>

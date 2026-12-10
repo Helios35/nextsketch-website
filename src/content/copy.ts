@@ -39,21 +39,28 @@ export const SITE = {
 } as const;
 
 /**
- * Pricing, held as one object so the bar button and the menu row are
- * literally the same item rather than two strings that can drift
- * (decision-log #26). It appears twice on screen and once in source.
+ * Pricing, held as one object so the menu row, the footer link and the
+ * step pages' Pricing button are literally the same item rather than
+ * strings that can drift (decision-log #26). It was the bar's button
+ * too until #97 gave that to Guides.
  */
 const PRICING_ITEM = { href: ROUTES.pricing, label: "Pricing" } as const;
+
+/**
+ * Guides, held as one object for the same reason: the bar's button, the
+ * menu row and the footer link are one item (decision-log #97, V4 unit
+ * 12).
+ */
+const GUIDES_ITEM = { href: ROUTES.guides, label: "Guides" } as const;
 
 export const NAV = {
   /** Accessible name of the main nav landmark. */
   label: "Main",
   /**
    * The single item promoted to a button in the bar, beside the burger
-   * (owner direction, 2026-08-25). Today that is Pricing: it is the one
-   * destination that leaves the page, and the one a visitor goes
-   * looking for on purpose, so it earns a surface of its own instead of
-   * being one row down inside the menu.
+   * (owner direction, 2026-08-25). **Since decision-log #97 (V4 unit 12;
+   * Nate, notes section 5, locked Dec 7) that is Guides**, which
+   * replaces #26's Pricing button; Pricing moves down into the menu.
    *
    * This **supersedes the 2026-07-06 "no CTA in the nav" direction**,
    * narrowly. That call was about conversion — the hero CTA and #start
@@ -62,9 +69,14 @@ export const NAV = {
    * de-emphasized ghost variant rather than the hero's stone advance
    * surface, and the nav still has no conversion CTA.
    *
-   * It stays in `items` as well, so the menu keeps its Pricing row.
+   * It stays in `items` as well, so the menu keeps its Guides row.
    */
-  featured: PRICING_ITEM,
+  featured: GUIDES_ITEM,
+  /**
+   * Pricing, for the step pages' own Pricing button beside each step's
+   * button (#88), which read `featured` while that was Pricing.
+   */
+  pricing: PRICING_ITEM,
   /**
    * Where both wordmarks point. Root-relative, so the lockup reaches
    * the top of the home page from `/pricing` too — a bare `#top`
@@ -83,10 +95,11 @@ export const NAV = {
    * `/#work` any more; the anchor's id stays in `SECTION_IDS` with the
    * other dormant sections'.
    *
-   * Pricing takes the last slot (decision-log #24, 2026-08-25). It is
-   * the only item that leaves the page, and the one a visitor looks
-   * for on purpose, so it reads as the end of the list rather than an
-   * interruption in the middle of the page order.
+   * Pricing took the last slot (decision-log #24, 2026-08-25), as the
+   * one item that leaves the page. **Since #97 (V4 unit 12) the list is
+   * seven plain links**, the V4 boards' order: Home's sections in page
+   * order (Why, Services, Process, About, FAQ), then the two pages
+   * (Pricing, Guides). The menu and the footer both map this one list.
    *
    * Items carry a finished `href`, not a `SectionId` the components
    * derive a hash from (decision-log #23). A route has no section id,
@@ -100,7 +113,9 @@ export const NAV = {
     { href: sectionHref("services"), label: "Services" },
     { href: sectionHref("process"), label: "Process" },
     { href: sectionHref("about"), label: "About" },
+    { href: sectionHref("faq"), label: "FAQ" },
     PRICING_ITEM,
+    GUIDES_ITEM,
   ] as const satisfies readonly { href: string; label: string }[],
   cta: "Start a Conversation",
   /** Menu toggle labels (screen-reader copy). */
