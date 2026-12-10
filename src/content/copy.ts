@@ -36,6 +36,41 @@ export const SITE = {
   title: "NextSketch | AI Strategy, Internal Tools and AI Agents for Small Business",
   description:
     "We map how your business runs, then take repeat work off your team: AI set up and taught to your team, software you own, or AI agents built into your tools. Based in Downers Grove, IL.",
+  /**
+   * The live site's address (the bare domain answers 308 to it,
+   * build-note 59). Config, not copy: the share picture is fetched from
+   * here on every deployment, previews included (decision-log #99).
+   */
+  url: "https://www.nextsketch.com",
+} as const;
+
+/**
+ * The share picture (decision-log #99, Nate, 2026-12-10): what Slack,
+ * LinkedIn, texts and email show when someone shares any page. One
+ * picture for the whole site, set once in `src/app/layout.tsx`.
+ *
+ * It is the home hero's poster (`LANDING.backgroundPoster`), cut by the
+ * builder and nothing added: the largest 1200:630 window of the
+ * 1920x1080 poster centred on the drawn "Customer calls" box (left 6,
+ * top 13, 1734 by 910), resized to 1200 by 630 (lanczos3, baseline
+ * JPEG, quality 90, 35 KB). The box sits in the middle so apps that crop
+ * the edges or show a small square, which take the middle of the
+ * picture, still show it (build-note 60).
+ *
+ * The page source names it by its full live address, never a relative
+ * path: Next.js resolves a social picture against the preview's own
+ * address on a Vercel preview, which apps cannot fetch (it sits behind
+ * the Vercel login). A new picture takes a new file name, so apps that
+ * keep the old one fetch the new one.
+ */
+export const SHARE_PICTURE = {
+  /** Served from `public/`. */
+  path: "/share-picture.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  /** Builder DRAFT (#99). */
+  alt: "Start: Customer calls, a hand-drawn box on a dark dotted grid",
 } as const;
 
 /**

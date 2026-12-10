@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { ApolloTracker } from "@/components/apollo-tracker";
 import { GuideOffer } from "@/components/guide-offer";
 import { QualificationModalProvider } from "@/components/qualification-modal-provider";
-import { SITE } from "@/content/copy";
+import { SHARE_PICTURE, SITE } from "@/content/copy";
 import "./globals.css";
 
 /*
@@ -34,9 +34,29 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+/*
+ * The share picture (decision-log #99) is set here once, so every page
+ * inherits it: no page sets its own `openGraph` (a page that did would
+ * replace this one whole, since Next.js merges metadata shallowly).
+ * Next.js fills each page's `og:title` and `og:description` from that
+ * page's own title and description, and the `twitter:` tags from these,
+ * with `summary_large_image` because a picture is set. The address is
+ * absolute on purpose (see `SHARE_PICTURE`).
+ */
 export const metadata: Metadata = {
   title: SITE.title,
   description: SITE.description,
+  openGraph: {
+    images: [
+      {
+        url: new URL(SHARE_PICTURE.path, SITE.url).href,
+        width: SHARE_PICTURE.width,
+        height: SHARE_PICTURE.height,
+        type: SHARE_PICTURE.type,
+        alt: SHARE_PICTURE.alt,
+      },
+    ],
+  },
 };
 
 /**
