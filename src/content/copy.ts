@@ -426,12 +426,19 @@ export const ABOUT = {
    * 436px (four). `alt` is the avatar's accessible name.
    *
    * **The V4 order is Nate, Julie, Caroline, Devin, Asha** (#92, the V4
-   * Home board). **Caroline (Lead Marketing Strategist) and Devin
-   * (Software Developer) are not here yet:** a card ships only with its
-   * person's real `bio` and clip (sprint decision D14), and their bios
-   * have not been delivered. Each joins as a row between Julie and Asha,
-   * with `id` `caroline` or `devin`, the clip installed byte-identical at
-   * `/team/{id}.mp4` and a first-frame poster at 960×960 (build-note 54).
+   * Home board). A card ships only with its person's real `bio` and clip
+   * (sprint decision D14). **Caroline (Lead Marketing Strategist) and
+   * Devin (Software Developer)** joined the same day (#92, amended): their
+   * names and titles are the board's; their clips are the owner's,
+   * installed byte-identical, with builder-cut first-frame posters at
+   * 960×960; **their `bio` and `alt` lines are builder DRAFT**, written
+   * from their LinkedIn profiles at Nate's direction (Caroline's About:
+   * product marketing and growth for SaaS companies across Brazil and
+   * South Korea, launches, positioning, activation and retention; Devin's
+   * experience: full-stack engineering in Go, Python and React, shipping
+   * new releases and keeping legacy code running). As with Julie, no
+   * employer is named. Devin works with NextSketch part-time (owner,
+   * 2026-12-09); his `bio` does not say either way.
    *
    * **Asha is an AI, and her row says so** (#66): her title, her `alt`
    * and the first words of her `bio`. All four of her fields are owner
@@ -469,6 +476,24 @@ export const ABOUT = {
       bio: "Comes from digital product management, customer innovation and experience design, shaping roadmaps and the experiences people actually use. A co-founder herself, she is your partner from the first call to launch, keeping the work clear and moving.",
       video: "/team/julie.mp4",
       poster: "/team/julie-poster.jpg",
+    },
+    {
+      id: "caroline",
+      name: "Caroline",
+      title: "Lead Marketing Strategist",
+      alt: "Caroline, Lead Marketing Strategist at NextSketch",
+      bio: "Comes from product marketing and growth at SaaS companies in Brazil and South Korea: launches, positioning, onboarding and retention. Now shapes the marketing we set up for clients, starting with what your customers do and say.",
+      video: "/team/caroline.mp4",
+      poster: "/team/caroline-poster.jpg",
+    },
+    {
+      id: "devin",
+      name: "Devin",
+      title: "Software Developer",
+      alt: "Devin, Software Developer at NextSketch",
+      bio: "A full-stack engineer who ships and maintains production software in Go, Python and React. He builds the internal tools and agent integrations we deliver, written so your team can own them after launch.",
+      video: "/team/devin.mp4",
+      poster: "/team/devin-poster.jpg",
     },
     {
       id: "asha",
