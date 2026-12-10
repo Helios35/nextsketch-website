@@ -425,6 +425,8 @@ export function QualificationModal({
             </h2>
             <p className="mt-4 text-base leading-relaxed text-foreground">
               {MODAL_CALL.body}
+              {/* Only when a step's button opened the form (#98). */}
+              {initialStep !== undefined && ` ${MODAL_CALL.bodyStepPicked}`}
             </p>
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">
               <fieldset aria-describedby={stepError ? stepErrorId : undefined}>

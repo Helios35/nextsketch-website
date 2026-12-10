@@ -83,7 +83,8 @@ const ACCENT_START = WHAT_WE_DO.headline.indexOf(WHAT_WE_DO.accentPhrase);
  * closed rows' number sits on `secondary` (the board's `muted` measured
  * 4.18:1 for the figures, under the 4.5:1 floor; `secondary` is 4.63:1).
  * Each row ends in its step's colour mark (#80). Opening a row runs the
- * region from closed to open over 350ms and the panel's content enters
+ * region from closed to open over 200ms (fin's ceiling, #47; the board's
+ * 350ms was capped by #98) and the panel's content enters
  * on the site's `rise-in`; reduced motion swaps both at once.
  *
  * **Assistive tech** hears a list named "What we do" of six buttons,
@@ -141,7 +142,7 @@ export function WhatWeDoSection() {
               return (
                 <li key={job.id}>
                   <div
-                    className={`group/row rounded-lg border transition-colors duration-[250ms] ease-out motion-reduce:transition-none ${on ? "border-border bg-card" : "border-transparent hover:border-border"}`}
+                    className={`group/row rounded-lg border transition-colors duration-200 ease-out motion-reduce:transition-none ${on ? "border-border bg-card" : "border-transparent hover:border-border"}`}
                   >
                     <button
                       type="button"
@@ -153,12 +154,12 @@ export function WhatWeDoSection() {
                     >
                       <span
                         aria-hidden="true"
-                        className={`flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs tabular-nums transition-colors duration-[250ms] ease-out motion-reduce:transition-none ${on ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`}
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs tabular-nums transition-colors duration-200 ease-out motion-reduce:transition-none ${on ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`}
                       >
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span
-                        className={`grow font-sans text-base font-semibold tracking-tight transition-colors duration-[250ms] ease-out motion-reduce:transition-none ${on ? "text-foreground" : "text-muted-foreground group-hover/row:text-foreground"}`}
+                        className={`grow font-sans text-base font-semibold tracking-tight transition-colors duration-200 ease-out motion-reduce:transition-none ${on ? "text-foreground" : "text-muted-foreground group-hover/row:text-foreground"}`}
                       >
                         {job.name}
                       </span>
@@ -168,7 +169,7 @@ export function WhatWeDoSection() {
                       id={`wwd-words-${i + 1}`}
                       role="region"
                       aria-labelledby={`wwd-btn-${i + 1}`}
-                      className={`grid transition-[grid-template-rows,opacity,visibility] duration-[350ms] ease-in-out motion-reduce:transition-none ${on ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"}`}
+                      className={`grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-in-out motion-reduce:transition-none ${on ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"}`}
                     >
                       <div className="min-h-0 overflow-hidden">
                         <p className="pr-4 pb-3.5 pl-15 text-sm leading-relaxed text-foreground">

@@ -41,7 +41,14 @@ export const MODAL_CALL = {
   heading: "Tell us a little, then pick a time.",
   /** The heading's coral payoff phrase, matched verbatim. */
   accent: "pick a time",
-  body: "Four quick questions so the call starts in the right place. The step you clicked is already picked.",
+  body: "Four quick questions so the call starts in the right place.",
+  /**
+   * The board's second sentence, shown only when a step's button opened
+   * the form (decision-log #98, V4 unit 13): from a "Book a 20-minute
+   * call" button no step is picked, so the sentence would not be true.
+   * The board's words, unchanged.
+   */
+  bodyStepPicked: "The step you clicked is already picked.",
   stepQuestion: "Which step are you looking at?",
   steps: [
     { value: "step_1", step: 1, label: stepCaption(1), line: "Where AI fits, and your team using it" },
