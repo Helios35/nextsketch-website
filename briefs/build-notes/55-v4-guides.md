@@ -1,0 +1,186 @@
+# Build Note 55: V4 Unit 09, Guides Page
+
+**Date:** 2026-12-10 · **Branch:** `v4/09-guides` · **Base:** `sprint/v4` @ `f5c46e3` (unit 08 merged, PR #62)
+**Status:** COMPLETE, waiting on Nate's review. `/guides` is live on the branch, as the V4 Guides board draws it:
+- the hero;
+- the newest guide's big card with its sign-up, which asks once per visitor across the site;
+- "More guides", which renders only once a second real guide exists;
+- the close.
+
+The sign-up is the pop-up's own, moved into a shared hook and form; the pop-up's markup is unchanged. `/pricing`, the step pages and Home render byte-identical markup. All four gates green. No PR: Nate opens it, **into `sprint/v4`**.
+**Decision:** **#93** (the Guides page). Next free row **#94**, next build note **56**.
+**Brief:** "V4 Unit 09: Guides Page" (2026-12-09). Unchanged since it was written.
+
+---
+
+## Pre-flight
+
+- `main` pulled (unchanged at `fab02e4`: sprint units merge into `sprint/v4`). `sprint/v4` pulled to `f5c46e3`. `v4/09-guides` cut from it, clean tree.
+- **Read:**
+  - brief 00, brief 09, the sprint plan's rows for units 09 to 11 and calls O10 and O11;
+  - build note 54, build note 45 (the pop-up) and row #76;
+  - the Guides board (`pages\06-guides.html` and `screens\parts\06-guides\`), its canvas CSS (`.nsx-cover`: 20rem wide, 3:4);
+  - `guide-offer.tsx`, `src/lib/guide-offer.ts`, `src/content/guide.ts`, the waitlist band's no-JS form, `/pricing`, `service-page.tsx`, `next.config.ts`.
+- **Assets:**
+  - No newer cover or PDF in the project folder, so call O10's answer holds: the ones in `public/guides/`, unchanged.
+  - The cover is 512×512, the book on solid black (no transparency).
+  - `Guide 2\` is work-in-progress art and isn't a guide; not added.
+- **What the board told me:**
+  - The page sits on the step pages' `max-w-6xl` measure (content from x 144 at 1440).
+  - Its close is the step pages' close, word for word in form: "The next step", a heading, "Book a 20-minute call", no body line.
+  - Its form already uses the waitlist band's no-JS pattern (`action="mailto:…" method="post"`).
+  - Its blue cover and the six "Guide title" tiles are placeholders (the README's "don't build" list).
+- **Before-shots:** `/guides` didn't exist (404). For the surfaces I refactored, I saved a baseline instead (`.claude/v4-09-base`, gitignored):
+  - the prerendered HTML of `/`, `/pricing` and the three step pages;
+  - the pop-up's rendered markup on Home and a step page at 390 and 1280.
+- **Gap list:**
+  1. A guide list in content.
+  2. The route and the guide-page address.
+  3. The "asked once" check.
+  4. The pop-up's submit and form shared rather than copied.
+  5. A third copy of the page lockup and the close avoided.
+  6. The big card, the grid and the page.
+  7. Docs, row #93, this note.
+
+## What shipped
+
+### Guides are one list (`src/content/guide.ts`)
+
+- **`GUIDES`, newest first**, of type `Guide`: `slug`, `title`, `line`, `pages`, `readTime`, `topic`, `bullets`, `pdf`, `cover`, `downloadName`. Today it holds one guide, The Small Business Guide to AI, whose title, line and bullets are the board's.
+- **`GUIDE_ASSETS`** (the pop-up's files) now reads from that guide's entry, so no path is written twice. It stays pinned to this guide, whose title the pop-up's copy names, until unit 11 points the pop-up at the newest guide.
+- **`GUIDES_PAGE`**: the page's copy, the board's word for word, except the search title and description (DRAFT). `guideDetails` builds "Free guide · 13 pages · About a 10-minute read"; `guideTileDetails` builds a tile's "AI · About a 10-minute read".
+- `guide.ts` still imports nothing, since `next.config.ts` imports it.
+- **`next.config.ts`** now gives every PDF in `GUIDES` its `Content-Disposition` download name and `noindex`. For one guide the output is the same as before (checked: `inline; filename="The Small Business Guide to AI.pdf"`, `X-Robots-Tag: noindex`).
+
+**How to add a guide:**
+1. Put its PDF and cover in `public/guides/` as `{slug}.pdf` and `{slug}-cover.png`.
+2. Add an entry at the top of `GUIDES`.
+
+It takes the big card, and the one it replaces moves to the first spot in "More guides", which then appears. Its guide page needs its text once unit 10 lands. **One gap:** the capture path names no guide (see "For Nate").
+
+### Routes (`src/lib/types.ts`)
+
+`ROUTES.guides` (`/guides`) and `guideRoute(slug)` (`/guides/{slug}`, unit 10's pages; 404 until then). Nothing iterates over `ROUTES`, so adding a key changes nothing else.
+
+### The sign-up, shared, not forked
+
+- **`src/lib/guide-signup.ts`** holds `useGuideSignup` and `downloadGuide`, moved out of `guide-offer.tsx` unchanged:
+  - the client-side re-validation;
+  - the anti-bot timing, from a caller's `startedAt`;
+  - the submit through `submitQualification` as `kind: "guide"`;
+  - the download only after `ok: true`;
+  - the `downloaded` mark on success.
+- **`guide-signup-form.tsx`**, `GuideSignupForm`: the pop-up's form markup, with two tones.
+  - `guide`: the pop-up's classes exactly (indigo card, dark `secondary` button full width, underlined failure link).
+  - `card`: the board's look (fields side by side from `md:`, stone `primary` button at its own width, muted small print, coral failure link).
+  - With `noJsMailto` (the card only) its action is the escape-hatch mailto.
+- **`guide-offer.tsx`** now uses both. **Its rendered markup is identical to before**, on Home and on a step page at 390 and 1280, React ids normalised.
+
+### "Asked once" (`src/lib/guide-offer.ts`)
+
+- `isGuideSignedUp(mark)` is true for the `downloaded` mark (a guide sign-up, from the pop-up or this page) and the `form` mark (a saved call request). It's false for `closed` (they closed the pop-up), for no mark, and while pending.
+- It reads the browser mark the pop-up already keeps under `nextsketch:guide-offer`, so nothing new is stored.
+
+### The page (`src/app/guides/page.tsx`, a server component, prerendered static)
+
+1. **Hero:** "Guides", the `<h1>` with coral "plain English", its line; load-time `rise-in`.
+2. **The big card** (`guide-feature.tsx`, client), under "Newest guide":
+   - **The real cover**, cropped to the book as the pop-up crops it (5:7), at most 20rem wide, with the guide shadow (call 1).
+   - The details line, the title, the line, three bullets behind coral diamonds.
+   - **The sign-up:**
+     - a new visitor sees the form;
+     - a signed-up visitor sees "Download the guide" as a link that saves the PDF under its clean name, with no form and no small print (call 2);
+     - right after signing up here, the visitor sees the pop-up's thank-you, focused.
+   - "Or read it here" links to `/guides/small-business-guide-to-ai`.
+3. **"More guides"** (`more-guides.tsx`, server): rendered only when `GUIDES.length > 1` (call O11).
+   - The board's heading and line, then tiles one, two (`md:`) and three (`lg:`) across.
+   - Each tile has its cover, topic and read time, title, line and "Read the guide" (named "Read the guide: {title}", DRAFT).
+4. **Close:** `NextStepBand` with the board's heading and button.
+
+### Shared inner-page pieces
+
+- **`inner-page.tsx`**: `PageLockup` (the zero-height sticky lockup, its doc block moved with it), `PAGE_MEASURE` (`max-w-6xl`) and `NextStepBand` (the step pages' close).
+- **`accented.tsx`**: `Accented`, the payoff-phrase helper from `service-page.tsx`.
+- `/pricing` and `service-page.tsx` use them now. **Their prerendered markup is byte-identical** to the baseline: `/`, `/pricing` and the three step pages, with scripts and hashed asset URLs set aside.
+
+### A bug caught on the way
+
+The grid's tile caption first imported the modal's `CAPTION_CLASS` into a server component. `qualification-modal.tsx` is a client module, so the server got a client reference instead of the string, and the class attribute came out as an error message. The tile now defines its own class string, and no other server file imports a value from a client module (checked).
+
+## Verification
+
+All in headless Chrome over CDP against production builds (`next start`).
+
+**Layout:**
+- `/guides` at 360, 768, 1280, 1440 and 1920 (`.claude/v4-09-shots/new`).
+- At 1440 the card runs from x 144 to 1296, as on the board. "More guides" is absent with one guide.
+- The page's text matches the board line by line, in order, with the board's placeholders set aside (the stand-in cover's words, the "Guide title" grid).
+
+**The grid:**
+- Built once with three stand-in guides on top of the list (the real cover reused; restored from a backup, never committed), at 360, 768, 1280 and 1920 (`.claude/v4-09-shots/variant-4-guides`).
+- The newest stand-in took the big card. The other two and the real guide filled the grid in list order: three across at 1280, two at 768 (the third alone on a second row, as the board's grid has it), one at 360.
+
+**End to end** (the wired server and the recorder running the real `scripts/inbound-leads.gs` against an in-memory Sheet, with Resend recorded):
+
+| Case | Sheet rows | Emails | Download | The card |
+|---|---|---|---|---|
+| First sign-up | 1, `[Guide lead]` | guide email to the visitor; Nate's alert | "The Small Business Guide to AI.pdf" | thank-you, focused; mark `downloaded` |
+| Reload | | | | no form: the download link and "Or read it here" |
+| Same email, fresh browser | still 1 | no repeat guide email; Nate's alert "(again)" | yes | thank-you |
+| Forced capture failure | none | none | none | failure line, name and email kept, escape hatch carrying them, no mark |
+
+**Asked once:**
+- A browser holding `downloaded` or `form` gets no form.
+- A browser holding `closed` gets the form.
+
+**No JS:** the prerendered form posts to `mailto:hello@nextsketch.com`.
+
+**Keyboard and screen reader** (real Tab presses, Chrome's accessibility tree):
+- New visitor: the lockup, then Name, Email, "Download the guide", "Or read it here", "Book a 20-minute call". The honeypot is not reachable.
+- Signed-up visitor: the lockup, then the download link, "Or read it here", the close.
+- Headings run `h1`, `h2` "Newest guide", `h3` the title, `h2` the close.
+
+**Unchanged surfaces:**
+- the pop-up's rendered markup (4 of 4 identical);
+- the prerendered markup of `/`, `/pricing` and the three step pages (5 of 5 identical);
+- the PDF's headers.
+
+**Gates:** `npm run lint`, `npm run typecheck`, `npm run build`, `npm run banned-terms` (clean, 79 files), all green.
+
+## DRAFT lines (for Nate)
+
+- Search title: "Free Guides to AI and Software for Small Business | NextSketch".
+- Search description: "Free, plain-English guides for small business owners: where AI saves time, what agents do, and how to get software built around the way you work."
+- The guide's topic: "AI". Only a "More guides" tile shows it, so it is invisible until a second guide exists. The board's tiles say only "Topic".
+- The tiles' link names: "Read the guide: {title}". Also invisible until a second guide.
+
+## Builder calls (come back for a yes or a change)
+
+1. **The cover is cropped to the book at 5:7**, as the pop-up crops it, where the board's stand-in was 3:4. The real cover is a book on black, and 3:4 would leave wider black bars beside it.
+2. **The signed-up view** shows "Download the guide" as a plain link (same label, same button look) and drops "We'll email you a copy too.", since no email follows. No new copy was written for it.
+3. **The shared pieces live in their own files** (`inner-page.tsx`, `accented.tsx`, `guide-signup.ts`, `guide-signup-form.tsx`), moved out of `/pricing`, `service-page.tsx` and `guide-offer.tsx` rather than copied a third time. Proven identical where they came from.
+4. **The big card reveals on scroll** (`ScrollReveal`), like the step pages' bands. The board shows no motion.
+
+## Deviations from the brief
+
+- **Before-shots:** `/guides` didn't exist, so the "before" is a markup baseline of the pages I refactored (see Pre-flight).
+- **"Asked once" for the call form** relies on the `form` mark the call form already sets on a saved lead (#82). No new mark.
+
+## Docs touched
+
+- `docs/decision-log.md`: row #93, and unit 09 first on "Still open".
+- `docs/03-site-architecture.md` 3.12: the sitemap (`/guides`, `/guides/<slug>`), and the Guides page under Page structure.
+- `docs/04-ux-spec.md` 4.21: §Live components, `/guides`; the shared inner-page pieces.
+- `docs/05-business-rules.md` 3.9: §1.8, the guide door has a page; §4.1, `/guides` traces to #93.
+- `docs/06-taxonomy.md` 3.16: §6 the routes; §7 the guide list and a new guide's file names; §8 the names.
+- `docs/07-technical-spec.md` 3.0.6: the tree, the shared sign-up path, and the open item below.
+
+## For Nate
+
+- **Review the DRAFT lines and builder calls**, then open the PR from `v4/09-guides` **into `sprint/v4`**.
+- **The cover is 512px.** In the big card it's drawn 320px wide, so on a 2x screen it's stretched about 1.75 times and looks a little soft. The brief froze the file. If the 1024px original (the delivered one, per build note 45) is dropped in at `public/guides/small-business-guide-to-ai-cover.png`, it stays sharp. Nothing else changes.
+- **When a second guide arrives:** today the sign-up says only "guide". So the guide email links the one PDF, and "asked for the guide before" (the Sheet's Asked For, #83) can't tell two guides apart. A second guide will need the payload, the email and possibly the script to name which guide. The script is yours (the #76 rule), so I'd bring a recommendation first. Worth deciding with unit 10 or 11.
+- **Until the later units land:**
+  - nothing links to `/guides` (unit 12 adds the header, menu and footer links);
+  - "Or read it here" opens a 404 (unit 10);
+  - the pop-up can still appear on this page, stepping aside while the big card's form is on screen (unit 11 keeps it off).
