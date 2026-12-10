@@ -45,8 +45,9 @@ CallPayload {                 // #82: the call form
   _hp?: ""; _t: number ≥ 3000 (timed from the form opening)
 }
 
-GuidePayload {                // #76: the free guide card
-  kind: "guide"; name: string (1..100); email: valid email
+GuidePayload {                // #76: the free guide card; the Guides page's big card, #93
+  kind: "guide"; guide?: slug in GUIDES (#93; none = the pop-up's guide)
+  name: string (1..100); email: valid email
   _hp?: ""; _t: number ≥ 3000 (timed from the card appearing)
 }
 
@@ -85,7 +86,7 @@ Stored values are the **display labels** the visitor saw. A call request writes 
 `notifyLead(payload, delivery, origin)` fires up to **two emails via Resend**, concurrently and best-effort (`Promise.allSettled`), only after a durable capture. **The visitor's email goes once per person per thing asked for (#83):** if `delivery.askedBefore` already has this kind, it is skipped. **Nathan's alert goes every time.**
 - **Call email** (`sendCallEmail`, `LEAD_CALL_EMAIL`, #82) — to the visitor, the first time they ask for a call: subject "Your 20-minute call with NextSketch", greeting the first word of the name, naming the step they picked (or, for "Not sure yet", saying we'll help them pick), and asking them to reply with a few times that work (#84: calls are booked by email until the calendar sprint). It makes no "two business days" promise. Reply-to is `hello@nextsketch.com`. Builder DRAFT.
 - **Alert to Nathan** (`NOTIFY_EMAIL`) for a call request (`sendCallAlert`) — subject `[Call request] <name>, <step>`, with ` (again)` when the person asked for a call before; body: a line saying the person was already in the Sheet and their row was updated (when it was), then name, email, company, step, note and the capture time. Reply-to is the lead's address.
-- **Guide email** (`sendGuideEmail`, #76) — to the visitor, the first time they ask for the guide: subject "Your copy of The Small Business Guide to AI", one paragraph greeting the first word of the name and closing on a **link** to `/guides/small-business-guide-to-ai.pdf` on the request's origin (never an attachment), the checklist pointer, the reply line and the sign-off. Reply-to is `hello@nextsketch.com`. Nathan's alert for it (`sendGuideAlert`) is under `[Guide lead] <name>`, tagged ` (again)` on a repeat, with the same "already in the Sheet" line.
+- **Guide email** (`sendGuideEmail`, #76) — to the visitor, the first time they ask for a guide (since #93's amendment for the guide named in the sign-up: its title in the subject and opening, its PDF as the link, its own `emailPointer` line; for The Small Business Guide to AI every word is as below): subject "Your copy of The Small Business Guide to AI", one paragraph greeting the first word of the name and closing on a **link** to `/guides/small-business-guide-to-ai.pdf` on the request's origin (never an attachment), the checklist pointer, the reply line and the sign-off. Reply-to is `hello@nextsketch.com`. Nathan's alert for it (`sendGuideAlert`) is under `[Guide lead] <name>`, tagged ` (again)` on a repeat, with the same "already in the Sheet" line.
 - **Waitlist** — the alert only, under `[Waitlist]`, with no visitor email (#58).
 - **Retired with #82:** the email-first auto-reply (`LEAD_AUTOREPLY_QUICK`, replaced by the call email) and the step 2 follow-up alert (`notifyFollowup`; its copy is dormant).
 - **Sender:** `LEAD_FROM_EMAIL` (verified branded sender) if set, else Resend's interim `onboarding@resend.dev` (decision-log #9 / Decision 3) so email works pre-DNS. HTML user fields are escaped; send errors are logged sanitized (code + status + message, never a raw object).
@@ -103,7 +104,7 @@ None. All public. `/api/qualify` is the only mutation surface, protected by the 
 ## Error handling — **CURRENT**
 
 - API: structured JSON errors, no stack traces to the client; failures `console.error`-logged for Vercel (sanitized — `name: message`, never the raw thrown value).
-- Client: a non-2xx / network failure → Rule 2.7 preserve-and-fallback UI. The free guide card, and since #93 the Guides page's big card, downloads the PDF only on `ok: true` (#76). **The guide payload names no guide**: with one guide that is the guide, and the guide email links its PDF; when a second guide arrives, the payload, the email and "the first time they ask for the guide" (`asked_for`) will need to say which guide (open, #93).
+- Client: a non-2xx / network failure → Rule 2.7 preserve-and-fallback UI. The free guide card, and since #93 the Guides page's big card, downloads the PDF only on `ok: true` (#76). **Since #93's amendment a guide sign-up names its guide** (`guide`, a slug in `GUIDES`; optional, and a sign-up naming none, such as a page cached from before, means the pop-up's guide; an unknown slug fails validation). The guide email takes that guide's title in its subject and opening, links that guide's PDF and carries its `emailPointer`; Nate's alert and the Asana task name it (`guideOf`, `lead-format.ts`). **The Sheet does not record which guide**: `asked_for` is still `"guide"`, so a person who got one guide gets no email for another (they still get the download, and Nate's alert names the guide). Fixing that needs the Apps Script (open, #93; a recommendation, not a change).
 - Global: Next.js error boundary + custom 404 (PRD F12).
 - Sheet-side: the Apps Script appends the row **then** returns 200; any error throws → non-2xx → site reports not-ok (no catch-and-return-200). Formula injection is neutralized on write (apostrophe-prefix on `= + - @`). (build-note 14.)
 

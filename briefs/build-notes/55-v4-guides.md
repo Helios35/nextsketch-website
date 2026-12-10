@@ -8,6 +8,8 @@
 - the close.
 
 The sign-up is the pop-up's own, moved into a shared hook and form; the pop-up's markup is unchanged. `/pricing`, the step pages and Home render byte-identical markup. All four gates green. No PR: Nate opens it, **into `sprint/v4`**.
+
+**Amended the same session (see "Amendment: three guides"):** Nate added two finished guides. Keeping AI in Check now takes the big card (his pick), "More guides" shows Growing Your AI and The Small Business Guide to AI, and every guide sign-up names its guide, so the email names and links the right one.
 **Decision:** **#93** (the Guides page). Next free row **#94**, next build note **56**.
 **Brief:** "V4 Unit 09: Guides Page" (2026-12-09). Unchanged since it was written.
 
@@ -56,7 +58,7 @@ The sign-up is the pop-up's own, moved into a shared hook and form; the pop-up's
 1. Put its PDF and cover in `public/guides/` as `{slug}.pdf` and `{slug}-cover.png`.
 2. Add an entry at the top of `GUIDES`.
 
-It takes the big card, and the one it replaces moves to the first spot in "More guides", which then appears. Its guide page needs its text once unit 10 lands. **One gap:** the capture path names no guide (see "For Nate").
+It takes the big card, and the one it replaces moves to the first spot in "More guides", which then appears. Its guide page needs its text once unit 10 lands. Each entry also carries the guide email's pointer line (`emailPointer`), added with the amendment below, when the sign-up started naming its guide.
 
 ### Routes (`src/lib/types.ts`)
 
@@ -147,12 +149,83 @@ All in headless Chrome over CDP against production builds (`next start`).
 
 **Gates:** `npm run lint`, `npm run typecheck`, `npm run build`, `npm run banned-terms` (clean, 79 files), all green.
 
+## Amendment: three guides (same session, 2026-12-10)
+
+Nate put two finished guides in `Guide 2\` and picked **Keeping AI in Check** for the big card.
+
+### The guides
+
+| Order | Guide | Slug | PDF | Cover |
+|---|---|---|---|---|
+| 1 (big card) | The Small Business Guide to Keeping AI in Check | `small-business-guide-to-keeping-ai-in-check` | `Next Sketch Guides - Keeping AI in Check.pdf`, byte-identical: 6,990,976 bytes, 14 pages | **builder-cut** from the PDF's first page: 1024×1024, 1,177,855 bytes |
+| 2 (grid) | The Small Business Guide to Growing Your AI | `small-business-guide-to-growing-your-ai` | `Next Sketch Guides - Growing Your AI.pdf`, byte-identical: 6,789,526 bytes, 14 pages | `Recreate-the-reference-book-cover-same.png`, byte-identical: 1024×1024, 1,255,954 bytes |
+| 3 (grid) | The Small Business Guide to AI | `small-business-guide-to-ai` | unchanged | unchanged (512px) |
+
+- **Each guide's copy is its own PDF's words:** the title, the line (the PDF cover's subtitle), the page count, "About a 10-minute read", and the three bullets (its "Inside this guide"). Curly quotes became straight, as on the site.
+- **Keeping AI in Check's cover:** no cover file came, so I cut it from its PDF.
+  - The PDF's first page is a 2448×3168 image with the book on a pure-black panel.
+  - I found the panel and the book's bounds, cut inside the panel only, and set the book on a black square framed like Growing's delivered cover (the same share of the height, the same placement), then resized to 1024 with Lanczos.
+  - **The method checks out:** cutting Growing's cover from its own PDF the same way gives the same framing as the file Nate supplied.
+- **"More guides" now shows** two tiles. From `lg:` the board's three-column grid leaves the third column empty; I kept the board's grid (call 5).
+- `next.config.ts` needed nothing: every PDF in `GUIDES` gets its download name and `noindex` (checked on all three).
+
+### Every sign-up names its guide
+
+Before this, a guide sign-up said only "guide", so the email always linked The Small Business Guide to AI. Now:
+
+- **The payload carries `guide`**, the slug, checked against `GUIDES`.
+  - It's optional, so a page cached from before still saves; no slug means the pop-up's guide (`POPUP_GUIDE`).
+  - An unknown slug is refused (400).
+  - The pop-up sends its guide's slug; the big card sends its guide's.
+- **The guide email is built per guide:**
+  - "Your copy of {title}" and "Hi {first name}, here's your copy of {title}:";
+  - the guide's own PDF as the link;
+  - the guide's `emailPointer` line;
+  - then the shared "Want help with the rest? Just reply to this email." and the sign-off.
+- For The Small Business Guide to AI the email is **word for word what it was**: its pointer line moved from `email.ts` onto its guide entry, unchanged.
+- **Nate's alert and the Asana task** name the guide (`guideOf`).
+
+**Checked against the wired server and the recorder** (the real Apps Script, Resend recorded):
+
+| Sign-up | Email subject | Link | Alert |
+|---|---|---|---|
+| Big card (Keeping AI in Check) | Your copy of The Small Business Guide to Keeping AI in Check | its PDF; download "The Small Business Guide to Keeping AI in Check.pdf" | Guide: …Keeping AI in Check |
+| Pop-up's guide | Your copy of The Small Business Guide to AI (body unchanged) | its PDF | Guide: The Small Business Guide to AI |
+| No guide named | as the pop-up's | as the pop-up's | as the pop-up's |
+| Growing Your AI | Your copy of The Small Business Guide to Growing Your AI | its PDF | Guide: …Growing Your AI |
+| Unknown slug | refused, 400 | | |
+
+A repeat from the same email still gets no second email and one "(again)" alert.
+
+**Unchanged and re-proven:**
+- the prerendered markup of `/`, `/pricing` and the three step pages;
+- the pop-up's rendered markup;
+- the four gates.
+
+### The Sheet: a recommendation, not a change
+
+The Apps Script is Nate's (the #76 rule), so I didn't touch it. As it stands:
+- **Asked For still says only `guide`.** The one-email rule (#83) counts any guide, so a person who got one guide gets **no email for another**. They still get the download, and Nate's alert says which guide.
+- **The Sheet doesn't record which guide.**
+
+**Recommendation:**
+1. The site sends `asked_for: "guide:{slug}"`.
+2. The script accepts `guide:` values beside `call` and `guide`, and records them in Asked For as it does today.
+3. The script answers `asked_before` with them.
+4. The site sends the guide email unless this guide's value is already there. An older row's bare `guide` counts as The Small Business Guide to AI.
+5. The site also writes the guide's title into Details, which the script already appends with a date on repeats, so the row shows every guide the person took.
+
+It's a small change on both sides, and it needs a script redeploy. Nate already owes the #83 redeploy before launch, so the two can go together. I'll build it on his yes.
+
 ## DRAFT lines (for Nate)
 
 - Search title: "Free Guides to AI and Software for Small Business | NextSketch".
 - Search description: "Free, plain-English guides for small business owners: where AI saves time, what agents do, and how to get software built around the way you work."
-- The guide's topic: "AI". Only a "More guides" tile shows it, so it is invisible until a second guide exists. The board's tiles say only "Topic".
-- The tiles' link names: "Read the guide: {title}". Also invisible until a second guide.
+- The guides' topic: "AI", on every "More guides" tile. The board's tiles say only "Topic".
+- The tiles' link names: "Read the guide: {title}".
+- **The two new guides' email pointer lines**, each drawn from the guide's "Try this" page:
+  - Keeping AI in Check: "Start with the six questions near the end. Answer them with whoever does the job today, before your first agent goes in."
+  - Growing Your AI: 'Start with "Grade the AI you have now" near the end. It shows how far the AI you already use can go.'
 
 ## Builder calls (come back for a yes or a change)
 
@@ -160,6 +233,9 @@ All in headless Chrome over CDP against production builds (`next start`).
 2. **The signed-up view** shows "Download the guide" as a plain link (same label, same button look) and drops "We'll email you a copy too.", since no email follows. No new copy was written for it.
 3. **The shared pieces live in their own files** (`inner-page.tsx`, `accented.tsx`, `guide-signup.ts`, `guide-signup-form.tsx`), moved out of `/pricing`, `service-page.tsx` and `guide-offer.tsx` rather than copied a third time. Proven identical where they came from.
 4. **The big card reveals on scroll** (`ScrollReveal`), like the step pages' bands. The board shows no motion.
+5. **Two "More guides" tiles sit left in the three-column grid**, leaving the third column empty from `lg:`, as the board's grid has it. Centring them would differ from the board.
+6. **Keeping AI in Check's cover is cut from its PDF** (method above). An owner file dropped in under the same name replaces it.
+7. **The slugs are the titles in kebab-case without "The"**, like the first guide's. So the guide pages (unit 10) will live at `/guides/small-business-guide-to-keeping-ai-in-check` and `/guides/small-business-guide-to-growing-your-ai`. Shorter slugs are a one-line change each, if you'd rather.
 
 ## Deviations from the brief
 
@@ -179,7 +255,8 @@ All in headless Chrome over CDP against production builds (`next start`).
 
 - **Review the DRAFT lines and builder calls**, then open the PR from `v4/09-guides` **into `sprint/v4`**.
 - **The cover is 512px.** In the big card it's drawn 320px wide, so on a 2x screen it's stretched about 1.75 times and looks a little soft. The brief froze the file. If the 1024px original (the delivered one, per build note 45) is dropped in at `public/guides/small-business-guide-to-ai-cover.png`, it stays sharp. Nothing else changes.
-- **When a second guide arrives:** today the sign-up says only "guide". So the guide email links the one PDF, and "asked for the guide before" (the Sheet's Asked For, #83) can't tell two guides apart. A second guide will need the payload, the email and possibly the script to name which guide. The script is yours (the #76 rule), so I'd bring a recommendation first. Worth deciding with unit 10 or 11.
+- **The Apps Script recommendation** (in "Amendment: three guides"): Asked For records which guide, so a person who got one guide still gets the email for another. Say yes and I'll build the site side and hand you the script change to redeploy with #83's.
+- **Approve or edit** the two new guides' email pointer lines and Keeping AI in Check's cut cover.
 - **Until the later units land:**
   - nothing links to `/guides` (unit 12 adds the header, menu and footer links);
   - "Or read it here" opens a 404 (unit 10);
