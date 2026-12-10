@@ -1,7 +1,16 @@
 import { LEAD_ALERT, LEAD_GUIDE_ALERT } from "@/content/email";
-import { GUIDE_OFFER } from "@/content/guide";
+import { guideBySlug, POPUP_GUIDE, type Guide } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
-import type { CallPayload, LeadPayload, PersonPayload } from "@/lib/schema";
+import type { CallPayload, GuidePayload, LeadPayload, PersonPayload } from "@/lib/schema";
+
+/**
+ * The guide a sign-up asked for (#93): the one its `guide` slug names,
+ * or the pop-up's guide when it names none (a page cached from before
+ * #93). The schema already refused an unknown slug.
+ */
+export function guideOf(payload: GuidePayload): Guide {
+  return (payload.guide !== undefined && guideBySlug(payload.guide)) || POPUP_GUIDE;
+}
 
 /**
  * Lead formatting (Sprint 02 Unit 02; extended Unit 04; one short call
@@ -72,8 +81,21 @@ export function leadSignal(payload: LeadPayload): LeadSignal {
   }
 }
 
-/** What an upsert says this person asked for (#83): the kind itself. */
-export type AskKind = PersonPayload["kind"];
+/**
+ * What an upsert says this person asked for (#83): "call" or "guide";
+ * since #94 a guide by its slug, "guide:<slug>" (a plain "guide" is a row
+ * from before, meaning The Small Business Guide to AI).
+ */
+export type AskKind = "call" | "guide" | `guide:${string}`;
+
+/** A value the Sheet's Asked For may hold (#94): "call", "guide" or "guide:<slug>". */
+export function isAskKind(value: unknown): value is AskKind {
+  return (
+    value === "call" ||
+    value === "guide" ||
+    (typeof value === "string" && /^guide:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value))
+  );
+}
 
 /** The first word of the name the visitor typed, for a greeting. */
 export function firstName(name: string): string {
@@ -106,7 +128,15 @@ export function toSheetRecord(
     readiness: "",
     authority: "",
     validation: "",
-    details: payload.kind === "call" ? (payload.details ?? "") : "",
+    // A call's note; since #94 a guide sign-up's guide ("Guide: The Small
+    // Business Guide to AI"), which the script adds under the old Details
+    // with its date on a repeat, so the row lists every guide taken.
+    details:
+      payload.kind === "call"
+        ? (payload.details ?? "")
+        : payload.kind === "guide"
+          ? `${LEAD_GUIDE_ALERT.guideLabel}: ${guideOf(payload).title}`
+          : "",
     lead_id: "",
   };
 }
@@ -118,6 +148,12 @@ export function toSheetRecord(
  * one, and answers what the person had asked for before, which is how
  * nobody gets the same email twice. A script older than #83 ignores the
  * action and appends the record as a row, so a lead is never lost.
+ *
+ * **A guide sign-up also names its guide (#94)**, `guide: <slug>`, so the
+ * script records "guide:<slug>" in Asked For and the one-email rule
+ * counts per guide. `asked_for` stays "guide", so a script older than
+ * #94 ignores the extra key and records a plain "guide", as before:
+ * nothing fails whichever is deployed first.
  */
 export function toSheetUpsert(
   payload: PersonPayload,
@@ -126,8 +162,30 @@ export function toSheetUpsert(
   return {
     action: "upsert",
     asked_for: payload.kind,
+    ...(payload.kind === "guide" ? { guide: guideOf(payload).slug } : {}),
     ...toSheetRecord(payload, capturedAt),
   };
+}
+
+/**
+ * What this request is, as Asked For records it (#94): "call", or
+ * "guide:<slug>" for the guide asked for.
+ */
+export function askedValue(payload: PersonPayload): AskKind {
+  return payload.kind === "call" ? "call" : `guide:${guideOf(payload).slug}`;
+}
+
+/**
+ * Has this person asked for this before? (#83, per guide since #94.) A
+ * call: "call" is listed. A guide: "guide:<its slug>" is listed, or, for
+ * The Small Business Guide to AI only, a plain "guide": every row
+ * written before #94 (or by a script older than it) meant that guide,
+ * the only one there was.
+ */
+export function askedBefore(payload: PersonPayload, before: readonly AskKind[]): boolean {
+  const value = askedValue(payload);
+  if (before.includes(value)) return true;
+  return payload.kind === "guide" && guideOf(payload).slug === POPUP_GUIDE.slug && before.includes("guide");
 }
 
 /**
@@ -150,7 +208,7 @@ export function toAsanaTask(
       `Name:    ${payload.name}`,
       `Email:   ${payload.email}`,
       "",
-      `${LEAD_GUIDE_ALERT.guideLabel}: ${GUIDE_OFFER.heading}`,
+      `${LEAD_GUIDE_ALERT.guideLabel}: ${guideOf(payload).title}`,
     ].join("\n");
     return { name: `${signal.label} ${payload.name}`, notes };
   }

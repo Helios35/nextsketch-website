@@ -279,11 +279,23 @@ export type TeamMember = {
  * here, so the segment and the slug can never disagree. There is
  * deliberately **no `/services` index** — the home page's `#services`
  * section is the hub.
+ *
+ * `/guides` is every free guide (decision-log #93, V4 unit 09); each
+ * guide's own page is `guideRoute(slug)` (V4 unit 10).
  */
 export const ROUTES = {
   home: "/",
   pricing: "/pricing",
+  guides: "/guides",
 } as const;
+
+/**
+ * A guide's own page, `/guides/{slug}` (V4 unit 10 builds them; until
+ * then the address answers 404). The slug is the guide's in `GUIDES`.
+ */
+export function guideRoute(slug: string): string {
+  return `${ROUTES.guides}/${slug}`;
+}
 
 /**
  * The three step pages' routes (V4 call O1): Step 1

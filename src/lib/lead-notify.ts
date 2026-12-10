@@ -7,13 +7,15 @@ import {
   LEAD_GUIDE_ALERT,
   LEAD_GUIDE_EMAIL,
 } from "@/content/email";
-import { GUIDE_ASSETS, GUIDE_OFFER } from "@/content/guide";
+import { GUIDE_OFFER, guideBySlug, POPUP_GUIDE } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
 import type { Delivery } from "@/lib/lead-delivery";
 import {
   type AskKind,
+  askedBefore,
   callLines,
   firstName,
+  guideOf,
   leadSignal,
 } from "@/lib/lead-format";
 import type {
@@ -140,9 +142,10 @@ export async function notifyLead(
   const { resend, from } = mailer;
 
   const capturedAt = new Date().toISOString();
-  // A repeat of the same thing gets no second visitor email (#83).
+  // A repeat of the same thing gets no second visitor email (#83); for a
+  // guide, the same guide (#94), so a new guide still gets its email.
   const askedAlready =
-    payload.kind !== "waitlist" && delivery.askedBefore.includes(payload.kind);
+    payload.kind !== "waitlist" && askedBefore(payload, delivery.askedBefore);
 
   // Send both concurrently; `allSettled` so one failing can never stop
   // the other (mirrors lead-delivery). Both are best-effort. The
@@ -221,11 +224,21 @@ async function sendCallEmail(
   return true;
 }
 
-/** "a call", "the guide" or "a call and the guide": what a person asked for before. */
+/**
+ * What a person asked for before, for Nate's repeat line: "a call", and
+ * since #94 each guide by its title ("a call and The Small Business Guide
+ * to AI"). A plain "guide" is The Small Business Guide to AI (#94); a
+ * slug no guide has any more reads as "the guide". Each is named once: a
+ * row from before #94 can list that guide both ways ("guide,
+ * guide:small-business-guide-to-ai").
+ */
 function askedPhrase(kinds: readonly AskKind[]): string {
-  return kinds
-    .map((kind) => (kind === "call" ? LEAD_ALERT.askedCall : LEAD_ALERT.askedGuide))
-    .join(" and ");
+  const names = kinds.map((kind) => {
+    if (kind === "call") return LEAD_ALERT.askedCall;
+    if (kind === "guide") return POPUP_GUIDE.title;
+    return guideBySlug(kind.slice("guide:".length))?.title ?? LEAD_ALERT.askedGuide;
+  });
+  return [...new Set(names)].join(" and ");
 }
 
 /**
@@ -261,20 +274,23 @@ async function sendGuideEmail(
   origin: string,
 ): Promise<boolean> {
   const copy = LEAD_GUIDE_EMAIL;
-  const link = new URL(GUIDE_ASSETS.pdf, origin).toString();
-  const opening = copy.opening(firstName(payload.name));
+  // The guide asked for (#93): its title, its PDF and its pointer line.
+  const guide = guideOf(payload);
+  const link = new URL(guide.pdf, origin).toString();
+  const opening = copy.opening(firstName(payload.name), guide.title);
+  const body = [guide.emailPointer, ...copy.body];
 
   const text = [
     `${opening} ${copy.linkLabel} (${link}).`,
     "",
-    ...copy.body.flatMap((line) => [line, ""]),
+    ...body.flatMap((line) => [line, ""]),
     copy.signoff,
   ].join("\n");
 
   const html = wrapHtml(
     [
       `<p>${escapeHtml(opening)} <a href="${escapeHtml(link)}">${escapeHtml(copy.linkLabel)}</a>.</p>`,
-      ...copy.body.map((line) => `<p>${escapeHtml(line)}</p>`),
+      ...body.map((line) => `<p>${escapeHtml(line)}</p>`),
       `<p>${escapeHtml(copy.signoff)}</p>`,
     ].join("\n"),
   );
@@ -283,7 +299,7 @@ async function sendGuideEmail(
     from,
     to: payload.email,
     replyTo: SITE.email,
-    subject: copy.subject,
+    subject: copy.subject(guide.title),
     text,
     html,
   });
@@ -322,7 +338,7 @@ async function sendGuideAlert(
       ...repeat.lines,
       { label: GUIDE_OFFER.fields.name.label, text: payload.name },
       { label: GUIDE_OFFER.fields.email.label, text: payload.email },
-      { label: LEAD_GUIDE_ALERT.guideLabel, text: GUIDE_OFFER.heading },
+      { label: LEAD_GUIDE_ALERT.guideLabel, text: guideOf(payload).title },
       { label: LEAD_ALERT.capturedLabel, text: capturedAt },
       { text: LEAD_ALERT.replyHint },
     ],

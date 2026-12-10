@@ -19,7 +19,8 @@
  *
  *   • Upsert (V4: the call form and the guide sign-up, #82, #83): POST,
  *     body = the append record below plus {action:"upsert",
- *     asked_for:"call"|"guide"}. Finds the newest row whose Email matches
+ *     asked_for:"call"|"guide"}, and for a guide sign-up since #94 the
+ *     guide's slug, {guide:"small-business-guide-to-ai"}. Finds the newest row whose Email matches
  *     (case ignored; waitlist rows never match). No row: appends one, with
  *     "Asked For" set. A row: updates it in place (never its Captured At,
  *     Email or Lead ID): Name, Company and Project / Needs take the new
@@ -28,9 +29,13 @@
  *     Type and Signal take the new values, except that a guide sign-up
  *     never downgrades someone who asked for a call. "Asked For" (a
  *     column added on the right the first time it is needed, like Lead
- *     ID) lists what this person has asked for: "call", "guide" or
- *     "call, guide". For a row older than the column it is read from the
- *     row's Lead Type. Reply: {ok:true, upserted:true, created:true|false,
+ *     ID) lists what this person has asked for: "call", and since #94
+ *     each guide by its slug, "guide:<slug>" (a call first, then the
+ *     guides in the order taken, e.g. "call, guide:small-business-guide-
+ *     to-ai"). A plain "guide" (written before #94, or sent by a site that
+ *     names no guide) stays as it is; the site reads it as The Small
+ *     Business Guide to AI, the only guide there was. For a row older than
+ *     the column it is read from the row's Lead Type. Reply: {ok:true, upserted:true, created:true|false,
  *     asked_before:[...]}; the site reads asked_before so nobody gets the
  *     same email twice.
  *   • Append (step 1 of the modal, and the waitlist band): POST, body =
@@ -99,8 +104,12 @@ const LEAD_ID = { key: "lead_id", header: "Lead ID" };
 // added after the last used column the first time an upsert needs it.
 const ASKED_FOR = { key: "asked_for", header: "Asked For" };
 
-// The two things an upsert can be for, in the order "Asked For" lists them.
+// The two things an upsert can be for (#83).
 const ASK_KINDS = ["call", "guide"];
+
+// A guide's slug as the site sends it (#94): lower-case words and digits
+// joined by single hyphens, e.g. "small-business-guide-to-ai".
+const GUIDE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Lead Type values that mean the person asked to talk: V4's call request,
 // and every type the email-first form (#65) wrote. A row older than the
@@ -112,7 +121,7 @@ const PROTECTED_KEYS = ["timestamp", "email", "lead_id"];
 
 // Which version of this script is deployed. A GET on the /exec URL shows it,
 // so the redeploy can be checked in a browser without writing a row.
-const SCRIPT_VERSION = "2026-12-09 V4 upsert (#83)";
+const SCRIPT_VERSION = "2026-12-10 V4 upsert, Asked For per guide (#83, #94)";
 
 // Max time to wait for the write lock before giving up (→ throw → not-ok).
 const LOCK_TIMEOUT_MS = 15000;
@@ -203,11 +212,14 @@ function upsertLeadRow(data) {
   ensureHeaderRow(sheet);
   const askedColumn = headerColumn(sheet, ASKED_FOR.header, true);
   const row = findPersonRow(sheet, data.email);
+  // What "Asked For" records for this request: "call", or a guide by its
+  // slug (#94), or a plain "guide" from a site that names none.
+  const value = askedValue(data);
 
   if (row === 0) {
     appendRowWith(sheet, data, [
       [LEAD_ID.header, data[LEAD_ID.key]],
-      [ASKED_FOR.header, data.asked_for],
+      [ASKED_FOR.header, value],
     ]);
     return { ok: true, upserted: true, created: true, asked_before: [] };
   }
@@ -227,11 +239,32 @@ function upsertLeadRow(data) {
     const dated = String(data.timestamp || "").slice(0, 10) + ": " + data.details;
     setCell(sheet, row, "details", current.trim() === "" ? data.details : current + "\n" + dated);
   }
-  const asked = ASK_KINDS.filter(function (kind) {
-    return kind === data.asked_for || before.indexOf(kind) !== -1;
+  // Everything asked for so far, a call first, then each guide in the
+  // order it was taken; a value already listed is not listed twice.
+  const asked = before.slice();
+  if (asked.indexOf(value) === -1) asked.push(value);
+  asked.sort(function (a, b) {
+    return (a === "call" ? 0 : 1) - (b === "call" ? 0 : 1);
   });
   sheet.getRange(row, askedColumn).setValue(asked.join(", "));
   return { ok: true, upserted: true, created: false, asked_before: before };
+}
+
+// What "Asked For" records for one upsert (#94): "call" for a call
+// request; "guide:<slug>" for a guide sign-up that names its guide; a
+// plain "guide" for one that names none (the live site before V4, whose
+// one guide is The Small Business Guide to AI).
+function askedValue(data) {
+  if (data.asked_for === "guide" && GUIDE_SLUG.test(String(data.guide || ""))) {
+    return "guide:" + data.guide;
+  }
+  return data.asked_for;
+}
+
+// A value "Asked For" may hold: "call", "guide", or "guide:<slug>".
+function isAskedValue(value) {
+  if (ASK_KINDS.indexOf(value) !== -1) return true;
+  return value.indexOf("guide:") === 0 && GUIDE_SLUG.test(value.slice("guide:".length));
 }
 
 // The newest row (1-based) whose Email matches, ignoring waitlist rows, or 0.
@@ -256,9 +289,7 @@ function askedOf(sheet, row, askedColumn) {
     .map(function (kind) {
       return kind.trim();
     })
-    .filter(function (kind) {
-      return ASK_KINDS.indexOf(kind) !== -1;
-    });
+    .filter(isAskedValue);
   if (listed.length > 0) return listed;
   const type = String(sheet.getRange(row, columnOf("lead_type")).getValue());
   if (CALL_LEAD_TYPES.indexOf(type) !== -1) return ["call"];

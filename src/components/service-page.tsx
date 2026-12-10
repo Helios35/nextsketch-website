@@ -1,8 +1,9 @@
+import { Accented } from "@/components/accented";
 import { ArrowLink } from "@/components/arrow-link";
-import { BrandWordmark } from "@/components/brand-wordmark";
 import { Button } from "@/components/button";
 import { CapabilityStrip } from "@/components/capability-strip";
 import { FaqSection } from "@/components/faq-section";
+import { NextStepBand, PAGE_MEASURE, PageLockup } from "@/components/inner-page";
 import { ModalTrigger } from "@/components/modal-trigger";
 import { OfferTab } from "@/components/offer-tab";
 import { PageGlow } from "@/components/page-glow";
@@ -15,23 +16,11 @@ import { stepCaption, stepOf } from "@/content/steps";
 import type { AccentHeading, StepPageContent } from "@/lib/types";
 
 /**
- * Content measure for the service routes (owner direction, 2026-08-30).
- *
- * The bands stay full-width and keep the binding gutter ladder
- * (`px-6 → sm:px-8 → lg:px-16`, §Layout); this centres their **content**
- * so every row stops at the same edge. `max-w-6xl` is the value
- * `<Container>` already uses, so no new measure is invented. It sits on
- * an inner wrapper rather than on the band itself because
- * `box-sizing: border-box` would otherwise subtract the gutters from the
- * measure and shrink the content at `lg:` by 128px.
- *
- * **The hero lockup is deliberately outside it.** It has to stay on the
- * viewport gutter, because the nav bar's wordmark is there and the two
- * must land in the same place across the 80px handoff. Centring it with
- * the content would reintroduce the jump the zero-height sticky wrapper
- * exists to prevent.
+ * Content measure for the service routes (owner direction, 2026-08-30):
+ * the inner pages' shared measure (`inner-page.tsx`, which explains it;
+ * it lived here until the Guides page, #93, needed it too).
  */
-const MEASURE = "mx-auto w-full max-w-6xl";
+const MEASURE = PAGE_MEASURE;
 
 /** Shared measure for a block's supporting paragraph. */
 const BODY_CLASS = "text-base leading-relaxed text-foreground md:text-lg";
@@ -42,24 +31,6 @@ const BAND_CLASS = "w-full px-6 pb-24 sm:px-8 sm:pb-28 lg:px-16 lg:pb-32";
 /** The site's card recipe (§Surfaces), solid `card`: no footage here. */
 const CARD_CLASS =
   "h-full rounded-xl border border-border bg-card p-6 transition-colors duration-150 hover:border-muted-foreground/50 md:p-8";
-
-/**
- * A heading with its coral payoff phrase (docs/04-ux-spec.md
- * §Typography, decision-log #47), matched against the string verbatim:
- * an unmatched phrase renders the heading unaccented instead of
- * breaking it.
- */
-function Accented({ text, phrase }: { text: string; phrase: string }) {
-  const start = text.indexOf(phrase);
-  if (start === -1) return text;
-  return (
-    <>
-      {text.slice(0, start)}
-      <span className="text-brand">{phrase}</span>
-      {text.slice(start + phrase.length)}
-    </>
-  );
-}
 
 /**
  * A band's heading block, as every board draws it: the mono eyebrow,
@@ -224,18 +195,9 @@ export function ServicePage({ page }: { page: StepPageContent }) {
         aria-labelledby="service-headline"
         className="relative flex w-full flex-col"
       >
-        {/* Load-bearing. See the doc block: do not flatten the h-0
-            sticky wrapper, and do not add padding above it. */}
-        <div className="sticky top-0 z-10 h-0">
-          <header>
-            <a
-              href={NAV.home}
-              className="pointer-events-auto inline-flex px-6 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-8 lg:px-16"
-            >
-              <BrandWordmark className="h-7 w-auto" />
-            </a>
-          </header>
-        </div>
+        {/* Load-bearing. See `PageLockup`: it stays the first child,
+            with no padding above it. */}
+        <PageLockup />
         {/* The ribbon: the landing hero's strip (`CapabilityStrip`), on
             the page measure, not full-bleed (owner direction,
             2026-08-31), with the board's six labels. Six labels fill a
@@ -399,31 +361,16 @@ export function ServicePage({ page }: { page: StepPageContent }) {
         </div>
       </div>
 
-      <section
-        aria-labelledby="service-close-headline"
-        className="w-full px-6 pb-28 sm:px-8 sm:pb-32 lg:px-16 lg:pb-44"
-      >
-        <div className={MEASURE}>
-          <ScrollReveal>
-            <SectionHeading
-              as="h2"
-              eyebrow={STEP_PAGE_COPY.close.eyebrow}
-              className="max-w-3xl"
-            >
-              <span id="service-close-headline">
-                <Accented text={page.close.headline} phrase={page.close.accentPhrase} />
-              </span>
-            </SectionHeading>
-          </ScrollReveal>
-          {/* "Book a 20-minute call" opens the form with no step picked
-              (D10), and nothing sits beside it. */}
-          <ScrollReveal delay={120} className="mt-10">
-            <ModalTrigger variant="inverse" arrow>
-              {STEP_PAGE_COPY.close.cta}
-            </ModalTrigger>
-          </ScrollReveal>
-        </div>
-      </section>
+      {/* The close: "Book a 20-minute call" opens the form with no step
+          picked (D10), and nothing sits beside it. Shared with the
+          Guides page since #93. */}
+      <NextStepBand
+        headingId="service-close-headline"
+        eyebrow={STEP_PAGE_COPY.close.eyebrow}
+        headline={page.close.headline}
+        accentPhrase={page.close.accentPhrase}
+        cta={STEP_PAGE_COPY.close.cta}
+      />
     </>
   );
 }

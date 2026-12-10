@@ -1,5 +1,6 @@
 import {
   type AskKind,
+  isAskKind,
   toAsanaTask,
   toSheetRecord,
   toSheetUpsert,
@@ -9,15 +10,14 @@ import type { LeadPayload, PersonPayload } from "@/lib/schema";
 /**
  * What a durable capture reports back (#83): whether the Sheet added a
  * row for this person, and what they had asked for before (`call`,
- * `guide`), which is how the notify step sends nobody the same email
- * twice. A waitlist entry is always a new row that asked for nothing.
+ * `guide`, and since #94 each guide as `guide:<slug>`), which is how the
+ * notify step sends nobody the same email twice. A waitlist entry is
+ * always a new row that asked for nothing.
  */
 export interface Delivery {
   readonly created: boolean;
   readonly askedBefore: readonly AskKind[];
 }
-
-const ASK_KINDS: readonly AskKind[] = ["call", "guide"];
 
 /**
  * Outbound timeouts (`AbortSignal.timeout`) so a hung destination can
@@ -171,8 +171,9 @@ function readUpsertReply(reply: unknown): Delivery {
     );
     return { created: true, askedBefore: [] };
   }
+  // Only values Asked For may hold, each once (#94 adds "guide:<slug>").
   const askedBefore = Array.isArray(r.asked_before)
-    ? ASK_KINDS.filter((kind) => (r.asked_before as unknown[]).includes(kind))
+    ? [...new Set((r.asked_before as unknown[]).filter(isAskKind))]
     : [];
   return { created: r.created === true, askedBefore };
 }

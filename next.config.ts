@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { GUIDE_ASSETS } from "./src/content/guide";
+import { GUIDES } from "./src/content/guide";
 import { STEP_ROUTES } from "./src/lib/types";
 
 const nextConfig: NextConfig = {
@@ -23,25 +23,25 @@ const nextConfig: NextConfig = {
     }));
   },
   /*
-   * The free guide (decision-log #76). Served inline, so the email's link
-   * opens it in the browser, under its clean name, so saving it gives
-   * "The Small Business Guide to AI.pdf" (the card's own download names
-   * it the same way). Kept out of search results: the guide is what a
-   * visitor gets for their name and email.
+   * The free guides (decision-log #76; every guide since #93). Each PDF
+   * is served inline, so the email's link opens it in the browser, under
+   * its clean name, so saving it gives "The Small Business Guide to
+   * AI.pdf" (the site's own downloads name it the same way). Kept out of
+   * search results: the guide is what a visitor gets for their name and
+   * email. One entry per guide in `GUIDES`, so a new guide needs nothing
+   * here.
    */
   async headers() {
-    return [
-      {
-        source: GUIDE_ASSETS.pdf,
-        headers: [
-          {
-            key: "Content-Disposition",
-            value: `inline; filename="${GUIDE_ASSETS.downloadName}"`,
-          },
-          { key: "X-Robots-Tag", value: "noindex" },
-        ],
-      },
-    ];
+    return GUIDES.map((guide) => ({
+      source: guide.pdf,
+      headers: [
+        {
+          key: "Content-Disposition",
+          value: `inline; filename="${guide.downloadName}"`,
+        },
+        { key: "X-Robots-Tag", value: "noindex" },
+      ],
+    }));
   },
 };
 

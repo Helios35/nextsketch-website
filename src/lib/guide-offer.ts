@@ -13,7 +13,9 @@ import { useSyncExternalStore } from "react";
  *                    lead), so they already left a way to reach them.
  *
  * Any of the three keeps the card from showing again, on every page and
- * every later visit, until the visitor clears their site data. It is a
+ * every later visit, until the visitor clears their site data. The last
+ * two also mean the visitor has signed up (`isGuideSignedUp`, below), so
+ * the Guides page does not ask them again (#93). It is a
  * dismissal flag, not tracking: nothing about the visitor is stored, it
  * never leaves the browser, and no cookie is set (the site still needs
  * no cookie banner, docs/07-technical-spec.md).
@@ -69,4 +71,18 @@ export function markGuideOffer(mark: GuideOfferMark): void {
  */
 export function useGuideOfferMark(): string | null {
   return useSyncExternalStore(subscribe, read, () => GUIDE_OFFER_PENDING);
+}
+
+/**
+ * **Asked once** (decision-log #93, V4 unit 09): has this visitor
+ * already given a name and an email somewhere on the site? True for
+ * `downloaded` (a guide sign-up, from the pop-up or the Guides page) and
+ * `form` (a saved call request). False for `closed` (they closed the
+ * pop-up without signing up), for no mark, and while the mark is still
+ * pending. The Guides page's big card reads it to offer the download
+ * and the read link without asking again; it is the same browser mark,
+ * so nothing new is stored.
+ */
+export function isGuideSignedUp(mark: string | null): boolean {
+  return mark === "downloaded" || mark === "form";
 }
