@@ -1,15 +1,17 @@
 import { LEAD_ALERT, LEAD_GUIDE_ALERT } from "@/content/email";
-import { guideBySlug, POPUP_GUIDE, type Guide } from "@/content/guide";
+import { guideBySlug, UNNAMED_GUIDE, type Guide } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
 import type { CallPayload, GuidePayload, LeadPayload, PersonPayload } from "@/lib/schema";
 
 /**
  * The guide a sign-up asked for (#93): the one its `guide` slug names,
- * or the pop-up's guide when it names none (a page cached from before
- * #93). The schema already refused an unknown slug.
+ * or, when it names none (a page cached from before #93),
+ * `UNNAMED_GUIDE`, The Small Business Guide to AI (#96 split it from the
+ * pop-up's guide, which is now the newest). The schema already refused
+ * an unknown slug.
  */
 export function guideOf(payload: GuidePayload): Guide {
-  return (payload.guide !== undefined && guideBySlug(payload.guide)) || POPUP_GUIDE;
+  return (payload.guide !== undefined && guideBySlug(payload.guide)) || UNNAMED_GUIDE;
 }
 
 /**
@@ -185,7 +187,7 @@ export function askedValue(payload: PersonPayload): AskKind {
 export function askedBefore(payload: PersonPayload, before: readonly AskKind[]): boolean {
   const value = askedValue(payload);
   if (before.includes(value)) return true;
-  return payload.kind === "guide" && guideOf(payload).slug === POPUP_GUIDE.slug && before.includes("guide");
+  return payload.kind === "guide" && guideOf(payload).slug === UNNAMED_GUIDE.slug && before.includes("guide");
 }
 
 /**

@@ -7,7 +7,7 @@ import {
   LEAD_GUIDE_ALERT,
   LEAD_GUIDE_EMAIL,
 } from "@/content/email";
-import { GUIDE_OFFER, guideBySlug, POPUP_GUIDE } from "@/content/guide";
+import { GUIDE_OFFER, guideBySlug, UNNAMED_GUIDE } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
 import type { Delivery } from "@/lib/lead-delivery";
 import {
@@ -235,7 +235,7 @@ async function sendCallEmail(
 function askedPhrase(kinds: readonly AskKind[]): string {
   const names = kinds.map((kind) => {
     if (kind === "call") return LEAD_ALERT.askedCall;
-    if (kind === "guide") return POPUP_GUIDE.title;
+    if (kind === "guide") return UNNAMED_GUIDE.title;
     return guideBySlug(kind.slice("guide:".length))?.title ?? LEAD_ALERT.askedGuide;
   });
   return [...new Set(names)].join(" and ");
