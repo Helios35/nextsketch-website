@@ -25,6 +25,15 @@ import { ArrowIcon } from "@/components/arrow-icon";
 export const ARROW_LINK_CLASS =
   "group/cta inline-flex min-h-11 items-center gap-2 text-base font-medium text-brand underline underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
+/**
+ * The inline coral link, inside a sentence (no arrow, no hit-area
+ * padding): `/pricing`'s next-step links (#85), and since V4 unit 06
+ * (#90) Home's "See pricing" in What we build's intro and in the
+ * questions. It was `pricing-tiers.tsx`'s own `LINK_CLASS` until #90.
+ */
+export const INLINE_LINK_CLASS =
+  "text-brand underline underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
 /** The trailing arrow, nudged on the link's hover. */
 export function LinkArrow() {
   return (

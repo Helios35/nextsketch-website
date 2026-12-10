@@ -34,15 +34,23 @@ export const DIAGRAM_WORDS = {
   agent: "Agent",
 } as const;
 
-/** The Why section's visual: a process being mapped (#55's body copy). */
+/**
+ * The Why section's visual: a process being mapped (#55's body copy).
+ * Since #90 (V4 unit 06, Process mapping) its accessible name and the
+ * legend's by-hand line are the V4 Home board's ("the work we take off
+ * your plate", not "where an agent goes", since the map leads to any of
+ * the three steps), and the last step is `done`: its tag is drawn in
+ * the done colour, as on the board (call O8; #80, green marks done
+ * states in visuals).
+ */
 export const PROCESS_MAP = {
   label:
-    "A process map of one request, from inbox to done, in six steps. Three of them are repeated by hand: reading and sorting the request, finding the customer, and drafting the reply. Those three are marked as the spots where an agent goes. Pricing the job stays with a person.",
+    "A process map of one request, from inbox to done, in six steps. Three of them are repeated by hand: reading and sorting the request, finding the customer, and drafting the reply. Those three are marked as the work we take off your plate. Pricing the job stays with a person.",
   title: "Process map",
   route: "One request, inbox to done",
   legend: {
     request: "The request",
-    byHand: "Repeated by hand: where an agent goes",
+    byHand: "Repeated by hand: what we take off your plate",
   },
   steps: [
     { name: "Request comes in", tag: "Start", byHand: false },
@@ -65,7 +73,7 @@ export const PROCESS_MAP = {
       detail: "25 a day",
       byHand: true,
     },
-    { name: "Reply sent", tag: "Done", byHand: false },
+    { name: "Reply sent", tag: "Done", byHand: false, done: true },
   ],
 } as const;
 

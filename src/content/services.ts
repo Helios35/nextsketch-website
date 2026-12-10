@@ -1,5 +1,5 @@
 import { stepOf } from "@/content/steps";
-import { serviceRoute } from "@/lib/types";
+import { ROUTES, serviceRoute } from "@/lib/types";
 import type { Service, ServiceSlug, StepNumber } from "@/lib/types";
 
 /**
@@ -27,10 +27,13 @@ import type { Service, ServiceSlug, StepNumber } from "@/lib/types";
  * Decision-log #19 (no em dashes in rendered site copy) binds every
  * string here; the doc blocks are exempt.
  *
- * **Being replaced (#79, V4).** The three steps in
- * `src/content/steps.ts` replace the two offerings, surface by surface
- * (V4 units 02 to 06). This file keeps working until its last reader
- * moves, then stays on disk unused, the way retired data does here.
+ * **Replaced (#79, V4).** The three steps in `src/content/steps.ts`
+ * replaced the two offerings, surface by surface (V4 units 02 to 06).
+ * **Since V4 unit 06 (#90) nothing live reads the offerings**: Home's
+ * What we build cards are the steps. `SERVICES`, `SERVICE_NEED`,
+ * `SERVICE_PAGE_HREF`, `SERVICES_CTA` and `PRICES` stay on disk unused,
+ * the way retired data does here; unit 13 checks nothing live reads them.
+ * What we build's heading and intro (below) are live.
  */
 
 /**
@@ -39,18 +42,33 @@ import type { Service, ServiceSlug, StepNumber } from "@/lib/types";
  */
 export const SERVICES_EYEBROW = "What we build";
 
-/** Owner copy, 2026-10-15 (#53). Supersedes the #19 headline. */
-export const SERVICES_HEADLINE =
-  "Agentic systems and AI products, built for how your business actually works.";
+/**
+ * The V4 Home board's What we build heading (#90), word for word. It
+ * replaces #53's "Agentic systems and AI products, built for how your
+ * business actually works."
+ */
+export const SERVICES_HEADLINE = "Start small. Grow when it pays off.";
 
 /**
  * The headline's coral payoff phrase (docs/04-ux-spec.md §Typography),
  * matched against `SERVICES_HEADLINE` verbatim. Edit the two together.
  * Moved here from services-section.tsx (build-note 34).
  */
-export const SERVICES_ACCENT_PHRASE = "actually works";
+export const SERVICES_ACCENT_PHRASE = "pays off";
 
 /**
+ * The intro under the heading, and the link that closes it ("See
+ * pricing."), the V4 Home board's (#90). The link reads `/pricing`.
+ */
+export const SERVICES_INTRO = {
+  text: "Three steps. Most clients start with Step 1, and you can start at any step. Every one begins with a map of how your work runs.",
+  link: { label: "See pricing", href: ROUTES.pricing },
+} as const;
+
+/**
+ * DORMANT since #90 (V4 unit 06): each step card carries its step's own
+ * button (`STEPS`' `cta`, Rule 3.1, #81).
+ *
  * Per-card CTA (owner direction 2026-08-04): opens the qualification
  * modal with that card's offering preselected. Owner first asked for
  * the generic read-on phrasing that Rule 3.2 bans by name (the gate

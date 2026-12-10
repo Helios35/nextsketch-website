@@ -26,8 +26,9 @@ import type { Step, StepNumber } from "@/lib/types";
  * months minimum, nothing paid upfront, the client owns what we built,
  * and ongoing work is priced separately with no figure.
  *
- * Nothing renders these yet: units 02 to 06 move the form, `/pricing`,
- * the step pages and Home onto them.
+ * The call form (#82), `/pricing` (#85), the step pages (#88) and Home's
+ * What we build cards (#90) read them. `home` is the Home board's card,
+ * line for line: `line`, `tag`, `covers` and `next`.
  *
  * Decision-log #19 (no em dashes) binds every string here; the doc
  * blocks are exempt.
@@ -44,6 +45,8 @@ export const STEPS = [
     home: {
       line: "Where AI fits, and your team using it",
       tag: "Most clients start here",
+      covers:
+        "We learn how your business runs, build your AI plan, and get your team using Claude, with a few simple automations running on their own.",
       next: "Next: software of your own, in Step 2.",
     },
     pricing: {
@@ -62,6 +65,8 @@ export const STEPS = [
     home: {
       line: "Software you own, built around how you work",
       tag: "Software you own",
+      covers:
+        "A staff portal, job tracker or dashboard built around your process. You own the code and your data, with no per-seat licenses.",
       next: "Next: agents inside it, in Step 3.",
     },
     pricing: {
@@ -80,6 +85,8 @@ export const STEPS = [
     home: {
       line: "AI agents doing real work",
       tag: "AI agents",
+      covers:
+        "AI agents built into your tools, your internal tool, or a new product. Running in production, not a demo.",
       next: "Every build starts with a process map.",
     },
     pricing: {

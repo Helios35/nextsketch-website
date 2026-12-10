@@ -1,3 +1,4 @@
+import { INLINE_LINK_CLASS } from "@/components/arrow-link";
 import { ModalTrigger } from "@/components/modal-trigger";
 import { OfferTab } from "@/components/offer-tab";
 import { StepMark } from "@/components/step-mark";
@@ -67,8 +68,8 @@ import { STEP_ROUTES, type PricingTier } from "@/lib/types";
  * Server component: `<ModalTrigger>` is the only interactive part.
  */
 
-const LINK_CLASS =
-  "text-brand underline underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+/** The inline coral link (`arrow-link.tsx`, shared since #90). */
+const LINK_CLASS = INLINE_LINK_CLASS;
 
 /**
  * One labelled list row inside a tier card: the mono micro-label over

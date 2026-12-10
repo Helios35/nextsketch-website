@@ -135,6 +135,8 @@ export interface Step {
     readonly line: string;
     /** The tag after "Step n · ". */
     readonly tag: string;
+    /** What the step covers, the card's body line (V4 unit 06, #90). */
+    readonly covers: string;
     /** The line that names what comes next. */
     readonly next: string;
   };
@@ -169,6 +171,12 @@ export interface ProcessPhase {
 export interface FaqItem {
   readonly question: string;
   readonly answer: string;
+  /**
+   * A link that closes the answer, as the V4 Home board's "How much
+   * does it cost?" ends on "See pricing." (#90). Rendered after the
+   * answer with a space before it and the sentence's period after it.
+   */
+  readonly link?: { readonly label: string; readonly href: string };
 }
 
 /**
