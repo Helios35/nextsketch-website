@@ -95,11 +95,11 @@ export const PRICES = {
  * you need?" until #82); the value is now a `StepNumber`.
  *
  * **Both offerings pick Step 3, Agentic Systems** (Nate's call, V4
- * unit 02): both old service routes redirect to Step 3 in unit 05,
- * where building and finishing products now live (call O1, O4). Every
- * CTA on the home cards, `/pricing`'s tiers and both service routes
- * reads this map, so they all agree. It retires with its last reader in
- * V4 units 04 to 06.
+ * unit 02): both old service routes redirect to Step 3 since unit 05
+ * (#88), where building and finishing products now live (call O1, O4).
+ * The home cards read this map (the old routes' blocks did until #88),
+ * so they agree with the redirect. It retires with its last reader in
+ * V4 unit 06.
  */
 export const SERVICE_NEED: Record<ServiceSlug, StepNumber> = {
   "agentic-system": 3,
@@ -116,6 +116,11 @@ export const SERVICE_NEED: Record<ServiceSlug, StepNumber> = {
  *
  * The block anchors still work for a shared or bookmarked link, and
  * `serviceBlockHref` remains the only typo-proof way to build one.
+ *
+ * **Since #88 (V4 unit 05) both routes redirect for good to Step 3**, so
+ * both home cards land on `/services/agentic-systems` through the
+ * redirect until V4 unit 06 replaces the cards. Left as it is, because
+ * unit 05 doesn't touch Home.
  */
 export const SERVICE_PAGE_HREF: Record<ServiceSlug, string> = {
   "agentic-system": serviceRoute("agentic-system"),

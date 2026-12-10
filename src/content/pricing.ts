@@ -63,12 +63,13 @@ export const PRICING = {
   perMonth: "per month",
   /**
    * Mono label over the "after" band on Steps 2 and 3 (#77). The agentic
-   * route's second list reads it too, until V4 unit 05 replaces that page.
+   * route's second list read it too, until V4 unit 05 (#88) replaced that
+   * page; the dormant `SERVICE_PAGE_LABELS` still names it.
    */
   afterLabel: "After the build",
   /**
-   * Owner copy (#77, Nate, 2026-11-13). Steps 2 and 3, and the agentic
-   * route's "After the build" list until unit 05. No figure and no
+   * Owner copy (#77, Nate, 2026-11-13). Steps 2 and 3 (and the agentic
+   * route's "After the build" list until unit 05, #88). No figure and no
    * "starting at", anywhere.
    */
   ongoingWork: "Ongoing work is priced separately.",

@@ -13,6 +13,10 @@ import { WeeklyReportingDiagram } from "@/components/weekly-reporting-diagram";
 import type { ServiceBlockId } from "@/lib/types";
 
 /**
+ * **DORMANT since #88 (V4 unit 05):** the step pages carry no anchored
+ * rows, so nothing renders these. The diagrams come back, reworked, on
+ * Home's What we do in V4 unit 07.
+ *
  * The visual half of a service row: one diagram per block, in the
  * site's diagram language (decision-log **#60**, owner call
  * 2026-10-15; the primitives and the rules they follow are in

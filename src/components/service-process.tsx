@@ -1,17 +1,22 @@
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SectionHeading } from "@/components/section-heading";
-import { PROCESS } from "@/content/copy";
 
-/**
- * The retention promise the headline builds to takes the coral payoff
- * treatment (docs/04-ux-spec.md §Typography, decision-log #47): the
- * same phrase `ProcessSection` accents on `/`, read from the same
- * content field, so the two surfaces land the same word. The phrase
- * lives in src/content beside the headline it is matched against
- * (build-note 34, check 11); the heading degrades to unaccented if the
- * two stop matching.
- */
-const ACCENT_PHRASE = PROCESS.accentPhrase;
+interface ServiceProcessProps {
+  /** Mono micro-label above the heading ("How we work"). */
+  eyebrow: string;
+  headline: string;
+  /**
+   * The heading's coral payoff phrase (docs/04-ux-spec.md §Typography,
+   * decision-log #47), matched against `headline` verbatim; the heading
+   * degrades to unaccented if the two stop matching (build-note 34,
+   * check 11).
+   */
+  accentPhrase: string;
+  /** The four cards, in order. The numerals come from the order. */
+  phases: readonly { readonly name: string; readonly description: string }[];
+  /** The coral italic aside, on the first card (Map) only. */
+  annotation: string;
+}
 
 /**
  * Content measure for the service routes (owner direction, 2026-08-30).
@@ -38,18 +43,25 @@ const ACCENT_PHRASE = PROCESS.accentPhrase;
 const MEASURE = "mx-auto w-full max-w-6xl";
 
 /**
- * "How it works" on the service routes (decision-log **#30**) — the
- * four canonical phases (Taxonomy §2) as a numbered card grid.
+ * "How we work" on the step pages (decision-log **#88**, V4 unit 05;
+ * "How it works" on the service routes since **#30**): four numbered
+ * cards under a heading.
+ *
+ * **Each step page brings its own four (#88).** The V4 boards give each
+ * step its own heading and cards ("Map. Plan. Set up. Automate.", "Map.
+ * Build. Launch. Own it.", "Map. Build. Validate. Optimize."), so the
+ * component takes them as props instead of reading `PROCESS`, the home
+ * page's four canonical phases (Taxonomy §2), which it read until #88.
+ * Every board puts the coral italic aside on Map, the first card.
  *
  * **Why this is not `<ProcessSection>`.** That component is the home
  * page's interactive centerpiece: a native `<details name>` exclusive
  * accordion, `#process` in the nav, index `(03)` in the page's section
  * rhythm. Reusing it here would put a second element with `id="process"`
  * on a route that also links to `/#process`, and would import the home
- * page's section numbering onto a page that has none. The **content is
- * reused, the component is not** — this reads the same `PROCESS.phases`,
- * the same headline and the same coral serif-italic aside, so a phase edit
- * still lands in one place (`src/content/copy.ts`).
+ * page's section numbering onto a page that has none. Until #88 the
+ * content was shared and the component was not; since #88 neither is,
+ * because each step page says its own four.
  *
  * **Layout is adapted from an owner-supplied reference** (2026-08-28),
  * which contributed **layout only** — the posture PR #27 took with the
@@ -68,7 +80,7 @@ const MEASURE = "mx-auto w-full max-w-6xl";
  *   cards are no longer refused: fin's `rounded-xl` is the card radius
  *   since decision-log #48.
  *
- * The numeral is `phase.order` at display size in `muted-foreground`,
+ * The numeral is the card's position ("01" to "04") at display size in `muted-foreground`,
  * the text floor (#47: there is no dimmer legal text step), set in
  * Inter like every figure, `aria-hidden` because it is the reference's
  * visual scaffold and the reading order already carries the sequence.
@@ -87,9 +99,14 @@ const MEASURE = "mx-auto w-full max-w-6xl";
  * Server component. Entrances are the shared `ScrollReveal` at the hero
  * stagger (heading 0ms, cards 120 + i·80ms).
  */
-export function ServiceProcess() {
-  const headline = PROCESS.headline;
-  const phraseStart = headline.indexOf(ACCENT_PHRASE);
+export function ServiceProcess({
+  eyebrow,
+  headline,
+  accentPhrase,
+  phases,
+  annotation,
+}: ServiceProcessProps) {
+  const phraseStart = headline.indexOf(accentPhrase);
 
   return (
     <section
@@ -100,7 +117,7 @@ export function ServiceProcess() {
         <ScrollReveal>
           <SectionHeading
             as="h2"
-            eyebrow={PROCESS.eyebrow}
+            eyebrow={eyebrow}
             className="max-w-4xl"
           >
             <span id="service-process-headline">
@@ -109,17 +126,17 @@ export function ServiceProcess() {
               ) : (
                 <>
                   {headline.slice(0, phraseStart)}
-                  <span className="text-brand">{ACCENT_PHRASE}</span>
-                  {headline.slice(phraseStart + ACCENT_PHRASE.length)}
+                  <span className="text-brand">{accentPhrase}</span>
+                  {headline.slice(phraseStart + accentPhrase.length)}
                 </>
               )}
             </span>
           </SectionHeading>
         </ScrollReveal>
         <div className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2 xl:grid-cols-4">
-          {PROCESS.phases.map((phase, i) => (
+          {phases.map((phase, i) => (
             <ScrollReveal
-              key={phase.slug}
+              key={phase.name}
               delay={120 + i * 80}
               className="h-full"
             >
@@ -131,7 +148,7 @@ export function ServiceProcess() {
                   aria-hidden="true"
                   className="font-sans text-5xl leading-[1.05] font-medium tracking-tight text-muted-foreground tabular-nums md:text-6xl"
                 >
-                  {phase.order}
+                  {String(i + 1).padStart(2, "0")}
                 </p>
                 <div className="mt-5 flex grow flex-col rounded-xl border border-border bg-card p-6 transition-colors duration-150 hover:border-muted-foreground/50 md:p-8">
                   <h3 className="font-sans text-xl font-semibold tracking-tight text-foreground md:text-2xl">
@@ -140,13 +157,13 @@ export function ServiceProcess() {
                   <p className="mt-3 text-base leading-relaxed text-foreground">
                     {phase.description}
                   </p>
-                  {/* The one sanctioned italic (§Color), on the one phase
-                    it belongs to (Map since decision-log #55) — carried
-                    across from `/` so the differentiator is not dropped
-                    on the pages a search visitor lands on first. */}
-                  {phase.slug === PROCESS.annotationPhase && (
+                  {/* The one sanctioned italic (§Color), on Map, the
+                    first card on every board (Map since decision-log
+                    #55), so the differentiator is not dropped on the
+                    pages a search visitor lands on first. */}
+                  {i === 0 && (
                     <p className="mt-5 font-serif text-brand italic">
-                      {PROCESS.annotation}
+                      {annotation}
                     </p>
                   )}
                 </div>

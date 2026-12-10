@@ -112,6 +112,9 @@ export const LEVELS_BAND = {
 } as const;
 
 /**
+ * DORMANT since #88 (V4 unit 05; sprint decision D8): the step pages
+ * carry no level section.
+ *
  * The section each service route gains after its hero (#69): which
  * levels the page covers and what each means. Builder DRAFT, all of it.
  * The product page's intro names internal tools as part of what it

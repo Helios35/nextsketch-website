@@ -8,6 +8,13 @@ import type {
 } from "@/lib/types";
 
 /**
+ * **DORMANT since #88 (V4 unit 05).** Nothing renders this file now: the
+ * three step pages (`src/content/step-pages.ts`) replace both pages,
+ * and both routes redirect for good to Step 3 (`next.config.ts`). The
+ * content stays on disk, unused, as this repo retires things (#13,
+ * #78); the example jobs' diagrams come back, reworked, on Home in V4
+ * unit 07. Unit 13 checks nothing live reads it before launch.
+ *
  * The two service routes' content — decision-log **#30** (the routes),
  * reshaped by **#53** (2026-10-15): one offering per route.
  *
