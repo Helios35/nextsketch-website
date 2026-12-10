@@ -1,7 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { ArrowIcon } from "@/components/arrow-icon";
+import { ARROW_LINK_CLASS, LinkArrow } from "@/components/arrow-link";
 import { useQualificationModal } from "@/components/qualification-modal-provider";
 import { MODAL_ESCAPE_HATCH } from "@/content/modal";
 import type { StepNumber } from "@/lib/types";
@@ -21,6 +21,10 @@ import type { StepNumber } from "@/lib/types";
  * colour-on-hover).
  * Forcing it through Button would mean bending Button's padding and
  * hover for one caller.
+ *
+ * Its look is `arrow-link.tsx`'s recipe (`ARROW_LINK_CLASS`,
+ * `LinkArrow`), extracted from here in V4 unit 05 (#88) so the step
+ * pages' plain links read the same one. The rendered markup is unchanged.
  */
 
 interface ServiceCtaProps {
@@ -46,12 +50,10 @@ export function ServiceCta({ label, step, service }: ServiceCtaProps) {
         event.preventDefault();
         openModal(step);
       }}
-      className="group/cta inline-flex min-h-11 items-center gap-2 text-base font-medium text-brand underline underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={ARROW_LINK_CLASS}
     >
       {label}
-      <span className="transition-[translate] duration-150 motion-safe:group-hover/cta:translate-x-0.5">
-        <ArrowIcon className="size-4" />
-      </span>
+      <LinkArrow />
     </a>
   );
 }

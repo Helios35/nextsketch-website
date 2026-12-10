@@ -15,6 +15,13 @@ export const SECTION_IDS = [
   "fit",
   "faq",
   "start",
+  /**
+   * Home's "What we do" (the V4 Home board's anchor). The step pages'
+   * "See them working" links point at it from V4 unit 05 (#88); the
+   * section itself lands on `/` in unit 07, so until then the link
+   * opens Home at the top.
+   */
+  "what-we-do",
 ] as const;
 
 export type SectionId = (typeof SECTION_IDS)[number];
@@ -273,9 +280,10 @@ export const ROUTES = {
 /**
  * The three step pages' routes (V4 call O1): Step 1
  * `/services/ai-strategy-setup`, Step 2 `/services/internal-tool`, Step 3
- * `/services/agentic-systems`. V4 unit 05 builds the pages; `/pricing`
- * links to them first (unit 04), so until unit 05 lands those links 404,
- * which the sprint expects between units (brief 00).
+ * `/services/agentic-systems`. `/pricing` linked to them first (unit
+ * 04); V4 unit 05 builds the pages (#88), one folder each under
+ * `src/app/services/`. `next.config.ts` reads Step 3's entry as the
+ * destination of the two old service routes' permanent redirects.
  */
 export const STEP_ROUTES: Record<StepNumber, string> = {
   1: "/services/ai-strategy-setup",
@@ -284,6 +292,12 @@ export const STEP_ROUTES: Record<StepNumber, string> = {
 };
 
 /**
+ * DORMANT since #88 (V4 unit 05): both routes redirect for good to Step
+ * 3's page (`next.config.ts`), and their page files are gone. Read by the
+ * dormant `src/content/service-pages.ts` and, until V4 unit 06, by the
+ * home Services cards' `SERVICE_PAGE_HREF` (which the redirects carry on
+ * to Step 3).
+ *
  * The two service routes (decision-log **#30**).
  *
  * The unit-26 brief specified four routes, one per service slug; the
@@ -308,6 +322,10 @@ export const serviceRoute = <P extends ServicePageSlug>(
 ): `/services/${P}` => `/services/${page}`;
 
 /**
+ * DORMANT since #88 (V4 unit 05): no page carries these blocks now. An
+ * old link to one lands on Step 3's page, at the top (the redirect keeps
+ * the fragment, which matches nothing there and is ignored).
+ *
  * The anchored blocks a service route carries — the "sections covering
  * each topic clicked" (owner direction, 2026-08-28). Each is the `id`
  * of a real `<section>`, so `globals.css`'s `section[id]` scroll-margin
@@ -435,6 +453,9 @@ export interface PricingTier {
 }
 
 /**
+ * DORMANT since #88 (V4 unit 05), with `ServicePageContent` below: the
+ * step pages read `StepPageContent` instead.
+ *
  * One anchored block on a service route (decision-log **#30**) — what a
  * visitor lands on when they click a topic, plus the CTA that carries
  * it into the modal.
@@ -514,4 +535,90 @@ export interface ServicePageContent {
     /** The ongoing work we can pick up once the build is done (#77). */
     readonly afterBuild: readonly string[];
   };
+}
+
+/**
+ * A section heading as the V4 boards draw it: the mono eyebrow, the
+ * Playfair heading and its coral payoff phrase. The phrase is matched
+ * against `headline` verbatim, so an unmatched phrase renders the heading
+ * unaccented instead of breaking it (the site's `ACCENT_PHRASE` rule).
+ */
+export interface AccentHeading {
+  readonly eyebrow: string;
+  readonly headline: string;
+  readonly accentPhrase: string;
+}
+
+/**
+ * One card in a step page's examples section (decision-log #88): Step
+ * 1's "What we set up", Step 2's "What it can be", Step 3's "Three ways
+ * in". `tag` is the mono label over the name ("Example", or Step 3's
+ * way in, "In your tools"); `examples` is Step 3's "Examples" line, and
+ * a card without one renders no label and no line.
+ */
+export interface StepPageCard {
+  readonly tag: string;
+  readonly name: string;
+  readonly description: string;
+  readonly examples?: string;
+}
+
+/**
+ * One step page's content (decision-log **#88**, V4 unit 05): what the
+ * shared service page layout (`ServicePage`) renders at the step's route
+ * (`STEP_ROUTES`). Every string is the step's V4 board, word for word
+ * (sprint decision D4), except the search `title` and `description` and
+ * the price line, which are builder DRAFT. The step's name, price, label
+ * and button are read from `STEPS` (#79), not repeated here.
+ *
+ * In board order: the hero (`strip`, the heading, `leadLine`, `intro`),
+ * Step 2's "Who it's for" (`who`, the only optional section), the
+ * examples (`covers`), "How the monthly works" (`monthly`), "How we
+ * work" (`process`), the questions and the close.
+ */
+export interface StepPageContent {
+  readonly step: StepNumber;
+  /** Browser tab and search-result title, in the `PRICING.title` house form. DRAFT. */
+  readonly title: string;
+  /** Search description. DRAFT. */
+  readonly description: string;
+  /** The hero ribbon's labels, the board's six. */
+  readonly strip: readonly string[];
+  readonly headline: string;
+  readonly accentPhrase: string;
+  readonly leadLine: string;
+  readonly intro: string;
+  /** Step 2's "Who it's for": a heading and a paragraph, no cards. */
+  readonly who?: AccentHeading & { readonly body: string };
+  readonly covers: AccentHeading & {
+    readonly intro: string;
+    readonly cards: readonly StepPageCard[];
+    /** Columns from `lg:` (two from `md:` either way), as the board's grid. */
+    readonly columns: 2 | 3;
+    /** Whether the section ends on "See them working" (Home's What we do). */
+    readonly seeThemWorking: boolean;
+  };
+  readonly monthly: {
+    readonly headline: string;
+    readonly accentPhrase: string;
+    /** The first card's list ("While we work" or "While we build"). */
+    readonly during: readonly string[];
+    /** The second card's title: "After Step 1" or "After the build". */
+    readonly afterLabel: string;
+    readonly after: readonly string[];
+    /** The link under the second card's list. */
+    readonly link: { readonly label: string; readonly href: string };
+  };
+  /** "How we work": the heading and its four cards, Map first. */
+  readonly process: {
+    readonly headline: string;
+    readonly accentPhrase: string;
+    readonly phases: readonly {
+      readonly name: string;
+      readonly description: string;
+    }[];
+  };
+  readonly questions: readonly FaqItem[];
+  /** The close's heading; its eyebrow and button are every step page's. */
+  readonly close: { readonly headline: string; readonly accentPhrase: string };
 }
