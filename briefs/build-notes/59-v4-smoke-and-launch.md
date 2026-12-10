@@ -164,11 +164,33 @@ Safari, Firefox, iOS and Android (Chromium only); a 2x screen; a real screen rea
    - `curl -sI https://<production host>/services/product` and `/services/agentic-system` → `308`, `location: /services/agentic-systems`.
    - The **production smoke test** in `08-runbook.md` (V4, steps 1 to 7) with `hello@nextsketch.com`, Nate watching the Sheet: the call email asking for times, the repeat with no second row and no second email, Not sure yet, the Guides card, a guide page's box, the pop-up and strip, the honest failure.
    - Delete the test rows.
-4. **Right after launch (owner):** verify `nextsketch.com` in Resend and set `LEAD_FROM_EMAIL` for Production (until then, reply to each `[Call request]` alert by hand, Nate's call); set `ASANA_PROJECT_ID` if the Asana task is wanted.
+4. **Right after launch (owner):** verify `nextsketch.com` in Resend and set `LEAD_FROM_EMAIL` for Production; set `ASANA_PROJECT_ID` if the Asana task is wanted. *(Corrected after the launch: the plan was to reply to each `[Call request]` alert by hand, but no alert arrives either; see "The launch, as run".)*
+
+## The launch, as run (2026-12-10)
+
+- **PR #67** (this unit) merged into `sprint/v4` (`8684b71`); **PR #68**, the launch, merged `sprint/v4` into `main` (`f03ceda`), both opened at Nate's request. Production deployment `dpl_8cbz11…`, READY.
+- **The live host is `www.nextsketch.com`** (the bare domain answers 308 to it; `nextsketch-two.vercel.app` also serves it). The docs called the domain move parked; it is recorded on the "Still open" list to reconcile.
+- **Old links on production:** `/services/agentic-system` and `/services/product` answer 308 to `/services/agentic-systems`; the query string is kept; a trailing slash is normalised first; `/no-such-page` answers 404.
+- **The smoke test** (`08-runbook.md`, V4 steps 1 to 7), in a real browser on the live site, 13:48 to 13:50 local time, Nate watching the Sheet. The main test person used `hello@nextsketch.com` (Nate's pick); the two steps that need a new person used `v4-smoke-not-sure@example.com` and `v4-smoke-popup@example.com`, reserved addresses that reach no one.
+
+| Step | Done | Screen |
+|---|---|---|
+| 1 | Hero "Book a 20-minute call": no step, the intro without "already picked"; sent empty ("Pick a step, or Not sure yet."), then Step 1 | Pass |
+| 2 | "Plan your tool": Step 2 picked, the intro with "already picked"; sent as `Hello@NextSketch.com` | Pass |
+| 3 | "Not sure yet", a new person | Pass |
+| 4 | The Guides page card, then again in a fresh window | Pass (the PDF both times) |
+| 5 | Growing Your AI's box: the rest opened, nothing downloaded | Pass |
+| 6 | The pop-up offers Keeping AI in Check, closes to the strip, stays off `/pricing`, `/guides` and a guide page; sign-up from the strip; then no card and no strip | Pass |
+| 7 | The network cut off: the fallback, the answers kept, the mailto carrying them; nothing sent | Pass |
+
+  My script first misread step 4's thank-you (it looked inside the form; the line renders beside it), so its first round is confirmed by the PDF download and the logs, and the script was fixed before the rest.
+- **The logs:** seven `/api/qualify` requests, each "lead recorded in Sheet"; no "did not merge it by email", so the #94 script merged both repeats; the repeat call and the repeat guide sign-up attempted no visitor email (the once-per-person rule); no Asana task (`ASANA_PROJECT_ID` unset).
+- **The Sheet:** exactly the three expected rows (Nate checked): `hello@nextsketch.com` as one call lead on Step 2 with both notes, three dated guide lines and Asked For `call, guide:small-business-guide-to-keeping-ai-in-check, guide:small-business-guide-to-growing-your-ai`; the Not sure yet row; the pop-up's guide row. Nate deletes them.
+- **Found: no email arrives, Nate's alerts included.** Every Resend send answered 403 ("You can only send testing emails to your own email address"; 422 for the `example.com` addresses): the interim sender delivers only to the Resend account's own login address, and neither `hello@nextsketch.com` nor `NOTIFY_EMAIL` is that address. Leads are safe; the Sheet is the only notice of a request until it is fixed. The launch-day plan to reply to each alert by hand rested on the alert arriving, so the runbook, the technical spec, the decision log and this note were corrected. **Stopgap:** set `NOTIFY_EMAIL` (Production) to the account's own address and redeploy. **Fix:** verify `nextsketch.com` in Resend and set `LEAD_FROM_EMAIL`.
 
 ## For Nate
 
 - **Open the PR from `v4/13-launch` into `sprint/v4`**, then, after your go, the launch PR from `sprint/v4` into `main`. I'll run the production smoke test with you once it deploys.
-- **Until `LEAD_FROM_EMAIL` is set, no visitor gets the call email**: reply to each `[Call request]` alert yourself to set the time.
+- **Until `LEAD_FROM_EMAIL` is set, no email arrives at all, your alerts included** (found after the launch, below): watch the Sheet for new leads and reply by hand, or point `NOTIFY_EMAIL` at your Resend login address to get the alerts back.
 - **Owed, none blocking launch:** the four remaining guides; smaller exports of the five team clips; the 1024px AI guide cover; fixes to the AI guide's PDF (the four "read wrong" items); a yes or a change on the DRAFT lines and builder calls on the "Still open" list.
 - The share link to the sprint preview expires 2026-12-11 17:49; nothing else was created in Vercel.
