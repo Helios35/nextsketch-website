@@ -7,11 +7,12 @@ import {
   LEAD_GUIDE_ALERT,
   LEAD_GUIDE_EMAIL,
 } from "@/content/email";
-import { GUIDE_OFFER } from "@/content/guide";
+import { GUIDE_OFFER, guideBySlug, POPUP_GUIDE } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
 import type { Delivery } from "@/lib/lead-delivery";
 import {
   type AskKind,
+  askedBefore,
   callLines,
   firstName,
   guideOf,
@@ -141,9 +142,10 @@ export async function notifyLead(
   const { resend, from } = mailer;
 
   const capturedAt = new Date().toISOString();
-  // A repeat of the same thing gets no second visitor email (#83).
+  // A repeat of the same thing gets no second visitor email (#83); for a
+  // guide, the same guide (#94), so a new guide still gets its email.
   const askedAlready =
-    payload.kind !== "waitlist" && delivery.askedBefore.includes(payload.kind);
+    payload.kind !== "waitlist" && askedBefore(payload, delivery.askedBefore);
 
   // Send both concurrently; `allSettled` so one failing can never stop
   // the other (mirrors lead-delivery). Both are best-effort. The
@@ -222,11 +224,21 @@ async function sendCallEmail(
   return true;
 }
 
-/** "a call", "the guide" or "a call and the guide": what a person asked for before. */
+/**
+ * What a person asked for before, for Nate's repeat line: "a call", and
+ * since #94 each guide by its title ("a call and The Small Business Guide
+ * to AI"). A plain "guide" is The Small Business Guide to AI (#94); a
+ * slug no guide has any more reads as "the guide". Each is named once: a
+ * row from before #94 can list that guide both ways ("guide,
+ * guide:small-business-guide-to-ai").
+ */
 function askedPhrase(kinds: readonly AskKind[]): string {
-  return kinds
-    .map((kind) => (kind === "call" ? LEAD_ALERT.askedCall : LEAD_ALERT.askedGuide))
-    .join(" and ");
+  const names = kinds.map((kind) => {
+    if (kind === "call") return LEAD_ALERT.askedCall;
+    if (kind === "guide") return POPUP_GUIDE.title;
+    return guideBySlug(kind.slice("guide:".length))?.title ?? LEAD_ALERT.askedGuide;
+  });
+  return [...new Set(names)].join(" and ");
 }
 
 /**
