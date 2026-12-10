@@ -231,6 +231,38 @@ export function DiagramFrame({
 }
 
 /**
+ * A travelling dot on its own path (#62): `foreground`, or `brand` where
+ * the dot is the diagram's one coral emphasis (#91: the urgent messages
+ * in intake triage). `Flow` draws its dots with it; a diagram whose dots
+ * leave one line for another (intake triage's lanes) places them itself.
+ * Under reduced motion it is hidden, as every `diagram-packet` is.
+ */
+export function Packet({
+  d,
+  duration,
+  delay,
+  tone = "foreground",
+}: {
+  d: string;
+  duration: number;
+  /** Seconds into its loop the dot starts, so dots never set off together. */
+  delay: number;
+  tone?: "foreground" | "brand";
+}) {
+  return (
+    <circle
+      r={2.4}
+      className={`diagram-packet ${tone === "brand" ? "fill-brand" : "fill-foreground"} motion-safe:animate-diagram-travel`}
+      style={{
+        offsetPath: `path("${d}")`,
+        animationDuration: `${duration}s`,
+        animationDelay: `${-delay}s`,
+      }}
+    />
+  );
+}
+
+/**
  * A line in a diagram, and the dots that travel it. `dashed` lines run
  * their dashes (the reference's second line of each pair). Dots are
  * `foreground`, `packets` of
@@ -260,15 +292,11 @@ export function Flow({
         className={`stroke-muted-foreground/80 ${dashed ? "[stroke-dasharray:3_4] motion-safe:animate-diagram-dash" : ""}`}
       />
       {Array.from({ length: packets }, (_, i) => (
-        <circle
+        <Packet
           key={i}
-          r={2.4}
-          className="diagram-packet fill-foreground motion-safe:animate-diagram-travel"
-          style={{
-            offsetPath: `path("${d}")`,
-            animationDuration: `${duration}s`,
-            animationDelay: `${-(offset + (i * duration) / packets).toFixed(2)}s`,
-          }}
+          d={d}
+          duration={duration}
+          delay={Number((offset + (i * duration) / packets).toFixed(2))}
         />
       ))}
     </g>
@@ -294,17 +322,35 @@ export function AgentHub({ at }: { at: Placement }) {
 }
 
 /**
+ * A done or live state's title (#80, #91): the word in the done colour
+ * behind a small done dot, as the V4 boards draw "Sorted", "Scheduled"
+ * and "Live". The word always says the state, so colour is never the
+ * only signal. `done` on `card` is 6.2:1.
+ */
+export function DoneTitle({ children }: { children: ReactNode }) {
+  return (
+    <span className={`${D_LABEL} flex items-center gap-1.5 truncate text-done`}>
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-done" />
+      {children}
+    </span>
+  );
+}
+
+/**
  * A panel inside a diagram: a `card` with a mono header row (a kicker
- * on the left, a title on the right) over its body.
+ * on the left, a title on the right) over its body. A `done` title is
+ * drawn as `DoneTitle` (#91).
  */
 export function Panel({
   kicker,
   title,
+  done = false,
   bodyClassName,
   children,
 }: {
   kicker: string;
   title: string;
+  done?: boolean;
   bodyClassName?: string;
   children: ReactNode;
 }) {
@@ -312,7 +358,11 @@ export function Panel({
     <div className="flex size-full min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-2 py-1.5 @md:px-2.5 @md:py-2">
         <span className={`${D_LABEL} text-muted-foreground`}>{kicker}</span>
-        <span className={`${D_LABEL} truncate text-foreground`}>{title}</span>
+        {done ? (
+          <DoneTitle>{title}</DoneTitle>
+        ) : (
+          <span className={`${D_LABEL} truncate text-foreground`}>{title}</span>
+        )}
       </div>
       <div
         className={`relative min-h-0 flex-1 overflow-hidden ${bodyClassName ?? ""}`}
@@ -350,11 +400,7 @@ export function RowDiagram({
   children: ReactNode;
 }) {
   return (
-    <div
-      role={interactive ? "group" : "img"}
-      aria-label={label}
-      className="mx-auto w-full max-w-md lg:max-w-none"
-    >
+    <div role={interactive ? "group" : "img"} aria-label={label} className="w-full">
       <div aria-hidden={interactive ? undefined : true}>
         <ScrollReveal>
           <DiagramFrame surface="card">
@@ -459,6 +505,11 @@ function BeforeAfterFlows({ mode }: { mode: "tall" | "wide" }) {
  * and bodies; the frame, the lines, the hub and the reveal are shared,
  * so the four read as one family.
  *
+ * **Full width since #91 (V4 unit 07).** The diagrams draw on Home's
+ * What we do, in its panel or under its open item, and fill that width
+ * as the V4 board draws them. They were held to `max-w-md` below `lg:`
+ * in the old service rows.
+ *
  * **What assistive tech hears.** A static diagram is `role="img"` and
  * its `label` is the whole description. A diagram whose before panel
  * holds controls (`interactive`) is a `role="group"` under the same
@@ -470,22 +521,22 @@ export function BeforeAfterDiagram({
   before,
   after,
   status,
+  hubLabel = DIAGRAM_WORDS.agent,
   interactive = false,
 }: {
   label: string;
   before: { title: string; body: ReactNode; bodyClassName?: string };
-  after: { title: string; body: ReactNode; bodyClassName?: string };
+  /** `done`: the after panel's title is a done state (#91). */
+  after: { title: string; body: ReactNode; bodyClassName?: string; done?: boolean };
+  /** The hub's label: "Agent", or "Automation" where the job is one (#91). */
+  hubLabel?: string;
   /** A second line under the hub's label, e.g. what it is pulling now. */
   status?: ReactNode;
   interactive?: boolean;
 }) {
   const hide = interactive ? true : undefined;
   return (
-    <div
-      role={interactive ? "group" : "img"}
-      aria-label={label}
-      className="mx-auto w-full max-w-md lg:max-w-none"
-    >
+    <div role={interactive ? "group" : "img"} aria-label={label} className="w-full">
       {/* A static diagram's drawing is hidden outright: its name says it
           all, and browsers do not all treat an img's children as
           presentational. An interactive one hides all but its controls. */}
@@ -518,7 +569,7 @@ export function BeforeAfterDiagram({
                   <span
                     className={`${D_LABEL} ${ON_CANVAS} block text-muted-foreground @sm:mx-auto`}
                   >
-                    {DIAGRAM_WORDS.agent}
+                    {hubLabel}
                   </span>
                   {status !== undefined && (
                     <span
@@ -538,6 +589,7 @@ export function BeforeAfterDiagram({
                   <Panel
                     kicker={DIAGRAM_WORDS.after}
                     title={after.title}
+                    done={after.done}
                     bodyClassName={after.bodyClassName}
                   >
                     {after.body}

@@ -6,26 +6,34 @@ import {
   D_TEXT,
 } from "@/components/diagram";
 import {
+  DIAGRAM_WORDS,
   DOCUMENT_ENTRY,
-  EMAIL_TRIAGE,
-  QUOTING_INTAKE,
+  MARKETING_AUTOMATION,
+  QUOTES_PROPOSALS,
 } from "@/content/diagrams";
 
 /**
- * Three of the agentic page's four example jobs (decision-log #57),
- * drawn in the diagram language of #60: each one's before, the agent,
- * and its after, in the shared `BeforeAfterDiagram`. The fourth,
- * weekly reporting, has controls and lives in its own client file
- * (`weekly-reporting-diagram.tsx`).
+ * Three of Home's six What we do jobs (decision-log #91, V4 unit 07),
+ * the V4 Home board's close-ups, drawn in the diagram language of #60:
+ * each one's before, the agent (or the automation), and its after, in
+ * the shared `BeforeAfterDiagram`. Marketing automation is new (Step
+ * 1); quotes and proposals, and document and data entry (Step 3), rework
+ * the agentic page's examples (#57) for a law firm and a real estate
+ * team. The other three draw their own compositions: intake triage
+ * (`intake-triage-diagram.tsx`, which replaced email triage here),
+ * weekly reporting (`weekly-reporting-diagram.tsx`) and product support
+ * (`product-support-diagram.tsx`).
  *
  * Server components: the only motion is the shared lines' ambient
  * dots and dashes and the hub's pulse (#62), all CSS.
  *
  * **Coral, once per diagram** (docs/04-ux-spec.md §Accent rules): the
- * flagged mail, the routed quote, and "0 retyped". The mark's lead in
- * the hub is the logo's own. A detail the agent pulls out of a message
- * or a document carries a dashed `muted-foreground` underline in the
- * before panel, so the before and after visibly hold the same facts.
+ * replies sent on to intake triage, the routed quote, and "0 retyped".
+ * The mark's lead in the hub is the logo's own. **Done states** take the
+ * done colour (call O8): "Scheduled", and the transaction rows' checks.
+ * A detail the agent pulls out of a message or a document carries a
+ * dashed `muted-foreground` underline in the before panel, so the before
+ * and after visibly hold the same facts.
  */
 
 /** The pulled-out-detail underline the before panels share. */
@@ -53,10 +61,11 @@ function Initials({ children }: { children: string }) {
 }
 
 /* ------------------------------------------------------------------ *
- * Email triage: a crowded inbox becomes a sorted one, a few flagged    *
- * and the rest drafted. Both lists are longer than their panel on      *
- * purpose, and the panel clips them: no fade at the foot, which would  *
- * wash the last row's text under the 4.5:1 floor.                      *
+ * Marketing automation (#91): one new listing and six jobs by hand     *
+ * become four drafts scheduled for approval, and replies go on to      *
+ * intake triage. The rows are email triage's (#57), which it replaces  *
+ * here. A list longer than its panel is clipped, with no fade at the   *
+ * foot, which would wash the last row's text under the 4.5:1 floor.    *
  * ------------------------------------------------------------------ */
 
 function MailRow({
@@ -116,55 +125,38 @@ function GroupHead({
   );
 }
 
-export function EmailTriageDiagram() {
-  const { before, after } = EMAIL_TRIAGE;
+export function MarketingAutomationDiagram() {
+  const { before, after } = MARKETING_AUTOMATION;
   return (
     <BeforeAfterDiagram
-      label={EMAIL_TRIAGE.label}
+      label={MARKETING_AUTOMATION.label}
+      hubLabel={DIAGRAM_WORDS.automation}
       before={{
         title: before.title,
         body: (
           <>
+            <GroupHead label={before.group.label} count={before.group.count} />
             {before.rows.map((row) => (
-              <MailRow
-                key={row.subject}
-                from={row.from}
-                subject={row.subject}
-                unread
-              />
+              <MailRow key={row.name} from={row.name} subject={row.note} unread />
             ))}
           </>
         ),
       }}
       after={{
         title: after.title,
+        done: true,
         body: (
           <>
-            <GroupHead
-              label={after.flagged.label}
-              count={after.flagged.count}
-              flagged
-            />
-            {after.flagged.rows.map((row) => (
+            <GroupHead label={after.group.label} count={after.group.count} />
+            {after.rows.map((row) => (
               <MailRow
-                key={row.subject}
-                from={row.from}
-                subject={row.subject}
-                flagged
-              />
-            ))}
-            <GroupHead
-              label={after.drafted.label}
-              count={after.drafted.count}
-            />
-            {after.drafted.rows.map((row) => (
-              <MailRow
-                key={row.subject}
-                from={row.from}
-                subject={row.subject}
+                key={row.name}
+                from={row.name}
+                subject={row.note}
                 tag={after.draftTag}
               />
             ))}
+            <MailRow from={after.replies.name} subject={after.replies.note} flagged />
           </>
         ),
       }}
@@ -173,8 +165,8 @@ export function EmailTriageDiagram() {
 }
 
 /* ------------------------------------------------------------------ *
- * Quoting and intake: a raw request becomes a drafted quote, routed    *
- * to the right person.                                                 *
+ * Quotes and proposals (#91; quoting and intake until then): a         *
+ * client's request becomes a drafted quote, routed to an attorney.     *
  * ------------------------------------------------------------------ */
 
 function Paperclip() {
@@ -209,11 +201,11 @@ function RouteArrow() {
   );
 }
 
-export function QuotingIntakeDiagram() {
-  const { before, after } = QUOTING_INTAKE;
+export function QuotesProposalsDiagram() {
+  const { before, after } = QUOTES_PROPOSALS;
   return (
     <BeforeAfterDiagram
-      label={QUOTING_INTAKE.label}
+      label={QUOTES_PROPOSALS.label}
       before={{
         title: before.title,
         bodyClassName: "flex flex-col gap-2 p-2 @md:p-2.5",
@@ -311,7 +303,9 @@ export function QuotingIntakeDiagram() {
 
 /* ------------------------------------------------------------------ *
  * Document and data entry: a pile of documents becomes data filled     *
- * into a system, with no one retyping it.                              *
+ * into a system, with no one retyping it. Since #91 a real estate      *
+ * team's transaction files and system, each row checked in the done    *
+ * colour (call O8).                                                    *
  * ------------------------------------------------------------------ */
 
 /**
@@ -340,12 +334,13 @@ const COLUMN = [
   "@sm:hidden",
 ] as const;
 
+/** A row entered: a done state (#80, #91), beside the row it marks. */
 function Check() {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 12 12"
-      className="size-2.5 shrink-0 text-foreground"
+      className="size-2.5 shrink-0 text-done"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
@@ -361,7 +356,7 @@ export function DocumentEntryDiagram() {
   /* The front document is the first row the agent enters, so the before
      and after hold the same facts. */
   const [vendor, amount, due] = after.rows[0];
-  /* Drawn back to front, so the first file (the invoice) lands on top. */
+  /* Drawn back to front, so the first file (the addendum) lands on top. */
   const pile = [...before.files].reverse();
   const front = pile.length - 1;
   return (

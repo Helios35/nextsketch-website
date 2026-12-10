@@ -6,6 +6,7 @@ import { ManifestoSection } from "@/components/manifesto-section";
 import { ServicesSection } from "@/components/services-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { WhatWeDoSection } from "@/components/what-we-do-section";
 import { HOME_QUESTIONS } from "@/content/faq";
 
 /**
@@ -17,13 +18,12 @@ import { HOME_QUESTIONS } from "@/content/faq";
  * here, not in the layout, so the 404 renders without them.
  *
  * **V4 (decision-log #90, V4 unit 06): the V4 Home board's order.**
- * Hero (with the trust strip in it) → (02) What we build `#services` →
+ * Hero (with the trust strip in it) → (01) What we do `#what-we-do`
+ * (#91, V4 unit 07) → (02) What we build `#services` →
  * (03) Process mapping `#why`, with the phases on `#process` → (04)
  * About `#about` → (05) Questions `#faq` → (06) The next step `#start`
- * → footer. **(01) What we do** (`#what-we-do`) arrives in V4 unit 07,
- * between the hero and What we build, and **(04) Who you work with**
- * replaces About's content in unit 08; until then (01) is simply
- * absent and About keeps its (04). Why and Process are one section
+ * → footer. **(04) Who you work with** replaces About's content in V4
+ * unit 08; until then About keeps its (04). Why and Process are one section
  * since #90 (narrowing #55); the levels band is gone (D8); the proof
  * band sits in the hero (narrowing #58); questions return at `#faq`
  * (#87's pattern). The waitlist band stays inside What we build (#58).
@@ -39,6 +39,7 @@ export default function Home() {
       <SiteNav />
       <main id="top" className="grow">
         <Hero />
+        <WhatWeDoSection />
         <ServicesSection />
         <ManifestoSection />
         <AboutSection />
