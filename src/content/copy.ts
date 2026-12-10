@@ -379,6 +379,11 @@ export const PROOF = [
  * speak about any one person** (owner, 2026-10-15). Who each person is
  * lives on the back of their card (`bio`), not in the section's text.
  *
+ * **V4 (decision-log #92, V4 unit 08): the V4 Home board's (04) Who you
+ * work with.** The eyebrow, headline, intro and `body` are the board's,
+ * word for word (sprint decision D4); `body` is one paragraph now, the
+ * board's second, in place of #63's two.
+ *
  * `team` is the list the section maps: Nate, Julie and, since #66,
  * Asha, NextSketch's AI Content Creator, who is always labeled as AI.
  * Adding a member is a row here plus their clip and poster under
@@ -386,18 +391,17 @@ export const PROOF = [
  * not change. `video` and `poster` are asset paths (config, not copy),
  * kept beside the person they show, as `LANDING.backgroundVideo` is.
  *
- * `body` is Part B's third and fourth paragraphs, in "we". Nathan's own
- * story (the 2026-08-24 biography, Part B's first two paragraphs) left
- * the section at the owner's direction on 2026-10-15, and with it the
- * Rule 3.4 exemption decision-log #20 had granted that paragraph: the
- * gate's `ALLOWED` list is empty now (scripts/check-banned-terms.mjs),
- * so the retired physical-design terms fail here like anywhere else.
+ * Nathan's own story (the 2026-08-24 biography) left the section at the
+ * owner's direction on 2026-10-15, and with it the Rule 3.4 exemption
+ * decision-log #20 had granted it: the gate's `ALLOWED` list is empty
+ * now (scripts/check-banned-terms.mjs), so the retired physical-design
+ * terms fail here like anywhere else.
  *
  * Whether the intro's "and after" settles the "we stay" promise the
  * 2026-08-24 closing paragraph carried is an open owner call (#20).
  */
 export const ABOUT = {
-  /** Section eyebrow — DRAFT pending owner approval (Redesign Unit 02). */
+  /** Section eyebrow: owner copy since the V4 Home board (#92). */
   eyebrow: "Who you work with",
   headline: "A small, senior-led team. On purpose.",
   /**
@@ -409,8 +413,7 @@ export const ABOUT = {
   intro:
     "NextSketch is a small, senior-led team based in Downers Grove, IL. You work with the same people from the first call to launch, and after.",
   body: [
-    "When you work with NextSketch, you work with the people who learn your business, make the build decisions, and answer for the result. No account layer, no handoff between departments, nothing lost in translation.",
-    "NextSketch runs agent-native. The same agents and AI-accelerated workflow we build for clients run this business every day. We use what we sell.",
+    "No account managers and no hand-offs between departments. We run this business on the same AI tools we set up for clients. We use what we sell.",
   ],
   /**
    * The team, in the order the row shows them. `name` and `title` are
@@ -418,15 +421,34 @@ export const ABOUT = {
    * written to fill it (owner, 2026-10-15: "descriptions can be longer
    * now to fill the back of the card"), and its accessible description.
    * Keep it near 250 characters: the cards stack below `lg:`, so the
-   * smallest is 272px (a 320px phone), and that holds it; three across
-   * they are about 283px from `lg:` and 368px from `xl:`. `alt` is the
-   * avatar's accessible name.
+   * smallest is 272px (a 320px phone), and that holds it; from `lg:`
+   * they are about 283px, 368px from `xl:` (three or five people), or
+   * 436px (four). `alt` is the avatar's accessible name.
+   *
+   * **The V4 order is Nate, Julie, Caroline, Devin, Asha** (#92, the V4
+   * Home board). A card ships only with its person's real `bio` and clip
+   * (sprint decision D14). **Caroline (Lead Marketing Strategist) and
+   * Devin (Software Developer)** joined the same day (#92, amended): their
+   * names and titles are the board's; their clips are the owner's,
+   * installed byte-identical, with builder-cut first-frame posters at
+   * 960×960. **Their `bio` lines are owner-approved copy**
+   * (builder-written from their LinkedIn profiles at Nate's direction,
+   * approved as drafted by Nate on 2026-12-09): Caroline's from her
+   * About (product marketing and growth for SaaS companies across Brazil
+   * and South Korea, launches, positioning, activation and retention),
+   * Devin's from his experience (full-stack engineering in Go, Python and
+   * React, shipping new releases and keeping legacy code running). As
+   * with Julie, no employer is named. Devin works with NextSketch
+   * part-time (owner, 2026-12-09); his approved `bio` does not say so.
+   * Their `alt` lines are builder DRAFT.
    *
    * **Asha is an AI, and her row says so** (#66): her title, her `alt`
    * and the first words of her `bio`. All four of her fields are owner
    * copy, verbatim (the asha-team brief's Part B, 2026-10-23).
    *
-   * Titles are owner copy (Nate's set 2026-10-15, Julie's from Part B).
+   * Titles are owner copy (Nate's set 2026-10-15; Julie's "Director of
+   * Operations" from the V4 Home board, call O7, #92, which replaced
+   * "Client Partner"). Julie's `alt` follows her title (builder DRAFT).
    * **Both `bio` lines are owner-approved copy** (builder-written,
    * approved as drafted by Nate on 2026-10-15): Nate's from his own
    * 2026-08-24 biography (trained in
@@ -451,11 +473,29 @@ export const ABOUT = {
     {
       id: "julie",
       name: "Julie",
-      title: "Client Partner",
-      alt: "Julie, Client Partner at NextSketch",
+      title: "Director of Operations",
+      alt: "Julie, Director of Operations at NextSketch",
       bio: "Comes from digital product management, customer innovation and experience design, shaping roadmaps and the experiences people actually use. A co-founder herself, she is your partner from the first call to launch, keeping the work clear and moving.",
       video: "/team/julie.mp4",
       poster: "/team/julie-poster.jpg",
+    },
+    {
+      id: "caroline",
+      name: "Caroline",
+      title: "Lead Marketing Strategist",
+      alt: "Caroline, Lead Marketing Strategist at NextSketch",
+      bio: "Comes from product marketing and growth at SaaS companies in Brazil and South Korea: launches, positioning, onboarding and retention. Now shapes the marketing we set up for clients, starting with what your customers do and say.",
+      video: "/team/caroline.mp4",
+      poster: "/team/caroline-poster.jpg",
+    },
+    {
+      id: "devin",
+      name: "Devin",
+      title: "Software Developer",
+      alt: "Devin, Software Developer at NextSketch",
+      bio: "A full-stack engineer who ships and maintains production software in Go, Python and React. He builds the internal tools and agent integrations we deliver, written so your team can own them after launch.",
+      video: "/team/devin.mp4",
+      poster: "/team/devin-poster.jpg",
     },
     {
       id: "asha",

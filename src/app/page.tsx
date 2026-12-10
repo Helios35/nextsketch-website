@@ -21,9 +21,8 @@ import { HOME_QUESTIONS } from "@/content/faq";
  * Hero (with the trust strip in it) → (01) What we do `#what-we-do`
  * (#91, V4 unit 07) → (02) What we build `#services` →
  * (03) Process mapping `#why`, with the phases on `#process` → (04)
- * About `#about` → (05) Questions `#faq` → (06) The next step `#start`
- * → footer. **(04) Who you work with** replaces About's content in V4
- * unit 08; until then About keeps its (04). Why and Process are one section
+ * Who you work with `#about` (#92, V4 unit 08) → (05) Questions `#faq`
+ * → (06) The next step `#start` → footer. Why and Process are one section
  * since #90 (narrowing #55); the levels band is gone (D8); the proof
  * band sits in the hero (narrowing #58); questions return at `#faq`
  * (#87's pattern). The waitlist band stays inside What we build (#58).
