@@ -3,23 +3,27 @@
  * the guide list (`GUIDES`, newest first) and the Guides page's copy
  * (`GUIDES_PAGE`) beside the pop-up's.
  *
- * The free guide card (decision-log #76): a toast that offers "The
- * Small Business Guide to AI" for a name and an email, after a scroll,
- * on every page but `/pricing`, once per visitor.
+ * The free guide card (decision-log #76): a toast that offers a guide
+ * for a name and an email, after a scroll. Since #96 (V4 unit 11) it
+ * offers **the newest guide** (`POPUP_GUIDE`), comes back every visit
+ * until the visitor signs up, shrinks to a corner strip when closed, and
+ * stays off `/pricing`, `/guides` and the guide pages.
  *
  * Owner copy (the free guide brief, Part B, Nate 2026-11-12), word for
- * word. The failure line is split around the address only so the
- * address can be the escape-hatch link; rendered, it reads exactly as
- * Part B wrote it. The guide email's copy lives with the other emails
- * in `email.ts`.
+ * word, apart from what the newest guide changes (#96): the heading is
+ * the guide's title and the line under it is the guide's line and read
+ * time (`guideOfferBody`), which for The Small Business Guide to AI is
+ * Part B's line exactly. The failure line is split around the address
+ * only so the address can be the escape-hatch link; rendered, it reads
+ * exactly as Part B wrote it. The guide email's copy lives with the
+ * other emails in `email.ts`.
  *
  * No dependencies on purpose: `next.config.ts` imports the asset paths
  * from here for the PDF's download name, so this file stays a leaf.
  */
 export const GUIDE_OFFER = {
+  /** The card's label, and the strip's words once it is closed (#96). */
   eyebrow: "Free guide",
-  heading: "The Small Business Guide to AI",
-  body: "Where AI gives you back hours and money, in plain English. About a 10-minute read.",
   fields: {
     name: { label: "Name", maxLength: 100 },
     email: { label: "Email" },
@@ -198,22 +202,33 @@ export function guideBySlug(slug: string): Guide | undefined {
 }
 
 /**
- * The pop-up's guide (#76): the same files as its entry, read from it so
- * no path is written twice, and its `slug`, which the pop-up's sign-up
- * names (#93). It stays pinned to The Small Business Guide to AI, whose
- * title the pop-up's copy names, until V4 unit 11 points the pop-up at
- * the newest guide. A sign-up that names no guide (a page cached from
- * before #93) means this one.
+ * **The pop-up's guide: the newest** (#96, V4 unit 11; until then it was
+ * pinned to The Small Business Guide to AI). Its cover, title, line,
+ * read time, PDF and slug (which the sign-up names, #93) all come from
+ * its entry, so a new guide at the top of `GUIDES` is the pop-up's
+ * offer with no other change.
  */
-export const GUIDE_ASSETS = {
-  slug: SMALL_BUSINESS_GUIDE.slug,
-  pdf: SMALL_BUSINESS_GUIDE.pdf,
-  cover: SMALL_BUSINESS_GUIDE.cover,
-  downloadName: SMALL_BUSINESS_GUIDE.downloadName,
-} as const;
+export const POPUP_GUIDE: Guide = GUIDES[0];
 
-/** The pop-up's guide, whole: what a sign-up naming no guide gets. */
-export const POPUP_GUIDE: Guide = SMALL_BUSINESS_GUIDE;
+/**
+ * **The guide a sign-up naming no guide is for: The Small Business Guide
+ * to AI.** Every such sign-up predates #93 (a page cached from before
+ * it), when the pop-up offered only this guide; so does a plain `guide`
+ * in the Sheet's Asked For (#94). It was `POPUP_GUIDE` until #96 pointed
+ * the pop-up at the newest guide; this keeps what those old sign-ups
+ * meant.
+ */
+export const UNNAMED_GUIDE: Guide = SMALL_BUSINESS_GUIDE;
+
+/**
+ * The line under the pop-up's heading (#76, Part B's form): the guide's
+ * line, then its read time. For The Small Business Guide to AI this is
+ * Part B's line word for word ("Where AI gives you back hours and
+ * money, in plain English. About a 10-minute read.").
+ */
+export function guideOfferBody(guide: Guide): string {
+  return `${guide.line} ${guide.readTime}.`;
+}
 
 /**
  * The Guides page, `/guides` (#93, V4 unit 09). The V4 Guides board's

@@ -114,7 +114,8 @@ export const guidePayloadSchema = z.object({
    * Which guide (#93): a slug in `GUIDES`, so the guide email names and
    * links the guide asked for, and Nate's alert and the Asana task say
    * which. Optional so a page cached from before #93 still saves; a
-   * sign-up that names none is for the pop-up's guide (`POPUP_GUIDE`).
+   * sign-up that names none is for The Small Business Guide to AI
+   * (`UNNAMED_GUIDE`).
    * An unknown slug fails validation, like any other bad field.
    */
   guide: z
