@@ -140,7 +140,7 @@ Docs 04 to 07 were swept by three parallel helpers on this branch under the same
 
 ## Gates (final tree)
 
-`npm run lint` ✓ · `npm run typecheck` ✓ · `npm run build` ✓ · `npm run banned-terms` ✓ (112 files: a fresh full build; the 58 at the unit's start were an older `.next`). The `main` baseline in `.claude/base` was deleted before linting (it makes eslint scan its `.next`).
+`npm run lint` ✓ · `npm run typecheck` ✓ · `npm run build` ✓ · `npm run banned-terms` ✓. *(Corrected after the launch: its file count moved between 58 and 112 because, in this OneDrive folder, some `.next` directories (the guides and step pages) read as links, which the scan's walk does not follow, so a local run can skip those pages. CI builds on Linux and passed the gate on PR #67 and #68, and this unit's own copy scan read every page's rendered text.)* The `main` baseline in `.claude/base` was deleted before linting (it makes eslint scan its `.next`).
 
 ## DRAFT lines
 
