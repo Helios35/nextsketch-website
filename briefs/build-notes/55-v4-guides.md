@@ -10,7 +10,7 @@
 The sign-up is the pop-up's own, moved into a shared hook and form; the pop-up's markup is unchanged. `/pricing`, the step pages and Home render byte-identical markup. All four gates green. No PR: Nate opens it, **into `sprint/v4`**.
 
 **Amended the same session (see "Amendment: three guides"):** Nate added two finished guides. Keeping AI in Check now takes the big card (his pick), "More guides" shows Growing Your AI and The Small Business Guide to AI, and every guide sign-up names its guide, so the email names and links the right one.
-**Decision:** **#93** (the Guides page). Next free row **#94**, next build note **56**.
+**Decisions:** **#93** (the Guides page) and **#94** (Asked For records which guide). Next free row **#95**, next build note **56**.
 **Brief:** "V4 Unit 09: Guides Page" (2026-12-09). Unchanged since it was written.
 
 ---
@@ -202,20 +202,48 @@ A repeat from the same email still gets no second email and one "(again)" alert.
 - the pop-up's rendered markup;
 - the four gates.
 
-### The Sheet: a recommendation, not a change
+### The Sheet: Asked For per guide (#94, built on Nate's yes)
 
-The Apps Script is Nate's (the #76 rule), so I didn't touch it. As it stands:
-- **Asked For still says only `guide`.** The one-email rule (#83) counts any guide, so a person who got one guide gets **no email for another**. They still get the download, and Nate's alert says which guide.
-- **The Sheet doesn't record which guide.**
+**The problem:** Asked For said only `guide`, and the one-email rule (#83) counted any guide. With three guides, a person who took one got **no email for another**. The Apps Script is Nate's (the #76 rule), so I recommended the change first, and he said yes.
 
-**Recommendation:**
-1. The site sends `asked_for: "guide:{slug}"`.
-2. The script accepts `guide:` values beside `call` and `guide`, and records them in Asked For as it does today.
-3. The script answers `asked_before` with them.
-4. The site sends the guide email unless this guide's value is already there. An older row's bare `guide` counts as The Small Business Guide to AI.
-5. The site also writes the guide's title into Details, which the script already appends with a date on repeats, so the row shows every guide the person took.
+**What changed:**
 
-It's a small change on both sides, and it needs a script redeploy. Nate already owes the #83 redeploy before launch, so the two can go together. I'll build it on his yes.
+- **The site keeps `asked_for: "guide"` and adds `guide: "<slug>"`** to a guide sign-up's upsert. I changed this from my recommendation, which put the slug inside `asked_for`. With the slug in its own key, a script older than #94 simply ignores it and records a plain `guide`, so **nothing fails whichever is deployed first**.
+- **The script (`scripts/inbound-leads.gs`):**
+  - `askedValue` records `guide:<slug>` when the slug looks like one (`GUIDE_SLUG`: lower-case words joined by hyphens), otherwise a plain `guide`. So a junk value is never written raw.
+  - `isAskedValue` lets Asked For hold `call`, `guide` and `guide:<slug>`.
+  - The list puts a call first, then guides in the order taken, never twice.
+  - `asked_before` answers with those values.
+  - `SCRIPT_VERSION` is "2026-12-10 V4 upsert, Asked For per guide (#83, #94)".
+- **The site:**
+  - `AskKind` is now `"call" | "guide" | guide:<slug>`, and `isAskKind` filters the script's reply.
+  - `askedBefore(payload, before)` decides the email. A call checks `call`. A guide checks `guide:<its slug>`, or for The Small Business Guide to AI a plain `guide`, since every row from before #94 meant that guide.
+  - **A guide sign-up's Details is "Guide: <title>"**, which the script already adds under the old Details with its date on a repeat, so the row lists every guide taken.
+  - **Nate's repeat line names each guide by title**, once each. A legacy row can list The Small Business Guide to AI both as `guide` and by its slug, and the first build named it twice; fixed.
+
+**Tests:**
+- **Unit 02's 15 script tests** still pass against the changed script (`gs-test.mjs`).
+- **8 new script tests** pass (`gs-test-94.mjs`, the real script in a Node sandbox against an in-memory Sheet):
+  - one guide records `guide:<slug>` and its title in Details;
+  - a second guide updates the row, lists both, and dates the new one;
+  - the same guide again is listed once;
+  - a call after guides goes first and makes the row a call lead, and a guide after that keeps it one;
+  - a plain `guide` row keeps it and adds the new guide beside it;
+  - a row older than Asked For reads as plain `guide`;
+  - a junk slug is recorded as plain `guide`;
+  - an owner's hand edits in the cell are filtered.
+- **End to end** (the wired server, the recorder running the real script, Resend recorded):
+
+| Sign-up | Email to the visitor | Nate's alert | Asked For after |
+|---|---|---|---|
+| Pat: Keeping AI in Check | Keeping AI in Check | new lead | `guide:…keeping…` |
+| Pat: Growing Your AI | **Growing Your AI** (suppressed before #94) | "asked for The Small Business Guide to Keeping AI in Check before" | `guide:…keeping…, guide:…growing…` |
+| Pat: Keeping AI in Check again | none | "(again)", naming both guides | unchanged |
+| Pat: a call | the call email | the call alert, naming both guides | `call, guide:…keeping…, guide:…growing…`; Lead Type `call` |
+| Max, a legacy plain `guide` row: The Small Business Guide to AI | none (his `guide` is that guide) | "(again)" | `guide, guide:small-business-guide-to-ai` |
+| Max: Keeping AI in Check | Keeping AI in Check | "asked for The Small Business Guide to AI before", named once | adds `guide:…keeping…` |
+
+**Nate redeploys the #94 script before the V4 launch merge, in place of the #83 redeploy** (it includes #83). Steps and the version check are in `08-runbook.md`, which also says what happens if the #83-only script is deployed instead.
 
 ## DRAFT lines (for Nate)
 
@@ -255,7 +283,7 @@ It's a small change on both sides, and it needs a script redeploy. Nate already 
 
 - **Review the DRAFT lines and builder calls**, then open the PR from `v4/09-guides` **into `sprint/v4`**.
 - **The cover is 512px.** In the big card it's drawn 320px wide, so on a 2x screen it's stretched about 1.75 times and looks a little soft. The brief froze the file. If the 1024px original (the delivered one, per build note 45) is dropped in at `public/guides/small-business-guide-to-ai-cover.png`, it stays sharp. Nothing else changes.
-- **The Apps Script recommendation** (in "Amendment: three guides"): Asked For records which guide, so a person who got one guide still gets the email for another. Say yes and I'll build the site side and hand you the script change to redeploy with #83's.
+- **Redeploy `scripts/inbound-leads.gs` before the V4 launch merge** (the #94 version, which includes #83, so it replaces the #83 redeploy you already owed). The steps are in `08-runbook.md`. After deploying, a GET on the `/exec` URL should show "2026-12-10 V4 upsert, Asked For per guide (#83, #94)".
 - **Approve or edit** the two new guides' email pointer lines and Keeping AI in Check's cut cover.
 - **Until the later units land:**
   - nothing links to `/guides` (unit 12 adds the header, menu and footer links);

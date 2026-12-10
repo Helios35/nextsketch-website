@@ -105,7 +105,7 @@ Payload values are what the lead record stores (the Sheet writes the display **l
 
 The three step labels are `stepCaption(n)` (§1, `STEPS`), so the form names a step as every surface does. A button picks a step by its number (`StepNumber`, `stepChoiceOf(n)` → `step_n`); `not_sure` is never preselected (D10). **Until V4 units 04 to 06, the old offerings' buttons pick `step_3`** (`SERVICE_NEED`, `PRICING_NEED`, both `3`).
 
-**`asked_for` (CHANGED, new, #83):** what an upsert is for, `call` or `guide`, written to the Sheet's **Asked For** column (`call`, `guide`, or `call, guide`), which the script reads to answer what the person asked for before.
+**`asked_for` (CHANGED, new, #83):** what an upsert is for, `call` or `guide`, written to the Sheet's **Asked For** column (`call`, `guide`, or `call, guide`), which the script reads to answer what the person asked for before. **Since #94 a guide is recorded by its slug:** the upsert adds `guide: "<slug>"` (a slug in `GUIDES`), and Asked For holds `guide:<slug>` per guide taken, e.g. `call, guide:small-business-guide-to-keeping-ai-in-check, guide:small-business-guide-to-ai`; a plain `guide` is a value from before #94 and means The Small Business Guide to AI. A guide sign-up's **Details** is "Guide: <title>". On the site the values are `AskKind` (`"call" | "guide" | guide:<slug>`), checked by `isAskKind` (`lead-format.ts`).
 
 **RETIRED by #82 (the email-first form, kept as the record; rows it wrote keep these labels):**
 
