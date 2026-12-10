@@ -43,10 +43,22 @@ export function LinkArrow() {
   );
 }
 
-/** A plain link to a page, in the text-link recipe. Root-relative `href`. */
-export function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
+/**
+ * A plain link to a page, in the text-link recipe. Root-relative `href`.
+ * `label` names it to assistive tech where its text alone would not tell
+ * it apart (What we do's "See Step 1: AI Strategy & Setup", #91).
+ */
+export function ArrowLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label?: string;
+  children: ReactNode;
+}) {
   return (
-    <a href={href} className={ARROW_LINK_CLASS}>
+    <a href={href} aria-label={label} className={ARROW_LINK_CLASS}>
       {children}
       <LinkArrow />
     </a>

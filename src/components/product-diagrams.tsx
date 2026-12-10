@@ -14,6 +14,14 @@ import {
 import { BUILD_FROM_SCRATCH, FINISH_STARTED } from "@/content/diagrams";
 
 /**
+ * **DORMANT on the site since #88 and #91 (V4 units 05 and 07):** the
+ * two ways in below no longer render. **Their composition lives on:**
+ * the product-build drawing is now `ProductBuildDiagram`, which takes
+ * its words as a prop, and Home's weekly reporting (What we do, #91)
+ * draws in it (`weekly-reporting-diagram.tsx`), as the V4 Home board
+ * does. `BuildFromScratchDiagram` is that composition with its own
+ * words, kept on disk.
+ *
  * Two of AI Product Development's three ways in (decision-log #53),
  * drawn in the diagram language of #60. They replace the New Product
  * bento and the Product Completion editor of #30, which retire with
@@ -108,8 +116,26 @@ function Outline({
 }
 
 /* ------------------------------------------------------------------ *
- * Build from scratch: a product taking shape, with agents inside it.   *
+ * A product's window taking shape, with two agents at work inside it   *
+ * and a timeline under it: build from scratch's drawing (#60), and     *
+ * since #91 weekly reporting's, each with its own words.               *
  * ------------------------------------------------------------------ */
+
+/** The words `ProductBuildDiagram` draws: `BUILD_FROM_SCRATCH`' shape. */
+export interface ProductBuildContent {
+  readonly label: string;
+  readonly window: string;
+  readonly progress: string;
+  readonly modules: {
+    readonly list: string;
+    readonly chart: string;
+    readonly assistant: string;
+  };
+  readonly agents: readonly [string, string];
+  readonly building: string;
+  readonly phases: readonly [string, string, string, string];
+  readonly today: string;
+}
 
 const BUILD = {
   window: G.place([14, 14, 372, 214]),
@@ -124,11 +150,18 @@ const BUILD = {
   timeline: G.place([14, 238, 372, 50]),
 };
 
-/** Where the build stands: three quarters through Build, week 5 of 8. */
+/**
+ * Where the work stands: three quarters through the second phase (week
+ * 5 of 8 for the build; Monday 7:50, mid-chart, for the weekly report).
+ */
 const TODAY = "43.75%";
 
+/** Build from scratch, with its own words. DORMANT (#88). */
 export function BuildFromScratchDiagram() {
-  const c = BUILD_FROM_SCRATCH;
+  return <ProductBuildDiagram c={BUILD_FROM_SCRATCH} />;
+}
+
+export function ProductBuildDiagram({ c }: { c: ProductBuildContent }) {
   return (
     <RowDiagram label={c.label}>
       <ProductWindow

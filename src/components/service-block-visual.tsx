@@ -1,21 +1,22 @@
 import type { JSX } from "react";
 import {
   DocumentEntryDiagram,
-  EmailTriageDiagram,
-  QuotingIntakeDiagram,
+  QuotesProposalsDiagram,
 } from "@/components/agentic-diagrams";
+import { IntakeTriageDiagram } from "@/components/intake-triage-diagram";
 import {
   BuildFromScratchDiagram,
   FinishStartedDiagram,
 } from "@/components/product-diagrams";
-import { ProductTeamDiagram } from "@/components/product-team-diagram";
+import { ProductSupportDiagram } from "@/components/product-support-diagram";
 import { WeeklyReportingDiagram } from "@/components/weekly-reporting-diagram";
 import type { ServiceBlockId } from "@/lib/types";
 
 /**
  * **DORMANT since #88 (V4 unit 05):** the step pages carry no anchored
  * rows, so nothing renders these. The diagrams come back, reworked, on
- * Home's What we do in V4 unit 07.
+ * Home's What we do in V4 unit 07 (#91), which draws them now; this map
+ * points at the reworked ones only so the dormant file still compiles.
  *
  * The visual half of a service row: one diagram per block, in the
  * site's diagram language (decision-log **#60**, owner call
@@ -53,10 +54,10 @@ import type { ServiceBlockId } from "@/lib/types";
 const VISUALS: Record<ServiceBlockId, (() => JSX.Element) | null> = {
   "new-product": BuildFromScratchDiagram,
   "product-completion": FinishStartedDiagram,
-  "product-support": ProductTeamDiagram,
-  "email-triage": EmailTriageDiagram,
+  "product-support": ProductSupportDiagram,
+  "email-triage": IntakeTriageDiagram,
   "weekly-reporting": WeeklyReportingDiagram,
-  "quoting-and-intake": QuotingIntakeDiagram,
+  "quoting-and-intake": QuotesProposalsDiagram,
   "document-and-data-entry": DocumentEntryDiagram,
 };
 
