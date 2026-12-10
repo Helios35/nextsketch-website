@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { BrandWordmark } from "@/components/brand-wordmark";
 import { FaqSection } from "@/components/faq-section";
+import { PageLockup } from "@/components/inner-page";
 import { PageGlow } from "@/components/page-glow";
 import { PricingTiers } from "@/components/pricing-tiers";
 import { SectionHeading } from "@/components/section-heading";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { NAV } from "@/content/copy";
 import { PRICING, PRICING_QUESTIONS } from "@/content/pricing";
 
 export const metadata: Metadata = {
@@ -99,16 +98,9 @@ export default function Pricing() {
           aria-labelledby="pricing-headline"
           className="relative flex w-full flex-col"
         >
-          <div className="sticky top-0 z-10 h-0">
-            <header>
-              <a
-                href={NAV.home}
-                className="pointer-events-auto inline-flex px-6 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-8 lg:px-16"
-              >
-                <BrandWordmark className="h-7 w-auto" />
-              </a>
-            </header>
-          </div>
+          {/* The lockup (doc block above), shared with the step pages and
+              the Guides page as `PageLockup` since #93. */}
+          <PageLockup />
           <div className="w-full px-6 pt-32 pb-16 sm:px-8 sm:pt-40 lg:px-16 lg:pt-48 lg:pb-20">
             <SectionHeading
               as="h1"

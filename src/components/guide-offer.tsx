@@ -2,25 +2,15 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/button";
+import { useEffect, useId, useRef, useState } from "react";
 import { CloseIcon } from "@/components/close-icon";
-import {
-  CAPTION_CLASS,
-  fallbackMailto,
-  HoneypotField,
-  INPUT_CLASS,
-  type ComposedAnswer,
-} from "@/components/qualification-modal";
+import { GuideSignupForm } from "@/components/guide-signup-form";
+import { CAPTION_CLASS } from "@/components/qualification-modal";
 import { useQualificationModal } from "@/components/qualification-modal-provider";
 import { GUIDE_ASSETS, GUIDE_OFFER } from "@/content/guide";
-import { MODAL_ESCAPE_HATCH } from "@/content/modal";
 import { markGuideOffer, useGuideOfferMark } from "@/lib/guide-offer";
-import { submitQualification } from "@/lib/qualify";
-import { leadPayloadSchema } from "@/lib/schema";
+import { useGuideSignup } from "@/lib/guide-signup";
 import { ROUTES } from "@/lib/types";
-
-type Status = "idle" | "submitting" | "success" | "failure";
 
 /**
  * How far down the page counts as "a bit of a scroll": half a viewport.
@@ -28,16 +18,6 @@ type Status = "idle" | "submitting" | "success" | "failure";
  * shows on every page that scrolls at all.
  */
 const SCROLL_TRIGGER = 0.5;
-
-/** Save the guide under its clean name (the PDF is same-origin). */
-function downloadGuide(): void {
-  const link = document.createElement("a");
-  link.href = GUIDE_ASSETS.pdf;
-  link.download = GUIDE_ASSETS.downloadName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
 
 /**
  * The free guide card (decision-log **#76**): a toast that offers "The
@@ -60,7 +40,10 @@ function downloadGuide(): void {
  * auto-reply. Same anti-bot guards (Rule 2.8): the modal's honeypot,
  * and the minimum time measured from when the card appeared. The field,
  * caption, honeypot, button and mailto builder are the modal's and the
- * site's own, not copies.
+ * site's own, not copies. **Since decision-log #93 the submit and the
+ * form are shared with the Guides page's big card** (`useGuideSignup`,
+ * `GuideSignupForm` at its `guide` tone), moved out of this file
+ * unchanged, so the card's behaviour and markup are as they were.
  *
  * **The download only follows a save.** `ok` is the server's verdict,
  * true only once the Sheet row is written; then the PDF downloads and
@@ -89,7 +72,6 @@ export function GuideOffer() {
   const { isOpen: formOpen } = useQualificationModal();
   const mark = useGuideOfferMark();
   const cardRef = useRef<HTMLElement>(null);
-  const successRef = useRef<HTMLParagraphElement>(null);
   /** When the card first appeared, for the minimum-time check (Rule 2.8). */
   const shownAt = useRef(0);
   const headingId = useId();
@@ -98,10 +80,8 @@ export function GuideOffer() {
   /** The path on which another form is on screen, if any. */
   const [formInViewOn, setFormInViewOn] = useState<string | null>(null);
   const [focusInside, setFocusInside] = useState(false);
-  const [status, setStatus] = useState<Status>("idle");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [hp, setHp] = useState("");
+  const signup = useGuideSignup(GUIDE_ASSETS, () => shownAt.current);
+  const { status } = signup;
 
   const onPricing = pathname === ROUTES.pricing;
   /* Done for this visitor, unless it is the download this card just made
@@ -171,48 +151,8 @@ export function GuideOffer() {
     return () => document.removeEventListener("keydown", onKey);
   }, [visible]);
 
-  /* The visitor asked for this one: the thank-you takes focus, and the
-     card is done for them once it has rendered. */
-  useEffect(() => {
-    if (status !== "success") return;
-    successRef.current?.focus();
-    markGuideOffer("downloaded");
-  }, [status]);
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    /* Re-validated client-side first, exactly as the modal does: a
-       tripped honeypot or a sub-3s submit parse-fails here and shows the
-       failure line with nothing sent. */
-    const parsed = leadPayloadSchema.safeParse({
-      kind: "guide",
-      name,
-      email,
-      _hp: hp,
-      _t: Date.now() - shownAt.current,
-    });
-    if (!parsed.success) {
-      setStatus("failure");
-      return;
-    }
-    setStatus("submitting");
-    try {
-      const result = await submitQualification(parsed.data);
-      if (result.ok) {
-        downloadGuide();
-        setStatus("success");
-      } else {
-        setStatus("failure");
-      }
-    } catch {
-      setStatus("failure");
-    }
-  };
-
-  const composed: ComposedAnswer[] = [
-    { label: GUIDE_OFFER.fields.name.label, value: name },
-    { label: GUIDE_OFFER.fields.email.label, value: email },
-  ];
+  /* The thank-you takes focus and the card is done for this visitor once
+     it has rendered: both happen in the shared form and submit path. */
 
   return (
     <>
@@ -285,76 +225,12 @@ export function GuideOffer() {
               <CloseIcon />
             </button>
 
-            {status === "success" ? (
-              <p
-                ref={successRef}
-                tabIndex={-1}
-                role="status"
-                className="mt-4 text-base leading-snug font-medium outline-none sm:mt-5 sm:text-lg"
-              >
-                {GUIDE_OFFER.success}
-              </p>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-4 sm:mt-6">
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-                  <label className="block min-w-0">
-                    <span className={CAPTION_CLASS}>{GUIDE_OFFER.fields.name.label}</span>
-                    <input
-                      type="text"
-                      name="name"
-                      required
-                      maxLength={GUIDE_OFFER.fields.name.maxLength}
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </label>
-                  <label className="block min-w-0">
-                    <span className={CAPTION_CLASS}>{GUIDE_OFFER.fields.email.label}</span>
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </label>
-                </div>
-                <HoneypotField value={hp} onChange={setHp} />
-                {status === "failure" && (
-                  /* Rule 2.7: what they typed stays in the fields, and the
-                     escape hatch carries it in the mailto body. The link is
-                     underlined, not coral: coral on indigo is 1.07:1. */
-                  <p role="alert" className="mt-3 text-sm leading-snug font-medium sm:mt-4 sm:text-base">
-                    {GUIDE_OFFER.failure.lead}{" "}
-                    <a
-                      href={fallbackMailto(composed, GUIDE_OFFER.heading)}
-                      className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      {MODAL_ESCAPE_HATCH.email}
-                    </a>{" "}
-                    {GUIDE_OFFER.failure.tail}
-                  </p>
-                )}
-                {/* The site's secondary button: its dark fill reads on
-                    indigo (4.94:1) where the stone advance would not
-                    (2.06:1). A terminal action, so no arrow segment. */}
-                <Button
-                  type="submit"
-                  variant="secondary"
-                  disabled={status === "submitting"}
-                  className="mt-3.5 w-full sm:mt-5"
-                >
-                  {GUIDE_OFFER.submit}
-                </Button>
-                <p className="mt-2 text-xs leading-snug sm:mt-3 sm:text-sm">
-                  {GUIDE_OFFER.smallPrint}
-                </p>
-              </form>
-            )}
+            {/* The shared form at the pop-up's tone (#93): the indigo
+                card's layout, the dark `secondary` button that reads on
+                indigo (4.94:1) where the stone advance would not
+                (2.06:1), and an underlined failure link (coral on indigo
+                is 1.07:1). */}
+            <GuideSignupForm signup={signup} subject={GUIDE_OFFER.heading} tone="guide" />
           </div>
         </aside>
       )}
