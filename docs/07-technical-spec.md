@@ -1,19 +1,19 @@
 # Technical Spec — NextSketch Website Rebuild
 
-**Version:** 3.0.8 · **Date:** 2026-12-10 · **Status:** Active (3.0.8: the free guide card's browser storage, decision-log #96: the sign-up in `localStorage` for good, the closed card in `sessionStorage` for the visit; no cookie. 3.0.7: `guides/[slug]/page.tsx`, the guide pages, prerendered from `GUIDES` with each guide's whole text in the HTML; `guide-article.tsx`, `guide-pieces.tsx`, `guide-diagrams.tsx`, `rich-text.tsx`, the client gate `guide-gate.tsx` and `src/content/guide-pages/`; the guide sign-up's `download: false` and the form's `gate` tone, decision-log #95. 3.0.6: `guides/page.tsx`, `guide-feature.tsx`, `more-guides.tsx`, `guide-signup-form.tsx`, `inner-page.tsx`, `accented.tsx` and `src/lib/guide-signup.ts`, the guide sign-up's one client path, decision-log #93; `next.config.ts` gives every guide's PDF its headers; 3.0.5: `what-we-do-section.tsx` (a client component), `src/content/what-we-do.ts`, `intake-triage-diagram.tsx`, `product-support-diagram.tsx` (was `product-team-diagram.tsx`), decision-log #91; 3.0.4: Home's V4 sections, `HOME_QUESTIONS` in `faq.ts`, `ProcessPhases`, and the levels band dormant, decision-log #90; 3.0.3: the three step pages, their redirects in `next.config.ts`, `step-pages.ts` and `arrow-link.tsx`, decision-log #88; 3.0.2: `faq-section.tsx` live again as the questions pattern, and `pricing.ts` keyed by step, decision-log #85 and #87; 3.0.1: calls are booked by email until the calendar sprint, decision-log #84: the call email asks for times; no booking tool is integrated; 3.0: the call form and one person, one lead, decision-log #82 and #83: the `call` kind, the Sheet upsert and its Asked For column, the reply the site reads, the call email once per person and Nathan's alert every time; the email-first kinds, `lead_id`, `updateLead` and `notifyFollowup` retired (§Data model, §API design, §Delivery seam, §Notification, §Business logic); 2.9.1: `src/content/steps.ts` joins the tree as the one place a price lives, and `PRICES` reads from it, decision-log #79; 2.9: the Work files dormant in the tree, decision-log #78; `PRICES` holds one monthly per offer, #77; 2.8: the free guide card, decision-log #76: the `guide` kind, its Sheet row and Asana task, the guide email in place of the auto-reply (linked from the request's origin), the PDF's headers in `next.config.ts`, `guide-offer.tsx`, `src/content/guide.ts`, `src/lib/guide-offer.ts` and `public/guides/`; 2.7: the email-first modal, decision-log #65 as amended the same day: the `quick` and `followup` kinds, step 1's two names, the lead ID, the Sheet update and the follow-up alert; 2.6: the About team, decision-log #63 and #64: `team-avatar.tsx`, `use-loop-video.ts`, `public/team/`, the portrait placeholder deleted; 2.5: the waitlist band's third payload kind, `waitlist`, decision-log #58, and the two offerings' tree, #53; 2.4: `hero-cta.tsx` left the tree, folded into `<Button>`, build-note 34): reconciled to the as-built lead pipeline (Sprint 03 doc audit); route count and project structure updated for the service routes (#30); the scroll-scrubbed video components and their engine removed from the tree (#46); styling, fonts, motion and the hero loop's assets reconciled to the fin Zen Linen dark rebrand (#47 to #50)
+**Version:** 3.1 · **Date:** 2026-12-10 · **Status:** Active (3.1: V4 unit 13: launch sweep. The V4 site is the as-built site: nine prerendered pages and the 404 (§System overview), the tree as it is on the launch branch, with every dormant file named (§Project structure), and the env vars as Vercel holds them on 2026-12-10: the lead pipeline's four set for Production only, `ASANA_PROJECT_ID` and `LEAD_FROM_EMAIL` set nowhere (§Environment variables). Nate deployed the #94 Apps Script on 2026-12-10. 3.0.8: the free guide card's browser storage, decision-log #96: the sign-up in `localStorage` for good, the closed card in `sessionStorage` for the visit; no cookie. 3.0.7: `guides/[slug]/page.tsx`, the guide pages, prerendered from `GUIDES` with each guide's whole text in the HTML; `guide-article.tsx`, `guide-pieces.tsx`, `guide-diagrams.tsx`, `rich-text.tsx`, the client gate `guide-gate.tsx` and `src/content/guide-pages/`; the guide sign-up's `download: false` and the form's `gate` tone, decision-log #95. 3.0.6: `guides/page.tsx`, `guide-feature.tsx`, `more-guides.tsx`, `guide-signup-form.tsx`, `inner-page.tsx`, `accented.tsx` and `src/lib/guide-signup.ts`, the guide sign-up's one client path, decision-log #93; `next.config.ts` gives every guide's PDF its headers; 3.0.5: `what-we-do-section.tsx` (a client component), `src/content/what-we-do.ts`, `intake-triage-diagram.tsx`, `product-support-diagram.tsx` (was `product-team-diagram.tsx`), decision-log #91; 3.0.4: Home's V4 sections, `HOME_QUESTIONS` in `faq.ts`, `ProcessPhases`, and the levels band dormant, decision-log #90; 3.0.3: the three step pages, their redirects in `next.config.ts`, `step-pages.ts` and `arrow-link.tsx`, decision-log #88; 3.0.2: `faq-section.tsx` live again as the questions pattern, and `pricing.ts` keyed by step, decision-log #85 and #87; 3.0.1: calls are booked by email until the calendar sprint, decision-log #84: the call email asks for times; no booking tool is integrated; 3.0: the call form and one person, one lead, decision-log #82 and #83: the `call` kind, the Sheet upsert and its Asked For column, the reply the site reads, the call email once per person and Nathan's alert every time; the email-first kinds, `lead_id`, `updateLead` and `notifyFollowup` retired (§Data model, §API design, §Delivery seam, §Notification, §Business logic); 2.9.1: `src/content/steps.ts` joins the tree as the one place a price lives, and `PRICES` reads from it, decision-log #79; 2.9: the Work files dormant in the tree, decision-log #78; `PRICES` holds one monthly per offer, #77; 2.8: the free guide card, decision-log #76: the `guide` kind, its Sheet row and Asana task, the guide email in place of the auto-reply (linked from the request's origin), the PDF's headers in `next.config.ts`, `guide-offer.tsx`, `src/content/guide.ts`, `src/lib/guide-offer.ts` and `public/guides/`; 2.7: the email-first modal, decision-log #65 as amended the same day: the `quick` and `followup` kinds, step 1's two names, the lead ID, the Sheet update and the follow-up alert; 2.6: the About team, decision-log #63 and #64: `team-avatar.tsx`, `use-loop-video.ts`, `public/team/`, the portrait placeholder deleted; 2.5: the waitlist band's third payload kind, `waitlist`, decision-log #58, and the two offerings' tree, #53; 2.4: `hero-cta.tsx` left the tree, folded into `<Button>`, build-note 34): reconciled to the as-built lead pipeline (Sprint 03 doc audit); route count and project structure updated for the service routes (#30); the scroll-scrubbed video components and their engine removed from the tree (#46); styling, fonts, motion and the hero loop's assets reconciled to the fin Zen Linen dark rebrand (#47 to #50)
 **Answers:** How is it built?
 **References:** `05-business-rules.md` (logic to implement) · `06-taxonomy.md` (names/values) · `08-runbook.md` (ops) · Live code: `src/app/api/qualify/route.ts`, `src/lib/{schema,lead-delivery,lead-format,lead-notify,qualify}.ts`, `scripts/inbound-leads.gs`
 
 > **Reconciliation tags (Sprint 03 audit, 2026-06-22):** **CURRENT** (true as-built) · **CHANGED** (rewritten to as-built) · **DEFERRED** (not shipped). The Sprint 02 ⚠ flag notes (integrations, env, API, data model) are now **rewritten into the as-built spec below** and the flags retired. Where this doc and the code disagree, the **code wins** — this spec was traced from it.
 
 > **REVIEW NOTES**
-> 1. *(closed)* **Email provider** — **Resend** was chosen and is live (account owner-owned). Used for **notification only** (auto-reply + alert), not as the lead record.
+> 1. *(closed)* **Email provider** — **Resend** was chosen and is live (account owner-owned). Used for **notification only** (the visitor's call or guide email + Nathan's alert; the auto-reply until #82), not as the lead record.
 
 ---
 
 ## System overview — **CHANGED**
 
-**Four statically-prerendered pages** — the dark scrolling home page, `/pricing` (decision-log #23, 2026-08-25) and the **two service routes** `/services/product` + `/services/agentic-system` (**#30**, 2026-08-28) — with **exactly one serverless API route** for lead submission (`POST /api/qualify`). **On `sprint/v4` (#88)** the two service routes become **three step pages** (`/services/ai-strategy-setup`, `/services/internal-tool`, `/services/agentic-systems`), and the two old paths are permanent redirects in `next.config.ts`, config only: still no server surface beyond `/api/qualify`. Adding routes did **not** add a server surface: all four prerender to static HTML at build and sell nothing. **No database, no auth, no CMS, and no backend beyond that one route — ever** (decision-log #8, unchanged by #23). Content is code (typed constants in `src/content/*.ts`), since canonical copy is locked and changes are owner decisions. The durable lead record is an external **Google Sheet** (+ a best-effort Asana task); the site stores nothing server-side.
+**Nine statically-prerendered pages and the 404** (V4): the dark scrolling home page, `/pricing` (decision-log #23, 2026-08-25), the **three step pages** `/services/ai-strategy-setup`, `/services/internal-tool` and `/services/agentic-systems` (#88), `/guides` (#93) and **a page per guide** under `/guides/<slug>` (#95; three guides, built by `generateStaticParams`), with **exactly one serverless API route** for lead submission (`POST /api/qualify`). The two old service routes, `/services/product` and `/services/agentic-system`, are **308 permanent redirects to Step 3** in `next.config.ts` (#88), config only. *(Before V4: four pages, the home page, `/pricing` and those two service routes, #30.)* Adding routes did **not** add a server surface: every page prerenders to static HTML at build and sells nothing. **No database, no auth, no CMS, and no backend beyond that one route — ever** (decision-log #8, unchanged by #23). Content is code (typed constants in `src/content/*.ts`), since canonical copy is locked and changes are owner decisions. The durable lead record is an external **Google Sheet** (+ a best-effort Asana task); the site stores nothing server-side.
 
 ## Tech stack — **CURRENT** (versions as-built)
 
@@ -32,7 +32,7 @@
 
 ## Data model — **CHANGED** (no database; the Zod union is the contract, the Sheet is the record)
 
-**No database** (decision-log #8). The durable record is the **Google Sheet "Inbound Leads"** (system of record) plus a best-effort **Asana** task. The **Zod discriminated union** (`src/lib/schema.ts`) is the de-facto data contract. **Since decision-log #82 (V4) there are three kinds:** `call`, the call form's request (the lead); `guide`, the free guide card's name and email (#76; a lead); and `waitlist`, the Services waitlist band's email (#58; not a lead, but the same seam). The email-first form's `quick` and `followup` (#65) **retired with #82**; their values stay exported because the Sheet's older rows hold their labels and the dormant step 2 copy is typed by them.
+**No database** (decision-log #8). The durable record is the **Google Sheet "Inbound Leads"** (system of record) plus a best-effort **Asana** task. The **Zod discriminated union** (`src/lib/schema.ts`) is the de-facto data contract. **Since decision-log #82 (V4) there are three kinds:** `call`, the call form's request (the lead); `guide`, a guide sign-up's name and email, from the pop-up (#76), the Guides page's big card (#93) or a guide page's box (#95), naming its guide (a lead); and `waitlist`, the Services waitlist band's email (#58; not a lead, but the same seam). The email-first form's `quick` and `followup` (#65) **retired with #82**; their values stay exported because the Sheet's older rows hold their labels and the dormant step 2 copy is typed by them.
 
 ```
 LeadPayload = CallPayload | WaitlistPayload | GuidePayload   // on `kind`
@@ -63,7 +63,7 @@ WaitlistPayload {             // #58
 
 Stored values are the **display labels** the visitor saw. A call request writes `name`, `email`, `company`, the step's label into `project_type` ("Step 1 · AI Strategy & Setup", "Not sure yet", from the form's own copy) and the note into `details`, under `lead_type: call` and `[Call request]`; the qualifier columns and `lead_id` stay empty. A guide lead fills `name`, `email`, `lead_type: guide` and `[Guide lead]` (#76). A waitlist entry fills `email`, `lead_type: waitlist` and `[Waitlist]` (#58). Rows the email-first form wrote keep their values (`quick`, `partial`, `qualified`, `flagged`, `exploring`, their labels and Lead IDs).
 
-**Sheet upsert (one person, one lead, #83).** A call request or a guide sign-up is sent as `toSheetUpsert`: the record plus `action: "upsert"` and `asked_for: "call" | "guide"`. The script finds the **newest row whose Email matches** (case ignored; waitlist rows never match). No row: it appends one. A row: it updates it in place: `name`, `company` and `project_type` take the new value when it is not blank; a new note is added under the old `details` with its date (`YYYY-MM-DD: note`), so nothing is lost; `lead_type` and `signal` take the new values unless a guide sign-up would downgrade someone who asked for a call; `timestamp`, `email` and `lead_id` never change. Its **Asked For** column (found by its header and added after the last used column the first time, like Lead ID) lists `call`, `guide` or `call, guide`, and **since #94 each guide by its slug**: a guide sign-up's upsert carries `guide: "<slug>"` beside `asked_for: "guide"`, the script records `guide:<slug>` (a call first, then guides in the order taken; a value never twice; an older plain `guide` kept and read by the site as The Small Business Guide to AI), and the record's `details` is "Guide: <title>", dated on a repeat, so the row lists every guide taken. The site sends a guide's email unless that guide is already listed (`askedBefore`, `lead-format.ts`). A script older than #94 ignores the slug and records a plain `guide`, so nothing fails whichever is deployed first; for a row older than the column, it is read from the row's Lead Type (every email-first type and `call` mean "call", `guide` means "guide"). The reply is `{ ok: true, upserted: true, created, asked_before }`. A waitlist entry is still a plain append. **The script still accepts every body the live site sends** (the plain append and #65's `action: "update"` by Lead ID and Email), so it can be redeployed before V4 launches. A `GET` on the web app's URL shows its `version`, so a redeploy can be checked without writing a row.
+**Sheet upsert (one person, one lead, #83).** A call request or a guide sign-up is sent as `toSheetUpsert`: the record plus `action: "upsert"` and `asked_for: "call" | "guide"`. The script finds the **newest row whose Email matches** (case ignored; waitlist rows never match). No row: it appends one. A row: it updates it in place: `name`, `company` and `project_type` take the new value when it is not blank; a new note is added under the old `details` with its date (`YYYY-MM-DD: note`), so nothing is lost; `lead_type` and `signal` take the new values unless a guide sign-up would downgrade someone who asked for a call; `timestamp`, `email` and `lead_id` never change. Its **Asked For** column (found by its header and added after the last used column the first time, like Lead ID) lists `call`, `guide` or `call, guide`, and **since #94 each guide by its slug**: a guide sign-up's upsert carries `guide: "<slug>"` beside `asked_for: "guide"`, the script records `guide:<slug>` (a call first, then guides in the order taken; a value never twice; an older plain `guide` kept and read by the site as The Small Business Guide to AI), and the record's `details` is "Guide: <title>", dated on a repeat, so the row lists every guide taken. The site sends a guide's email unless that guide is already listed (`askedBefore`, `lead-format.ts`). A script older than #94 ignores the slug and records a plain `guide`, so nothing fails whichever is deployed first; for a row older than the column, it is read from the row's Lead Type (every email-first type and `call` mean "call", `guide` means "guide"). The reply is `{ ok: true, upserted: true, created, asked_before }`. A waitlist entry is still a plain append. **The script still accepts the older bodies** (the plain append and #65's `action: "update"` by Lead ID and Email); since the V4 launch nothing sends the update. A `GET` on the web app's URL shows its `version`, so a redeploy can be checked without writing a row. **Nate deployed the #94 script on 2026-12-10**: the `GET` shows "2026-12-10 V4 upsert, Asked For per guide (#83, #94)".
 
 ## API design — **CHANGED**
 
@@ -77,9 +77,9 @@ Stored values are the **display labels** the visitor saw. A call request writes 
 
 `deliverLead(payload): Promise<Delivery | null>` attempts both destinations concurrently (`Promise.allSettled` — one throwing can't short-circuit the other) and **gates success on the Sheet**. `Delivery` is `{ created, askedBefore }` (#83); `null` means the Sheet did not durably record the entry.
 - **Google Sheet "Inbound Leads"** — the **durable system of record**. A single `fetch` POST to the owner-provided Apps Script web-app webhook (`LEADS_SHEET_WEBHOOK_URL`): the upsert for a call request or guide sign-up, the plain record for a waitlist entry. Any non-2xx or missing URL resolves `null` → capture reports not-ok (no fake success). Timeout 10s. Chosen over a service account + `googleapis` to add **no dependency** (smallest diff). The upsert's reply is read for `created` and `asked_before`; **a reply without `upserted: true`** (a script older than #83, which appends the record as a row and answers a plain `{ ok: true }`) is logged and counts as a new person: the lead is saved, so it is not a failure; a repeat just isn't merged until the script is redeployed.
-- **Asana "Inbound Leads" project** — **best-effort**, for leads only: a waitlist entry is never tasked (decision-log #58, owner direction 2026-10-15). A call request is tasked as `[Call request] <name>, <step>` with the contact details, step and note in the notes; a guide lead as `[Guide lead] <name>` (#76). A repeat gets a task of its own (the Sheet is the one row per person). `POST https://app.asana.com/api/1.0/tasks` with a Bearer token (`ASANA_ACCESS_TOKEN`, `ASANA_PROJECT_ID`). A failure/missing config is logged but **never fails the capture** — the Sheet is the record. Timeout 8s.
+- **Asana "Inbound Leads" project** — **best-effort**, for leads only: a waitlist entry is never tasked (decision-log #58, owner direction 2026-10-15). A call request is tasked as `[Call request] <name>, <step>` with the contact details, step and note in the notes; a guide lead as `[Guide lead] <name>` (#76). A repeat gets a task of its own (the Sheet is the one row per person). `POST https://app.asana.com/api/1.0/tasks` with a Bearer token (`ASANA_ACCESS_TOKEN`, `ASANA_PROJECT_ID`). A failure/missing config is logged but **never fails the capture** — the Sheet is the record. Timeout 8s. **No task is made today:** `ASANA_PROJECT_ID` is not set in Vercel (checked 2026-12-10, §Environment variables), so every capture skips the task and logs "ASANA_ACCESS_TOKEN / ASANA_PROJECT_ID not set".
 - **Resiliency model (decided in build-note 10):** the Sheet gates success; Asana is best-effort. Every reported success is genuinely, durably recorded; a flaky Asana can't manufacture a false failure for a saved lead. Accepted trade-off: a Sheet-fail/Asana-succeed case reports not-ok, and a retry can create a duplicate Asana task (cheaper than a lost lead; dedupe by hand).
-- **Retired with #82:** `updateLead` and `toSheetUpdate` (#65's step 2 update). The script keeps its `update` action for the live site until V4 launches.
+- **Retired with #82:** `updateLead` and `toSheetUpdate` (#65's step 2 update). The script keeps its `update` action; nothing sends it since the V4 launch.
 
 ## Notification — **CHANGED** (`src/lib/lead-notify.ts`)
 
@@ -89,12 +89,12 @@ Stored values are the **display labels** the visitor saw. A call request writes 
 - **Guide email** (`sendGuideEmail`, #76) — to the visitor, the first time they ask for a guide (since #93's amendment for the guide named in the sign-up: its title in the subject and opening, its PDF as the link, its own `emailPointer` line; for The Small Business Guide to AI every word is as below): subject "Your copy of The Small Business Guide to AI", one paragraph greeting the first word of the name and closing on a **link** to `/guides/small-business-guide-to-ai.pdf` on the request's origin (never an attachment), the checklist pointer, the reply line and the sign-off. Reply-to is `hello@nextsketch.com`. Nathan's alert for it (`sendGuideAlert`) is under `[Guide lead] <name>`, tagged ` (again)` on a repeat, with the same "already in the Sheet" line.
 - **Waitlist** — the alert only, under `[Waitlist]`, with no visitor email (#58).
 - **Retired with #82:** the email-first auto-reply (`LEAD_AUTOREPLY_QUICK`, replaced by the call email) and the step 2 follow-up alert (`notifyFollowup`; its copy is dormant).
-- **Sender:** `LEAD_FROM_EMAIL` (verified branded sender) if set, else Resend's interim `onboarding@resend.dev` (decision-log #9 / Decision 3) so email works pre-DNS. HTML user fields are escaped; send errors are logged sanitized (code + status + message, never a raw object).
+- **Sender:** `LEAD_FROM_EMAIL` (verified branded sender) if set, else Resend's interim `onboarding@resend.dev` (decision-log #9 / Decision 3) so email works pre-DNS. HTML user fields are escaped; send errors are logged sanitized (code + status + message, never a raw object). **As of 2026-12-10 `LEAD_FROM_EMAIL` is set in no Vercel environment**, so every email goes from the interim sender. Resend delivers that sender's mail only to the Resend account's own address, so **a real visitor's call email or guide email does not arrive** until `nextsketch.com` is verified in Resend and `LEAD_FROM_EMAIL` is set (`08-runbook.md`). The lead is still saved and Nathan's alert still goes. V4 books calls by email (#84), so until then a new caller gets no email from the site, and Nathan's alert is the only notice of the request.
 
 ## Business logic implementation — **CURRENT**
 
 - The call form (#82): one screen in `QualificationModal` (form, then success or the Rule 2.7 fallback). The step question is checked first, on the submit button's click ("Book a 20-minute call", #84), before the browser validates the fields. A step button picks its step through `openModal(step)`; a general button picks none. The off-ramp and the step 2 state machine (#65) retired.
-- The call form, the waitlist band and the free guide card (#76) share one submit seam (`submitQualification` → `/api/qualify`); downstream code branches on `kind` (Unit 04, #58, #82) — no parallel system. **Since #93 the guide sign-up is one client path in `src/lib/guide-signup.ts`** (`useGuideSignup`: the client-side re-validation, the anti-bot timing from a caller's `startedAt`, the submit, the download after `ok: true`, the `downloaded` mark), used by the pop-up and the Guides page's big card alike, each through `GuideSignupForm`. Nothing server-side changed: both send the same `kind: "guide"` payload.
+- The call form, the waitlist band and the free guide card (#76) share one submit seam (`submitQualification` → `/api/qualify`); downstream code branches on `kind` (Unit 04, #58, #82) — no parallel system. **Since #93 the guide sign-up is one client path in `src/lib/guide-signup.ts`** (`useGuideSignup`: the client-side re-validation, the anti-bot timing from a caller's `startedAt`, the submit, the download after `ok: true`, the `downloaded` mark), used by the pop-up and the Guides page's big card alike, each through `GuideSignupForm`, and since #95 by each guide page's box (`download: false`). Nothing server-side changed: all three send the same `kind: "guide"` payload.
 - **The free guide card's storage (#96).** Two browser-storage keys, no cookie, nothing about the visitor (`src/lib/guide-offer.ts`): `localStorage` `nextsketch:guide-offer` holds a sign-up for good (`downloaded`, a guide sign-up anywhere; `form`, a saved call request), which ends the offer and opens every guide; `sessionStorage` `nextsketch:guide-offer-visit` holds `closed` once the card is closed, so the strip shows for the rest of that visit (a browser session: the tab, reloads included) and the card returns on the next. #76's permanent `closed` value is cleared on first run. Both are read through `useSyncExternalStore` (pending on the server and during hydration, so the card and strip never render server-side) and change through one custom event in the tab; a sign-up in another tab arrives through `storage`. Where storage throws, module variables stand in for that page's life.
 - **The guide pages' gate (#95).** Each `/guides/{slug}` is prerendered (SSG: `generateStaticParams` over `GUIDES`, `dynamicParams = false`, so any other slug is a 404; a guide in `GUIDES` with no text in `src/content/guide-pages/` fails the build). **The whole guide is in the served HTML** (D13): the open part, the rest, the rebuilt diagrams' words and the PDF link. The client gate (`GuideGate`) only hides the rest from people: while locked it carries `data-locked` (15rem tall, faded by a CSS mask), `aria-hidden` and `inert`, with the name and email box after it. **The box submits through the guide sign-up path** (`useGuideSignup(..., { download: false })` → `submitQualification` → `/api/qualify` as `kind: "guide"` naming the guide, #93, #94): on `ok: true` the rest opens and takes focus and the `downloaded` mark is set; nothing downloads. **Asked once:** the gate reads the browser mark (`isGuideSignedUp`) after hydration; before that, **an inline script it renders** sets `<html data-guide-open>` when the mark is `downloaded` or `form` (`GUIDE_OFFER_KEY`, `SIGNED_UP_MARKS`), and `globals.css` opens the rest and hides the box off that attribute, so a signed-up reader's page never flashes the box or jumps at hydration (checked with the JS chunks blocked). No cookie, nothing new stored. The PDF stays `noindex` (`next.config.ts`). Search markup for gated text (e.g. a paywalled-content schema) and a sitemap are not in this unit (the brief's out-of-scope list).
 - Language rules (§3): all copy in `src/content/*.ts`; a CI check greps the built output for Rule 3.2/3.4 banned terms and fails the build on a hit.
@@ -112,17 +112,20 @@ None. All public. `/api/qualify` is the only mutation surface, protected by the 
 
 ## Dependencies and integrations — **CHANGED**
 
-Resend (email — best-effort, via `after()`) · `next.config.ts` `headers()`: the guide PDF is served `Content-Disposition: inline; filename="The Small Business Guide to AI.pdf"` and `X-Robots-Tag: noindex` (#76) · **Google Apps Script webhook** (Sheet system of record — plain POST, no SDK) · **Asana REST API** (best-effort task — no SDK) · Vercel Analytics (cookieless → no cookie banner) · Google Fonts via `next/font` (build-time only). No CRM/HubSpot/Klaviyo path (decision-log #7). No cookies → no cookie banner required.
+Resend (email — best-effort, via `after()`) · `next.config.ts` `headers()`: each guide's PDF is served `Content-Disposition: inline` under its own title as the filename (for example `filename="The Small Business Guide to AI.pdf"`) and `X-Robots-Tag: noindex` (#76; every guide since #93) · `next.config.ts` `redirects()`: the two old service routes, 308 to Step 3 (#88) · **Google Apps Script webhook** (Sheet system of record — plain POST, no SDK) · **Asana REST API** (best-effort task — no SDK) · Vercel Analytics (cookieless → no cookie banner) · Google Fonts via `next/font` (build-time only). No CRM/HubSpot/Klaviyo path (decision-log #7); no booking tool is integrated (calls are booked by email, #84; a calendar comes in its own sprint once HubSpot is set up, call O3). No cookies → no cookie banner required.
 
-## Environment variables — **CHANGED** (all server-only; no `NEXT_PUBLIC_` prefix)
+## Environment variables — **CHANGED** (the lead pipeline's are server-only, no `NEXT_PUBLIC_` prefix)
 
-| Var | Purpose | Gating |
-|---|---|---|
-| `LEADS_SHEET_WEBHOOK_URL` | Apps Script web-app URL that appends the Sheet row | **Durable record — gates capture success.** Unset ⇒ every capture honestly reports not-ok. **Set first.** |
-| `ASANA_ACCESS_TOKEN` + `ASANA_PROJECT_ID` | Asana "Inbound Leads" task | Best-effort. Unset ⇒ task skipped; capture still succeeds. |
-| `RESEND_API_KEY` | Resend auth for the visitor's email + Nathan's alert | Notification only (best-effort). Unset ⇒ emails skipped; lead still captured. |
-| `NOTIFY_EMAIL` | **Recipient of Nathan's alert (`[Call request]`, `[Guide lead]`, `[Waitlist]`)** — distinct from the `hello@nextsketch.com` escape hatch / auto-reply reply-to | Unset ⇒ alert skipped (auto-reply unaffected). |
-| `LEAD_FROM_EMAIL` *(optional)* | Verified branded sender (`"NextSketch <hello@nextsketch.com>"`) | Unset ⇒ sends from Resend's interim onboarding domain (decision-log #9); set once DNS verifies. |
+| Var | Purpose | Gating | In Vercel (checked 2026-12-10) |
+|---|---|---|---|
+| `LEADS_SHEET_WEBHOOK_URL` | Apps Script web-app URL that writes the Sheet row (an append, or since #83 an upsert) | **Durable record — gates capture success.** Unset ⇒ every capture honestly reports not-ok. **Set first.** | Production only |
+| `ASANA_ACCESS_TOKEN` + `ASANA_PROJECT_ID` | Asana "Inbound Leads" task | Best-effort. Unset ⇒ task skipped; capture still succeeds. | Token: Production only. **Project ID: not set** (so no task is made) |
+| `RESEND_API_KEY` | Resend auth for the visitor's email + Nathan's alert | Notification only (best-effort). Unset ⇒ emails skipped; lead still captured. | Production only |
+| `NOTIFY_EMAIL` | **Recipient of Nathan's alert (`[Call request]`, `[Guide lead]`, `[Waitlist]`)** — distinct from the `hello@nextsketch.com` escape hatch, the reply-to of the visitor's emails | Unset ⇒ alert skipped (the visitor's email unaffected). | Production only |
+| `LEAD_FROM_EMAIL` *(optional)* | Verified branded sender (`"NextSketch <hello@nextsketch.com>"`) | Unset ⇒ sends from Resend's interim onboarding domain (decision-log #9), which delivers only to the Resend account's own address; set once DNS verifies. | **Not set** |
+| `NEXT_PUBLIC_APOLLO_APP_ID` | The Apollo visitor tracker (`apollo-tracker.tsx`), public by design | Unset ⇒ no tracker. | Production and Preview |
+
+**What that means (2026-12-10).** Production captures leads, sends Nathan's alert, and sends the visitor's email from the interim sender (so it reaches only the Resend account's own address, §Notification). **Preview deployments have none of the lead pipeline's variables**, so on a preview every capture honestly reports not-ok and shows the Rule 2.7 fallback: the V4 launch's lead tests run on production after the merge (Nate's call, V4 unit 13). Values live only in Vercel; none is in the repo.
 
 ## Project structure — **CURRENT** (as-built)
 
@@ -131,8 +134,11 @@ src/
   app/            layout.tsx (the dark `background` shell, the three
                   next/font families, modal provider; #47; the
                   free guide card, #76),
-                  page.tsx (home: hero, the proof band and five
-                  sections, #78; the waitlist band inside Services, #58),
+                  page.tsx (home, V4, #90 to #92: the hero with the
+                  trust strip at its foot, then What we do, What we
+                  build with the waitlist band under its cards, #58,
+                  Process mapping with the phases, Who you work with,
+                  Questions and the next step),
                   pricing/page.tsx (the standalone route, #23),
                   guides/page.tsx (every free guide, #93),
                   guides/[slug]/page.tsx (a page per guide, SSG,
@@ -147,15 +153,32 @@ src/
                   #50), not-found.tsx (dark since #47), favicon.ico
                   (recoloured, #49),
                   api/qualify/route.ts (the only server surface)
-  components/     hero.tsx + hero-loop.tsx, site-nav.tsx,
-                  site-footer.tsx, the five section components,
-                  team-avatar.tsx (About's flip cards, #63),
+  components/     hero.tsx + hero-loop.tsx + capability-strip.tsx,
+                  site-nav.tsx (the Guides button and the menu, #97),
+                  site-footer.tsx (the seven links, #97),
+                  what-we-do-section.tsx (client, #91),
+                  services-section.tsx (What we build: the step
+                  cards, #90), manifesto-section.tsx +
+                  process-section.tsx (Process mapping and its
+                  phases, #90), about-section.tsx + team-avatar.tsx
+                  (Who you work with, the flip cards, #63, #92),
+                  final-cta-section.tsx (the next step),
+                  the diagrams (diagram.tsx + diagram-stage.tsx,
+                  the primitives; agentic-diagrams.tsx,
+                  product-diagrams.tsx, intake-triage-diagram.tsx,
+                  product-support-diagram.tsx,
+                  weekly-reporting-diagram.tsx,
+                  process-map-diagram.tsx; #60 to #62, #91),
                   pricing-tiers.tsx (the /pricing grid, #25; one
-                  tier per step since #85),
+                  tier per step since #85), offer-tab.tsx (a step's
+                  tab, #85; its offer form has no live caller),
                   service-page.tsx + service-process.tsx (the step
-                  pages' shared layout, #88; the two offering pages
-                  until then), arrow-link.tsx (the coral text link,
-                  shared with service-cta.tsx, #88),
+                  pages' shared layout, #88), service-cta.tsx (a
+                  step card's button), arrow-link.tsx (the coral
+                  text link, #88), page-glow.tsx (the dotted glow,
+                  #68), apollo-tracker.tsx, social-icon.tsx,
+                  arrow-icon.tsx, close-icon.tsx, plus-icon.tsx,
+                  container.tsx,
                   proof-band.tsx + waitlist-band.tsx (the home
                   bands, #58), guide-offer.tsx (the free guide
                   card, #76), guide-signup-form.tsx (the guide
@@ -180,49 +203,67 @@ src/
                   colour mark, #80, #82),
                   button.tsx (variant + size, #26; the hero's `large`
                   size, build-note 34)
-                  (DORMANT: work-section.tsx + work-rail.tsx, the
-                   Work band, #78; the retired paper plan: hero-section.tsx,
-                   sketch-accent.tsx, the held sections, Reveal, etc.:
-                   on disk, not rendered; delete vs. keep is an open
-                   owner call, build-note 08)
-  content/        copy.ts (SITE + NAV + LANDING live; retired-plan copy
-                  dormant), work.ts (dormant, #78), pricing.ts, services.ts,
+                  (DORMANT, on disk, compiled by the gates, imported
+                   by no page (traced from every entry point, V4 unit
+                   13): work-section.tsx + work-rail.tsx (the Work
+                   band, #78); level-mark.tsx + levels-band.tsx (the
+                   five levels, #90, D8); service-block-visual.tsx
+                   (the old service routes' block visuals, #88);
+                   fit-section.tsx, testimonials-section.tsx,
+                   hero-section.tsx, sketch-accent.tsx, reveal.tsx,
+                   placeholder.tsx (the retired paper plan); delete
+                   vs. keep is an open owner call, build-note 08)
+  content/        copy.ts (the live site, nav, footer, hero, Home
+                  sections and 404 copy; retired-plan copy dormant),
+                  steps.ts (the three steps of V4, #79: names,
+                  prices, terms, buttons and colour marks; the one
+                  place a price lives), pricing.ts (the /pricing
+                  tiers by step and its questions, #85, #87),
                   step-pages.ts (the three step pages' content, #88;
                   names, prices and buttons read from steps.ts),
-                  service-pages.ts (DORMANT since #88: the two old
-                  routes' content, #30, #53), modal.ts,
-                  email.ts, guide.ts (the guide card's copy and
-                  files, #76; the guide list GUIDES, newest first,
-                  and the Guides page's copy, #93),
+                  services.ts (live: What we build's heading copy and
+                  the waitlist band's, #58, #90; dormant exports:
+                  SERVICES, PRICES, SERVICE_NEED, SERVICE_PAGE_HREF,
+                  SERVICES_CTA, the two offerings, read by no live
+                  file), what-we-do.ts (#91), diagrams.ts (every
+                  diagram's strings), faq.ts (HOME_QUESTIONS, #90; the
+                  old FAQ_ITEMS dormant; the step pages' questions
+                  live in step-pages.ts), modal.ts (MODAL_CALL, the
+                  success, failure and escape hatch live; the
+                  email-first form's copy dormant), email.ts (the
+                  call email, the guide email and the alerts; the
+                  #65 follow-up alert dormant),
+                  guide.ts (the guide list GUIDES, newest first, the
+                  pop-up's and the Guides page's copy, #76, #93),
                   guide-pages/ (each guide's words, block by block,
                   in its PDF's order, #95: types.ts, index.ts,
-                  copy.ts and one file per guide), faq.ts, steps.ts (the three steps
-                  of V4, #79: names, prices, terms, buttons and
-                  colour marks; the one place a price lives).
-                  services.ts holds the two offerings and `PRICES`,
-                  which reads its two figures from steps.ts until
-                  V4 unit 04 retires it
-  lib/            types.ts (SectionId, ROUTES, sectionHref,
-                  PricingTier + PricingTierSlug, ServicePageSlug +
-                  ServiceBlockId + serviceRoute/serviceBlockHref, #30;
-                  TeamMember, #63), use-loop-video.ts (the looping-
-                  clip playback contract, hero and avatars, #64),
-                  schema.ts
-                  (Zod union), qualify.ts (submit seam),
-                  guide-offer.ts (the guide card's once-per-visitor
-                  flag, #76; isGuideSignedUp, "asked once", #93),
-                  guide-signup.ts (the guide sign-up's submit and
-                  download, moved out of guide-offer.tsx, #93),
+                  copy.ts and one file per guide)
+                  (DORMANT: levels.ts, the five levels, #90;
+                   service-pages.ts, the two old routes' content,
+                   #88; work.ts, the Work band, #78)
+  lib/            types.ts (SectionId, ROUTES, STEP_ROUTES, guideRoute,
+                  sectionHref, the Step and StepPage types, #79, #88;
+                  PricingTier, TeamMember, FaqItem; dormant types for
+                  the levels, the offerings and the old service
+                  pages), use-loop-video.ts (the looping-clip playback
+                  contract, hero and avatars, #64), use-mounted.ts,
+                  use-reduced-motion.ts, schema.ts (Zod union),
+                  qualify.ts (submit seam), guide-offer.ts (the
+                  sign-up mark and the visit's closed card, #96;
+                  isGuideSignedUp, "asked once", #93), guide-signup.ts
+                  (the guide sign-up's one client path, #93),
                   lead-delivery.ts, lead-format.ts, lead-notify.ts
+                  (DORMANT: motion.ts)
 public/           hero-loop.mp4 + hero-loop-poster.jpg (the hero loop,
                   #46; since #50 the delivered hero-loop-sketch footage
                   and its first-frame poster, byte-identical, installed
                   at these paths), work/ (the #work screenshots, dormant, #78),
-                  team/ (the About avatars: {id}.mp4 as delivered +
-                  {id}-poster.jpg, #63), placeholders/ (empty since
-                  #63 retired the About portrait; the naming
-                  convention's home), guides/ (the free guide's PDF
-                  and cover, #76)
+                  team/ (the five members' clips {id}.mp4 as delivered +
+                  {id}-poster.jpg, #63, #66, #92), placeholders/ (empty
+                  since #63 retired the About portrait; the naming
+                  convention's home), guides/ (each guide's PDF and
+                  cover, {slug}.pdf + {slug}-cover.png, #76, #93, and
+                  its pictures in {slug}/, #95)
 scripts/          inbound-leads.gs (the Apps Script reference copy; build-note 14)
                   check-banned-terms.mjs (the Rule 3.2/3.4 gate)
 ```
