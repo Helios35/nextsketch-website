@@ -1,7 +1,7 @@
 # Build Note 54: V4 Unit 08, Home: Who You Work With
 
 **Date:** 2026-12-09 · **Branch:** `v4/08-team` · **Base:** `sprint/v4` @ `daff442` (unit 07 merged, PR #61)
-**Status:** COMPLETE, waiting on Nate's review. (04) Who you work with reads like the V4 board: the board's body paragraph, Julie as Director of Operations, and **all five cards (Nate, Julie, Caroline, Devin, Asha)**, three over two from `lg:` with the two centred. Caroline's and Devin's bios are builder DRAFT, written from their LinkedIn profiles at Nate's direction. All four gates green. No PR: Nate opens it, **into `sprint/v4`**.
+**Status:** COMPLETE, waiting on Nate's review. (04) Who you work with reads like the V4 board: the board's body paragraph, Julie as Director of Operations, and **all five cards (Nate, Julie, Caroline, Devin, Asha)**, three over two from `lg:` with the two centred. Caroline's and Devin's bios were written from their LinkedIn profiles at Nate's direction and **approved by Nate as drafted** (2026-12-09). All four gates green. No PR: Nate opens it, **into `sprint/v4`**.
 **Decision:** **#92** (the team grows to five), amended the same day before merge when Caroline and Devin joined. Next free row **#93**, next build note **55**.
 **Brief:** "V4 Unit 08: Home, Who You Work With" (2026-12-09). Unchanged since this morning.
 
@@ -41,13 +41,14 @@
   | `id` | `caroline` | `devin` |
   | Title (board) | Lead Marketing Strategist | Software Developer |
   | `alt` (DRAFT) | Caroline, Lead Marketing Strategist at NextSketch | Devin, Software Developer at NextSketch |
-  | `bio` (DRAFT) | Comes from product marketing and growth at SaaS companies in Brazil and South Korea: launches, positioning, onboarding and retention. Now shapes the marketing we set up for clients, starting with what your customers do and say. (227 characters) | A full-stack engineer who ships and maintains production software in Go, Python and React. He builds the internal tools and agent integrations we deliver, written so your team can own them after launch. (202 characters) |
+  | `bio` (approved as drafted) | Comes from product marketing and growth at SaaS companies in Brazil and South Korea: launches, positioning, onboarding and retention. Now shapes the marketing we set up for clients, starting with what your customers do and say. (227 characters) | A full-stack engineer who ships and maintains production software in Go, Python and React. He builds the internal tools and agent integrations we deliver, written so your team can own them after launch. (202 characters) |
 
 - **Where the bios come from.** Both follow the board's placeholder brief (background, then what the person does for clients) and the shape of the other three.
   - **Caroline:** her LinkedIn About section: product marketing, growth and go-to-market for SaaS companies across Brazil and South Korea, launches, positioning, activation and retention, starting from customer behaviour.
   - **Devin:** his LinkedIn experience: full-stack engineering since 2022 in Go, JavaScript, Python, React and MongoDB, shipping new product releases and maintaining legacy software, earlier front-end work for a large telecom's site.
   - **No employer is named**, as with Julie (#63). Nothing came from their posts.
-  - **Devin works with NextSketch part-time** (Nate, in session). His bio neither says it nor claims more (call 5).
+  - **Devin works with NextSketch part-time** (Nate, in session). His bio neither says it nor claims more, and Nate approved it that way (call 5).
+- **Approval:** Nate approved both bios as drafted, in session on 2026-12-09, so they're owner copy, as Nate's and Julie's were after #63.
 - **Unchanged:**
   - the eyebrow "Who you work with": now the board's, so its "DRAFT" comment is gone;
   - the headline "A small, senior-led team. On purpose." with coral "On purpose";
@@ -109,7 +110,7 @@ All in headless Chrome over CDP against a production build (`next start`), with 
 
 ## DRAFT lines (for Nate)
 
-- **Caroline's `bio`** and **Devin's `bio`** (the table above).
+- ~~Caroline's `bio` and Devin's `bio`~~: **approved as drafted** (2026-12-09).
 - `alt` lines: "Caroline, Lead Marketing Strategist at NextSketch", "Devin, Software Developer at NextSketch", "Julie, Director of Operations at NextSketch" (was "Julie, Client Partner at NextSketch").
 - Still DRAFT from #63, unchanged here: Nate's `alt`, "Nate, Founder and Lead Architect of NextSketch".
 
@@ -121,12 +122,12 @@ Everything else that renders in the section is the board's or already-approved o
 2. **Four people sit two over two at 436px**, rather than three over one or four across. This only matters if the team changes. Four across fits only from `xl:` (270px cards, back text at 14px); at `lg:` four 206px cards can't hold a 250-character bio.
 3. **A six-column grid, not a wrapping flex row.** The flex version worked, but the minified CSS rounded its widths, drawing the cards at 367.98px on a fractional x. The grid keeps them at exactly 368px on whole pixels, where the clips are sharpest (build note 38).
 4. **The two bios were cut to fit.** "leading" and "actually" left Caroline's. Devin's lost "from new releases to legacy code".
-5. **Devin's bio doesn't mention part-time.** It describes his engineering and what he builds for clients. If you want it said on the card, it's a few words, and it fits: Devin's back has the most room of the five.
+5. **Devin's bio doesn't mention part-time.** It describes his engineering and what he builds for clients. **Closed:** Nate approved the bio as drafted.
 6. **The two posters are builder-cut** from frame 0. Replace either with an owner still under the same name if you like.
 
 ## Deviations from the brief
 
-- **The bios didn't come as files:** they're builder-written from the LinkedIn profiles Nate named, so they're DRAFT rather than delivered owner copy. D14's "real bio" is met once Nate approves them.
+- **The bios didn't come as files:** they're builder-written from the LinkedIn profiles Nate named. Nate approved both as drafted, so D14's "real bio" is met.
 - The brief's "with the cards you shipped, and with three cards" was checked both ways: five shipped, and three was the first pass.
 - The 1024 width was shot after but not before. The first three cards at 1024 are the same by construction (three across in an 896px row).
 
@@ -142,6 +143,6 @@ Everything else that renders in the section is the board's or already-approved o
 
 ## For Nate
 
-- **Approve or edit Caroline's and Devin's bios** (and say whether Devin's should mention part-time).
+- ~~Approve or edit Caroline's and Devin's bios~~: approved as drafted (2026-12-09).
 - Review the builder calls and the DRAFT `alt` lines.
 - Open the PR from `v4/08-team` **into `sprint/v4`**.

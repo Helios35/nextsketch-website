@@ -431,14 +431,16 @@ export const ABOUT = {
    * Devin (Software Developer)** joined the same day (#92, amended): their
    * names and titles are the board's; their clips are the owner's,
    * installed byte-identical, with builder-cut first-frame posters at
-   * 960×960; **their `bio` and `alt` lines are builder DRAFT**, written
-   * from their LinkedIn profiles at Nate's direction (Caroline's About:
-   * product marketing and growth for SaaS companies across Brazil and
-   * South Korea, launches, positioning, activation and retention; Devin's
-   * experience: full-stack engineering in Go, Python and React, shipping
-   * new releases and keeping legacy code running). As with Julie, no
-   * employer is named. Devin works with NextSketch part-time (owner,
-   * 2026-12-09); his `bio` does not say either way.
+   * 960×960. **Their `bio` lines are owner-approved copy**
+   * (builder-written from their LinkedIn profiles at Nate's direction,
+   * approved as drafted by Nate on 2026-12-09): Caroline's from her
+   * About (product marketing and growth for SaaS companies across Brazil
+   * and South Korea, launches, positioning, activation and retention),
+   * Devin's from his experience (full-stack engineering in Go, Python and
+   * React, shipping new releases and keeping legacy code running). As
+   * with Julie, no employer is named. Devin works with NextSketch
+   * part-time (owner, 2026-12-09); his approved `bio` does not say so.
+   * Their `alt` lines are builder DRAFT.
    *
    * **Asha is an AI, and her row says so** (#66): her title, her `alt`
    * and the first words of her `bio`. All four of her fields are owner
