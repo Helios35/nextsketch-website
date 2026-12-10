@@ -1,7 +1,16 @@
 import { LEAD_ALERT, LEAD_GUIDE_ALERT } from "@/content/email";
-import { GUIDE_OFFER } from "@/content/guide";
+import { guideBySlug, POPUP_GUIDE, type Guide } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
-import type { CallPayload, LeadPayload, PersonPayload } from "@/lib/schema";
+import type { CallPayload, GuidePayload, LeadPayload, PersonPayload } from "@/lib/schema";
+
+/**
+ * The guide a sign-up asked for (#93): the one its `guide` slug names,
+ * or the pop-up's guide when it names none (a page cached from before
+ * #93). The schema already refused an unknown slug.
+ */
+export function guideOf(payload: GuidePayload): Guide {
+  return (payload.guide !== undefined && guideBySlug(payload.guide)) || POPUP_GUIDE;
+}
 
 /**
  * Lead formatting (Sprint 02 Unit 02; extended Unit 04; one short call
@@ -150,7 +159,7 @@ export function toAsanaTask(
       `Name:    ${payload.name}`,
       `Email:   ${payload.email}`,
       "",
-      `${LEAD_GUIDE_ALERT.guideLabel}: ${GUIDE_OFFER.heading}`,
+      `${LEAD_GUIDE_ALERT.guideLabel}: ${guideOf(payload).title}`,
     ].join("\n");
     return { name: `${signal.label} ${payload.name}`, notes };
   }

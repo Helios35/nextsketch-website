@@ -105,19 +105,24 @@ export const LEAD_FOLLOWUP_ALERT = {
  * brand inbox, so "just reply to this email" reaches Nate.
  */
 export const LEAD_GUIDE_EMAIL = {
-  subject: "Your copy of The Small Business Guide to AI",
+  /**
+   * Since #93 every guide has one email, written around the guide asked
+   * for: the subject and opening name it (for The Small Business Guide to
+   * AI they read exactly as Part B wrote them), the link is its PDF, and
+   * the line after the link is the guide's own `emailPointer`
+   * (`src/content/guide.ts`). The closing line below is the same for all.
+   */
+  subject: (guideTitle: string): string => `Your copy of ${guideTitle}`,
   /**
    * The paragraph the link closes. Greets the first word of the name the
    * visitor typed (the card asks one Name, the auto-reply greets a first
    * name), and the link label follows the colon.
    */
-  opening: (firstName: string): string =>
-    `Hi ${firstName}, here's your copy of The Small Business Guide to AI:`,
+  opening: (firstName: string, guideTitle: string): string =>
+    `Hi ${firstName}, here's your copy of ${guideTitle}:`,
   linkLabel: "Download the guide",
-  body: [
-    'Start with the "map one job this week" checklist near the end. It shows you where your first agent should go.',
-    "Want help with the rest? Just reply to this email.",
-  ],
+  /** After the guide's pointer line. */
+  body: ["Want help with the rest? Just reply to this email."],
   /**
    * DRAFT: Part B signs "Nate, Next Sketch". The brand is one word in all
    * copy (Rule 3.3, Taxonomy §8; "Next Sketch" is the legal line only).

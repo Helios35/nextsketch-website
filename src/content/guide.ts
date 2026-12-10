@@ -70,6 +70,12 @@ export type Guide = {
    * Content-Disposition, `next.config.ts`).
    */
   readonly downloadName: string;
+  /**
+   * The guide email's pointer into this guide (#93): the line after the
+   * link, saying where to start. The rest of the email is the same for
+   * every guide (`LEAD_GUIDE_EMAIL`, `email.ts`).
+   */
+  readonly emailPointer: string;
 };
 
 /**
@@ -78,6 +84,8 @@ export type Guide = {
  * to 512px, nothing else changed (call O10: no newer files arrived for
  * V4). Its title, line and bullets are the V4 Guides board's, word for
  * word; `topic` is builder DRAFT (the board's tiles say only "Topic").
+ * Its email pointer is the guide email's owner copy (#76, Part B),
+ * moved here from `email.ts` unchanged.
  */
 const SMALL_BUSINESS_GUIDE = {
   slug: "small-business-guide-to-ai",
@@ -95,6 +103,70 @@ const SMALL_BUSINESS_GUIDE = {
   pdf: "/guides/small-business-guide-to-ai.pdf",
   cover: "/guides/small-business-guide-to-ai-cover.png",
   downloadName: "The Small Business Guide to AI.pdf",
+  emailPointer:
+    'Start with the "map one job this week" checklist near the end. It shows you where your first agent should go.',
+} as const satisfies Guide;
+
+/**
+ * The Small Business Guide to Keeping AI in Check (#93, amended: Nate's
+ * second guide, 2026-12-10). The PDF is installed byte-identical. **The
+ * cover is builder-cut**: no cover file was delivered, so the book was
+ * cut from the PDF's own first page and set on black at 1024px, framed
+ * like the Growing Your AI cover Nate supplied. The title, the line (the
+ * PDF cover's), the page count, the read time and the bullets (its
+ * "Inside this guide") are the guide's own words; `topic` and
+ * `emailPointer` are builder DRAFT (the pointer is drawn from the
+ * guide's "Try this" page, "Six questions before your first agent").
+ */
+const KEEPING_AI_IN_CHECK_GUIDE = {
+  slug: "small-business-guide-to-keeping-ai-in-check",
+  title: "The Small Business Guide to Keeping AI in Check",
+  line: "How to let AI agents do real work without risking your clients, your data or your good name.",
+  pages: 14,
+  readTime: "About a 10-minute read",
+  /** DRAFT. */
+  topic: "AI",
+  bullets: [
+    "The eight ways an agent can go wrong, and the plain fix for each",
+    "The questions to answer before your first agent",
+    "How we build agents that keep you in charge",
+  ],
+  pdf: "/guides/small-business-guide-to-keeping-ai-in-check.pdf",
+  cover: "/guides/small-business-guide-to-keeping-ai-in-check-cover.png",
+  downloadName: "The Small Business Guide to Keeping AI in Check.pdf",
+  /** DRAFT. */
+  emailPointer:
+    "Start with the six questions near the end. Answer them with whoever does the job today, before your first agent goes in.",
+} as const satisfies Guide;
+
+/**
+ * The Small Business Guide to Growing Your AI (#93, amended: Nate's
+ * second guide, 2026-12-10). The PDF and the cover are installed
+ * byte-identical as delivered (the cover is 1024px, book on black). The
+ * title, the line (the PDF cover's), the page count, the read time and
+ * the bullets (its "Inside this guide") are the guide's own words;
+ * `topic` and `emailPointer` are builder DRAFT (the pointer is drawn
+ * from its "Try this" page, "Grade the AI you have now").
+ */
+const GROWING_YOUR_AI_GUIDE = {
+  slug: "small-business-guide-to-growing-your-ai",
+  title: "The Small Business Guide to Growing Your AI",
+  line: "How to go from one helpful AI tool to AI that runs through your whole business.",
+  pages: 14,
+  readTime: "About a 10-minute read",
+  /** DRAFT. */
+  topic: "AI",
+  bullets: [
+    'Why AI stalls at "helpful tool"',
+    "How to grow one working agent into AI that runs the business",
+    "The four jobs every agent needs, and a quick way to grade yours",
+  ],
+  pdf: "/guides/small-business-guide-to-growing-your-ai.pdf",
+  cover: "/guides/small-business-guide-to-growing-your-ai-cover.png",
+  downloadName: "The Small Business Guide to Growing Your AI.pdf",
+  /** DRAFT. */
+  emailPointer:
+    'Start with "Grade the AI you have now" near the end. It shows how far the AI you already use can go.',
 } as const satisfies Guide;
 
 /**
@@ -106,20 +178,42 @@ const SMALL_BUSINESS_GUIDE = {
  * (`next.config.ts` gives every PDF here its download name and keeps it
  * out of search), and, with unit 10, its page text. The one it replaces
  * moves to the first spot in the grid by itself.
+ *
+ * **The order is Nate's** (2026-12-10): Keeping AI in Check takes the
+ * big card; Growing Your AI, then The Small Business Guide to AI, fill
+ * "More guides".
  */
-export const GUIDES: readonly Guide[] = [SMALL_BUSINESS_GUIDE];
+export const GUIDES: readonly Guide[] = [
+  KEEPING_AI_IN_CHECK_GUIDE,
+  GROWING_YOUR_AI_GUIDE,
+  SMALL_BUSINESS_GUIDE,
+];
 
 /**
- * The pop-up's guide (#76): the same files as the guide above, read
- * from its entry so no path is written twice. It stays pinned to this
- * guide, whose title the pop-up's copy names, until V4 unit 11 points
- * the pop-up at the newest guide.
+ * A guide by its slug: what a guide sign-up names (#93). `undefined` for
+ * a slug no guide has.
+ */
+export function guideBySlug(slug: string): Guide | undefined {
+  return GUIDES.find((guide) => guide.slug === slug);
+}
+
+/**
+ * The pop-up's guide (#76): the same files as its entry, read from it so
+ * no path is written twice, and its `slug`, which the pop-up's sign-up
+ * names (#93). It stays pinned to The Small Business Guide to AI, whose
+ * title the pop-up's copy names, until V4 unit 11 points the pop-up at
+ * the newest guide. A sign-up that names no guide (a page cached from
+ * before #93) means this one.
  */
 export const GUIDE_ASSETS = {
+  slug: SMALL_BUSINESS_GUIDE.slug,
   pdf: SMALL_BUSINESS_GUIDE.pdf,
   cover: SMALL_BUSINESS_GUIDE.cover,
   downloadName: SMALL_BUSINESS_GUIDE.downloadName,
 } as const;
+
+/** The pop-up's guide, whole: what a sign-up naming no guide gets. */
+export const POPUP_GUIDE: Guide = SMALL_BUSINESS_GUIDE;
 
 /**
  * The Guides page, `/guides` (#93, V4 unit 09). The V4 Guides board's

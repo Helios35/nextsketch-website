@@ -7,13 +7,14 @@ import {
   LEAD_GUIDE_ALERT,
   LEAD_GUIDE_EMAIL,
 } from "@/content/email";
-import { GUIDE_ASSETS, GUIDE_OFFER } from "@/content/guide";
+import { GUIDE_OFFER } from "@/content/guide";
 import { stepChoiceLabel } from "@/content/modal";
 import type { Delivery } from "@/lib/lead-delivery";
 import {
   type AskKind,
   callLines,
   firstName,
+  guideOf,
   leadSignal,
 } from "@/lib/lead-format";
 import type {
@@ -261,20 +262,23 @@ async function sendGuideEmail(
   origin: string,
 ): Promise<boolean> {
   const copy = LEAD_GUIDE_EMAIL;
-  const link = new URL(GUIDE_ASSETS.pdf, origin).toString();
-  const opening = copy.opening(firstName(payload.name));
+  // The guide asked for (#93): its title, its PDF and its pointer line.
+  const guide = guideOf(payload);
+  const link = new URL(guide.pdf, origin).toString();
+  const opening = copy.opening(firstName(payload.name), guide.title);
+  const body = [guide.emailPointer, ...copy.body];
 
   const text = [
     `${opening} ${copy.linkLabel} (${link}).`,
     "",
-    ...copy.body.flatMap((line) => [line, ""]),
+    ...body.flatMap((line) => [line, ""]),
     copy.signoff,
   ].join("\n");
 
   const html = wrapHtml(
     [
       `<p>${escapeHtml(opening)} <a href="${escapeHtml(link)}">${escapeHtml(copy.linkLabel)}</a>.</p>`,
-      ...copy.body.map((line) => `<p>${escapeHtml(line)}</p>`),
+      ...body.map((line) => `<p>${escapeHtml(line)}</p>`),
       `<p>${escapeHtml(copy.signoff)}</p>`,
     ].join("\n"),
   );
@@ -283,7 +287,7 @@ async function sendGuideEmail(
     from,
     to: payload.email,
     replyTo: SITE.email,
-    subject: copy.subject,
+    subject: copy.subject(guide.title),
     text,
     html,
   });
@@ -322,7 +326,7 @@ async function sendGuideAlert(
       ...repeat.lines,
       { label: GUIDE_OFFER.fields.name.label, text: payload.name },
       { label: GUIDE_OFFER.fields.email.label, text: payload.email },
-      { label: LEAD_GUIDE_ALERT.guideLabel, text: GUIDE_OFFER.heading },
+      { label: LEAD_GUIDE_ALERT.guideLabel, text: guideOf(payload).title },
       { label: LEAD_ALERT.capturedLabel, text: capturedAt },
       { text: LEAD_ALERT.replyHint },
     ],

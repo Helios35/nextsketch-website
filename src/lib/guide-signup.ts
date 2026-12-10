@@ -9,8 +9,12 @@ import { leadPayloadSchema } from "@/lib/schema";
 
 export type GuideSignupStatus = "idle" | "submitting" | "success" | "failure";
 
-/** The two files a sign-up hands over. */
-type GuideFile = { readonly pdf: string; readonly downloadName: string };
+/** The guide a sign-up is for: its slug (sent with the lead, #93) and its file. */
+type GuideFile = {
+  readonly slug: string;
+  readonly pdf: string;
+  readonly downloadName: string;
+};
 
 /** Save a guide under its clean name (the PDF is same-origin). */
 export function downloadGuide(file: GuideFile): void {
@@ -30,7 +34,9 @@ export function downloadGuide(file: GuideFile): void {
  * pop-up's form, capture and download path, don't fork them").
  *
  * **One capture path.** It submits through the modal's seam
- * (`submitQualification` → `POST /api/qualify`) as `kind: "guide"`, so
+ * (`submitQualification` → `POST /api/qualify`) as `kind: "guide"`,
+ * naming the guide by its slug (#93, amended: there are three guides),
+ * so
  * the lead is re-validated server-side, written to the Sheet that gates
  * success (one person, one lead, #83: a repeat email updates that row
  * and gets no second guide email), tasked and alerted to Nate under
@@ -65,6 +71,8 @@ export function useGuideSignup(file: GuideFile, startedAt: () => number) {
        failure line with nothing sent. */
     const parsed = leadPayloadSchema.safeParse({
       kind: "guide",
+      // Which guide (#93), so the email names and links this one.
+      guide: file.slug,
       name,
       email,
       _hp: hp,
