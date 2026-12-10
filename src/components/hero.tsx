@@ -1,8 +1,8 @@
-import { Fragment } from "react";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { CapabilityStrip } from "@/components/capability-strip";
 import { HeroLoop } from "@/components/hero-loop";
 import { ModalTrigger } from "@/components/modal-trigger";
+import { ProofBand } from "@/components/proof-band";
 import { LANDING } from "@/content/copy";
 
 /**
@@ -34,18 +34,29 @@ import { LANDING } from "@/content/copy";
  * coral. Over the footage, and only here, text and the logo carry the
  * over-video shadow tokens.
  *
+ * **V4 (decision-log #90, V4 unit 06):** the V4 Home board's lines
+ * (`LANDING`), the strip names the three steps, the button reads "Book
+ * a 20-minute call" and opens the call form with no step picked, and
+ * **the trust strip sits at the foot of the stage** (`ProofBand` with
+ * `inHero`), so it is on the first screen. The gap from the headline
+ * row to the strip, and from the strip to the stage's foot, are the
+ * board's (its hero's bottom padding plus the band's 2rem). The footage,
+ * the scrim, the header block, the strip and the layout are unchanged.
+ *
  * Server component; the interactive pieces are the CTA, the shared
  * <ModalTrigger> at Button's `large` size (it replaced the hand-rolled
  * HeroCta, which drew the same button; build-note 34), which opens the
  * qualification modal, and the decorative <HeroLoop> footage.
  */
 
-/** Match against accentWords ignoring case and trailing punctuation. */
-const ACCENT_WORDS = new Set<string>(LANDING.accentWords);
-const normalize = (word: string) => word.replace(/[^a-z]/gi, "").toLowerCase();
+/**
+ * The coral payoff, matched against the headline verbatim (#90; it was
+ * a word set until then). Unmatched, the headline renders unaccented.
+ */
+const ACCENT_START = LANDING.headline.indexOf(LANDING.accentPhrase);
 
 export function Hero() {
-  const words = LANDING.headline.split(" ");
+  const { headline, accentPhrase } = LANDING;
 
   return (
     <section aria-labelledby="hero-headline" className="relative">
@@ -84,24 +95,22 @@ export function Hero() {
         </div>
 
         {/* Headline + CTA (left) | coral-italic supporting line (right). */}
-        <div className="relative z-10 w-full px-6 pb-16 sm:px-8 sm:pb-24 lg:px-16 lg:pb-28">
+        <div className="relative z-10 w-full px-6 pb-8 sm:px-8 lg:px-16">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
             <div className="w-full space-y-6 sm:w-1/2">
               <h1
                 id="hero-headline"
-                aria-label={LANDING.headline}
                 className="font-serif text-4xl leading-[1.08] font-bold tracking-tight text-foreground text-shadow-over-video sm:text-5xl md:text-6xl lg:text-7xl"
               >
-                {words.map((word, i) => (
-                  <Fragment key={`${word}-${i}`}>
-                    {ACCENT_WORDS.has(normalize(word)) ? (
-                      <span className="text-brand">{word}</span>
-                    ) : (
-                      word
-                    )}
-                    {i < words.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
+                {ACCENT_START === -1 ? (
+                  headline
+                ) : (
+                  <>
+                    {headline.slice(0, ACCENT_START)}
+                    <span className="text-brand">{accentPhrase}</span>
+                    {headline.slice(ACCENT_START + accentPhrase.length)}
+                  </>
+                )}
               </h1>
               <div
                 className="motion-safe:animate-rise-in"
@@ -132,6 +141,13 @@ export function Hero() {
                 {LANDING.audienceLine}
               </p>
             </div>
+          </div>
+          {/* The trust strip (#58), in the hero since #90. The margin is
+              the board's gap: the hero's old bottom padding (4rem, 6rem
+              from `sm:`, 7rem from `lg:`) plus the band's 2rem; the
+              block's `pb-8` is the band's own 2rem below it. */}
+          <div className="mt-24 sm:mt-32 lg:mt-36">
+            <ProofBand inHero />
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { SERVICES } from "@/content/services";
+import { STEPS } from "@/content/steps";
 import { ROUTES, sectionHref } from "@/lib/types";
 import type {
   AccentName,
@@ -26,9 +26,16 @@ export const SITE = {
    * replace the 2026-06 drafts approved under #3, which predated #19
    * and carried its em dashes.
    */
-  title: "NextSketch | Agentic Systems and AI Automation for Small Business",
+  /**
+   * V4 (decision-log #90, V4 unit 06): the three steps, not the two
+   * offerings, so neither says "AI product development". Builder DRAFT.
+   * The #59 pair they replace: "NextSketch | Agentic Systems and AI
+   * Automation for Small Business" and "...AI automation and AI product
+   * development, based in Downers Grove, IL."
+   */
+  title: "NextSketch | AI Strategy, Internal Tools and AI Agents for Small Business",
   description:
-    "We map how your business runs, then build AI agents into the work and keep them improving. AI automation and AI product development, based in Downers Grove, IL.",
+    "We map how your business runs, then take repeat work off your team: AI set up and taught to your team, software you own, or AI agents built into your tools. Based in Downers Grove, IL.",
 } as const;
 
 /**
@@ -161,14 +168,28 @@ export const HERO = {
 
 /**
  * Landing hero (single-page site) — the dark cinematic re-skin of the
- * supplied template, mapped to NextSketch messaging. Every string here
- * traces to an approved source:
+ * supplied template, mapped to NextSketch messaging.
+ *
+ * **V4 (decision-log #90, V4 unit 06): the V4 Home board's hero, word
+ * for word (D4).** The headline, its coral phrase "their plate", the
+ * supporting line "We map how your business runs, then fix the slow
+ * parts." and the button "Book a 20-minute call" (Rule 3.1, #81; it
+ * opens the call form with no step picked) are the board's. The
+ * audience line is call O6's: the board's first sentence with "For law
+ * firms and real estate teams." in place of "For small and medium
+ * businesses." The strip names the three steps, read from `STEPS`. A
+ * Rule 4.1 edit that replaces #51's headline and line and #58's
+ * audience line. The trust strip (`PROOF`) sits in the hero since #90.
+ * The history below is the record of the lines #90 replaced:
  * - headline: owner-supplied, verbatim (decision-log #51, 2026-10-14),
  *   superseding #18's "From idea to production. Gain a real partner.",
  *   which itself superseded Messaging Kit §05 Hero Option A ("From idea
  *   to production. And we stay."). Rule 4.1 no longer traces the hero
  *   to §05: do not "correct" this back to either earlier line.
- * - accentWords: the payoff rendered in the coral brand accent (#47).
+ * - accentPhrase (`accentWords` until #90, a word set matched one word
+ *   at a time; the board's phrase ends before the period, which a word
+ *   match would have coloured): the payoff rendered in the coral brand
+ *   accent (#47), matched against `headline` verbatim.
  *   It moved with the headline (#51) to the headline's closing promise,
  *   "work in production", as one coral phrase: the old pair also sat at
  *   the end ("production" / "partner"). Kept at the end on purpose:
@@ -186,7 +207,8 @@ export const HERO = {
  *   allowed it into the hero only if the hero still fit at 1024x768,
  *   and the right column is shorter than the headline column there, so
  *   it adds no height (build-note 36 has the measurements).
- * - capabilities: the two offerings (Taxonomy §1, exact casing, #53),
+ * - capabilities: the three steps since #90, read from `STEPS`; until
+ *   then the two offerings (Taxonomy §1, exact casing, #53),
  *   shown as the slow capability strip sanctioned in UX spec §Motion
  *   inventory — no invented numbers or social proof (Brand Philosophy
  *   §10, Rule 4.3). **Read from `SERVICES`**, so the strip, the cards
@@ -203,15 +225,19 @@ export const HERO = {
  */
 export const LANDING = {
   wordmark: SITE.name,
-  headline:
-    "We build agentic systems and digital products that work in production",
-  accentWords: ["work", "in", "production"],
-  supportingLine:
-    "Software your business runs on that we maintain",
+  headline: "Your team loses hours to repeat work. We take it off their plate.",
+  /**
+   * Kept at the end on purpose, as #51's was: coral holds 4.5:1 over the
+   * footage only inside the hero scrim's solid band, which the bottom
+   * lines sit in at every width.
+   */
+  accentPhrase: "their plate",
+  supportingLine: "We map how your business runs, then fix the slow parts.",
+  /** Call O6 (the board says "For small and medium businesses."). */
   audienceLine:
-    "For small and medium businesses that want AI doing real work, not another demo.",
-  capabilities: SERVICES.map((service) => service.name),
-  cta: "Start a Conversation",
+    "With AI that does real work, or software you own. For law firms and real estate teams.",
+  capabilities: STEPS.map((step) => step.name),
+  cta: "Book a 20-minute call",
   /** Accessible name for the decorative capability strip. */
   capabilitiesLabel: "What we build",
   backgroundVideo: "/hero-loop.mp4",
@@ -229,7 +255,11 @@ export const LANDING = {
 export const MANIFESTO = {
   /** Section eyebrow — mono micro-label above the headline. Owner copy (#55). */
   eyebrow: "Process mapping",
-  headline: "Most firms drop agents in and hope. We map first.",
+  /**
+   * V4 Home board copy (#90): "AI" where #55 said "agents", because the
+   * map now leads to any of the three steps.
+   */
+  headline: "Most firms drop AI in and hope. We map first.",
   /**
    * The headline's coral payoff phrase (docs/04-ux-spec.md
    * §Typography), matched against `headline` verbatim. Edit the two
@@ -237,16 +267,27 @@ export const MANIFESTO = {
    * unaccented. Moved here from manifesto-section.tsx (build-note 34).
    */
   accentPhrase: "map first",
+  /**
+   * The V4 Home board's two paragraphs (#90), in one left column. The
+   * second closes on `keep`, set `font-medium` as the board sets it.
+   * #55's two paragraphs (product and UX, agents) are replaced.
+   */
   body: [
-    "We come from product and UX, so we start where good products start: how the work really happens. Using the same process maps UX teams use, we trace how a request moves from inbox to done and mark every step someone repeats by hand.",
-    "That map shows where an agent saves real time and where it would just add noise. We build agents into those spots, check them against your live work, and keep tuning them every month. If the map shows nothing worth building, we'll tell you.",
+    "We trace how a request moves from inbox to done and mark every step your team repeats by hand.",
+    "That map shows where AI or new software saves real time, and where it would just add noise. If nothing is worth building, we'll tell you.",
   ],
+  keep: "You keep the map either way.",
+  /** The four phases' accessible name, under the map (the board's). */
+  phasesLabel: "How we work",
 } as const;
 
 /**
  * Process — Map, Build, Validate, Optimize (decision-log **#55**, owner
- * copy 2026-10-15). Read by `/`'s Process section and by both service
- * routes' §How it works. It no longer traces to Messaging Kit §05:
+ * copy 2026-10-15). **Since #90 (V4 unit 06) the phases sit under the
+ * process map in Process mapping (`#why`), on `#process`**, so the
+ * heading, its payoff phrase and the eyebrow are no longer rendered
+ * (dormant); the phase lines are the V4 Home board's. The step pages
+ * carry their own four (#88); until #88 the service routes read these. It no longer traces to Messaging Kit §05:
  * Strategy became Map, Partner became Optimize, and Validate is
  * unchanged. Slugs follow the names (Taxonomy §2), so none is a fossil;
  * they appear in no URL and no payload.
@@ -278,7 +319,7 @@ export const PROCESS = {
       slug: "map",
       name: "Map",
       description:
-        "We map your process, your team, and how the work really gets done. Every step someone repeats by hand gets marked. That's where agents go, and where they don't.",
+        "We map your process, your team, and how the work really gets done. Every step someone repeats by hand gets marked. That's where AI or software helps, and where it doesn't.",
       accent: "gold",
     },
     {
@@ -286,7 +327,7 @@ export const PROCESS = {
       slug: "build",
       name: "Build",
       description:
-        "We build what we mapped, with an AI-accelerated workflow. Agents go into the tools you already use, or into a new product built around them.",
+        "We build what the map calls for: AI set up for your team, software you own, or agents inside your tools.",
       accent: "lavender",
     },
     {
@@ -302,7 +343,7 @@ export const PROCESS = {
       slug: "optimize",
       name: "Optimize",
       description:
-        "We stay. Every month we watch what's running, fix what breaks when your tools change, and tune the agents so they keep getting better.",
+        "We stay. Every month we watch what's running, fix what breaks when your tools change, and keep improving what we built.",
       accent: "sage",
     },
   ] as const satisfies readonly ProcessPhase[],
@@ -459,18 +500,23 @@ export const FIT = {
   ],
 } as const;
 
+/**
+ * The next step (#start): the V4 Home board's close, word for word
+ * (#90). "Book a 20-minute call" opens the call form with no step
+ * picked (D10). The eyebrow was a Redesign Unit 02 draft; the board
+ * makes it owner copy.
+ */
 export const FINAL_CTA = {
-  /** Section eyebrow — DRAFT pending owner approval (Redesign Unit 02). */
   eyebrow: "The next step",
-  headline: "Ready to build? Let's figure out if we're the right fit.",
+  headline: "Not sure where to start? Give us 20 minutes.",
   /**
    * The headline's coral payoff phrase, matched against `headline`
-   * verbatim. Shared by `/`'s Final CTA and the service routes' close.
-   * Moved here from those two components (build-note 34).
+   * verbatim (build-note 34). Home's alone since #88: the step pages
+   * carry their own close.
    */
-  accentPhrase: "right fit",
-  body: "Start with a conversation. We'll understand what you're trying to build, where you are, and whether NextSketch is the right partner. No pitch. No pressure. Just an honest assessment.",
-  cta: "Start a Conversation",
+  accentPhrase: "20 minutes",
+  body: "We'll tell you honestly where AI fits in your business, and where it doesn't. No pitch, no pressure.",
+  cta: "Book a 20-minute call",
 } as const;
 
 /**

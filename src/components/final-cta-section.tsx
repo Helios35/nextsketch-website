@@ -27,6 +27,12 @@ const ACCENT_PHRASE = FINAL_CTA.accentPhrase;
  * degrades to the mailto escape hatch without JS — the E3 path
  * (docs/05-business-rules.md) that was this CTA's interim behavior
  * in unit 05.
+ *
+ * **V4 (decision-log #90, V4 unit 06):** (06) The next step, the V4
+ * Home board's copy (`FINAL_CTA`): "Not sure where to start? Give us 20
+ * minutes.", its line, and "Book a 20-minute call", which opens the call
+ * form with no step picked (D10). It was (05) until Questions took that
+ * number.
  */
 export function FinalCtaSection() {
   const headline = FINAL_CTA.headline;
@@ -40,7 +46,7 @@ export function FinalCtaSection() {
     >
       <ScrollReveal>
         <SectionHeading
-          index="05"
+          index="06"
           eyebrow={FINAL_CTA.eyebrow}
           className="max-w-3xl"
         >

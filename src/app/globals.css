@@ -58,9 +58,9 @@
 
   /* fin's dark categorical steps, kept under fin's names as the source
      values of the colours below that say what each is for: `step-1`,
-     `step-2`, `law` and `real-estate` (decision-log #80) and the five
-     level colours (#67). `chart-3` (amber) has no job of its own beyond
-     Level 2 and is for charts only. Their interface-chrome job (#31,
+     `step-2`, `law` and `real-estate` (decision-log #80); the five
+     level colours (#67) retired with #90. `chart-3` (amber) has no job
+     of its own since Level 2 retired and is for charts only. Their interface-chrome job (#31,
      carried by #47) retired with the wireframes (#60). A component never
      writes `chart-*`: it writes the name that says what the colour is
      for. */
@@ -89,9 +89,10 @@
    * `status-warning` and `status-good`; here they mean a step and a
    * done state, never a status), and the other four point at the chart
    * step that already held their value, so each value lives once.
-   * Until units 04 to 06 replace the two offerings' surfaces, the offer
-   * tab and the levels band's offer lines read `step-3` (agentic) and
-   * `done` (product) and look exactly as before.
+   * Until units 04 to 06 replaced the two offerings' surfaces, the
+   * offer tab and the levels band's offer lines read `step-3` (agentic)
+   * and `done` (product). Since #90 (V4 unit 06) no live surface draws
+   * an offering: `step-3` marks Step 3 and `done` the done states.
    *
    * A colour is a mark (a dot, a square, a thin bar, an icon or a small
    * label), never a fill or a background, except the guide card and
@@ -111,17 +112,13 @@
   --real-estate: var(--chart-5);
 
   /*
-   * The five levels of AI (decision-log #67, #69): fin's chart steps,
-   * one each (the 5 Levels doc's light values are fin's light set). Each
-   * level keeps one colour and one shape everywhere (`LevelMark`). They
-   * stay until V4 unit 06 takes the last level surface off the site
-   * (D8); then they retire.
+   * The five level colours (`level-1` to `level-5`, decision-log #67,
+   * #69) are RETIRED (#90, V4 unit 06): the levels band was the last
+   * level surface, and it left Home (sprint decision D8). The dormant
+   * `LevelMark` and `LevelsBand` still compile; their level classes
+   * now generate no CSS. The values were fin's chart steps 2, 3, 1, 4
+   * and 5.
    */
-  --level-1: var(--chart-2);
-  --level-2: var(--chart-3);
-  --level-3: var(--chart-1);
-  --level-4: var(--chart-4);
-  --level-5: var(--chart-5);
 
   /*
    * The free guide card (decision-log #76), and nothing else: the
@@ -174,11 +171,6 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-level-1: var(--level-1);
-  --color-level-2: var(--level-2);
-  --color-level-3: var(--level-3);
-  --color-level-4: var(--level-4);
-  --color-level-5: var(--level-5);
   --color-step-1: var(--step-1);
   --color-step-2: var(--step-2);
   --color-step-3: var(--step-3);

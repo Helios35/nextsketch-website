@@ -185,7 +185,19 @@ export function ProcessMapDiagram() {
                           <span className={`${MONO} text-muted-foreground`}>
                             {String(i + 1).padStart(2, "0")}
                           </span>
-                          <span className={`${MONO} text-muted-foreground`}>
+                          {/* The done step's tag in the done colour (#80,
+                              #90): beside the word "Done", so colour is
+                              never the only signal. A by-hand step's tag
+                              keeps clear of its agent slot in the wide
+                              drawing: the slot covers the box's top-right
+                              corner and scales with the map while the tag
+                              does not, so at the full content width of
+                              #90 it covered the end of "By hand". The
+                              padding is a share of the box, so it scales
+                              with the slot. */}
+                          <span
+                            className={`${MONO} ${"done" in step ? "text-done" : "text-muted-foreground"} ${step.byHand ? "@2xl:pr-[12%]" : ""}`}
+                          >
                             {step.tag}
                             {"detail" in step && (
                               <span className="@2xl:hidden">

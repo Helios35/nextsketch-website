@@ -1,3 +1,4 @@
+import { INLINE_LINK_CLASS } from "@/components/arrow-link";
 import { PlusIcon } from "@/components/plus-icon";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SectionHeading } from "@/components/section-heading";
@@ -8,6 +9,12 @@ interface FaqSectionProps {
   headingId: string;
   /** Mono micro-label above the heading ("Questions"). */
   eyebrow: string;
+  /**
+   * Home's structural index, "(05)" (#90): the coral "(nn)" Home's
+   * sections carry before the eyebrow. Omitted on `/pricing` and the
+   * step pages, which have no section numbers.
+   */
+  index?: string;
   /** The display heading ("Pricing questions."). */
   headline: string;
   /** Its coral payoff phrase, matched against `headline` verbatim. */
@@ -46,10 +53,15 @@ interface FaqSectionProps {
  *
  * The section it replaced, the old six Messaging Kit Q&As under "Common
  * questions" (`FAQ_ITEMS`, `FAQ.headline`), stays dormant on disk.
+ *
+ * **Home (#90, V4 unit 06)** passes `index` ("(05)") and `id="faq"`,
+ * and its "How much does it cost?" closes on a link (`FaqItem.link`,
+ * the inline coral link).
  */
 export function FaqSection({
   headingId,
   eyebrow,
+  index,
   headline,
   accentPhrase,
   items,
@@ -61,7 +73,7 @@ export function FaqSection({
   return (
     <section id={id} aria-labelledby={headingId} className={className}>
       <ScrollReveal>
-        <SectionHeading eyebrow={eyebrow} className="max-w-3xl">
+        <SectionHeading eyebrow={eyebrow} index={index} className="max-w-3xl">
           <span id={headingId}>
             {phraseStart === -1 ? (
               headline
@@ -97,6 +109,17 @@ export function FaqSection({
               <div className="pb-8 md:pb-10">
                 <p className="max-w-prose text-base leading-relaxed text-foreground md:text-lg">
                   {item.answer}
+                  {/* A closing link, as Home's "How much does it cost?"
+                      ends on "See pricing." (#90). */}
+                  {item.link !== undefined && (
+                    <>
+                      {" "}
+                      <a href={item.link.href} className={INLINE_LINK_CLASS}>
+                        {item.link.label}
+                      </a>
+                      .
+                    </>
+                  )}
                 </p>
               </div>
             </details>
