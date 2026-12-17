@@ -29,7 +29,7 @@ Behind it runs a **durable lead pipeline**: every captured lead is written to th
 
 **Out — for good (cut):**
 - Calendly / "book a call" / contact page · pricing · e-commerce · CMS · client portal.
-- Any database, login, or second backend (the one lead route is the entire server). CRM / nurture sequences. Blog / newsletter.
+- Any database, login, or second backend (the one lead route is the entire server). CRM / nurture sequences (since #100, post-MVP, the leads also reach HubSpot as the CRM; no sequences). Blog / newsletter.
 
 ## What this means for the build
 
