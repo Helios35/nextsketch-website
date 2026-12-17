@@ -112,7 +112,7 @@
 - **More rows marked than the brief lists:** besides #7, #8, #58, #76, #83 and #84, the decision log marks **#9** (Resend, superseded), **#94** (Asked For, superseded) and **#100** (narrowed), since #101 directly changes each.
 - **The runbook's Apps Script redeploy steps and the old V4 smoke test are replaced, not kept inline:** they describe operating a retired system. Each section says it is retired and points at the runbook's version 2.11 in git for the full text; the tech spec does the same for the Sheet record, the delivery seam and notification (its version 3.4).
 - **The repo's `scripts/inbound-leads.gs` is removed.** I read "don't delete the Sheet or its Apps Script" as the live Sheet and the deployed script in Google (untouched) and outcome 5 ("nothing left in … scripts") as the repo copy. A judgment call, below.
-- **Three preview submissions were released** (one per form, as the brief asks). They created three marketing contacts (below); the workflows were off, so no email should have gone, which I did not check in HubSpot.
+- **Three preview submissions were released** (one per form, as the brief asks). They created three marketing contacts (below). **Correction (2026-12-17, later the same day):** the two follow-up workflows had been switched on at about 7:46 to 8:07 AM CST, before the releases (about 8:11 to 8:13 AM), so the card and call releases each sent one real email to their own test address: "Website guide follow-up" to `hello+hs101-card@nextsketch.com` and "Website call follow-up" to `hello+hs101-call@nextsketch.com` (each email showed one delivery). The waitlist has no workflow.
 
 ## Judgment calls (each waiting on a yes or a change)
 
@@ -128,7 +128,7 @@
 
 - A real production submission (it needs the merge, then the merge gate's emails).
 - Real HubSpot refusing, failing or hanging: the stand-in did that locally, since probing HubSpot leaves real submissions (build note 61).
-- HubSpot's emails themselves (not live), and whether releasing the three test submissions set off any automation (the workflows were off on 2026-12-16).
+- HubSpot's emails as a lead receives them in an inbox (previewed with the test contacts only; see the merge-gate check below).
 - Safari, Firefox, iOS and Android.
 
 ## For Nate
@@ -147,3 +147,17 @@
    - contacts `hello+hs101-card@nextsketch.com` (270977541534), `hello+hs101-call@nextsketch.com` (270977116564) and `hello+hs101-waitlist@nextsketch.com` (270983364733), all marketing contacts;
    - two unreleased guide submissions in the guide form's Spam tab (615754378274, the box; 615752073126, the pop-up), which HubSpot deletes on 2027-03-17.
 4. **Decide:** the judgment calls above.
+
+## The merge-gate check (2026-12-17, after Nate said the gate should be done)
+
+Read in HubSpot, nothing changed:
+
+- **The footer address is set** (Next Sketch LLC, 36 North Cass Ave, Unit #5162, Westmont, IL 60559), and "Website guide follow-up" and "Website call follow-up" are **published**. Previewed with the test contacts, both render as built: "Hi Test, here's your copy of The Small Business Guide to Keeping AI in Check:" with that guide's link, and "Hi Test, / Thanks for asking for a 20-minute call. / Reply to this email with a few times that work and we'll set it up.", each with the footer.
+- **Book a Call's workflow is on** and sends "Website call follow-up". Re-enrollment is on.
+- **The guide form's workflow is on, but sends a different email: "AI Guide Download"** (published 8:27 AM CST, the workflow edited 8:29 AM, both by Carol), not "Website guide follow-up". Re-enrollment is on. Its preview, with a contact whose first name is "Test":
+  - the heading reads **"Hello Carol here is how to get hours back with AI, safely."**: typed text, not a first-name token, so every guide lead would be greeted as Carol;
+  - it always names and links **The Small Business Guide to Keeping AI in Check**, whatever guide the sign-up was for, so a sign-up on the Growing Your AI or Small Business Guide to AI page gets the wrong guide;
+  - its "Book a Call" button links to a HubSpot meetings page (`meetings.hubspot.com/nathan-ivy`), where #84 books calls by email, with no booking link, until the calendar sprint;
+  - smaller: the from name is "Nathan Ivy" (the drafts said "NextSketch"), and two images' alt text is "Design sem nome" (an export name), which shows in plain-text mail.
+- **So the gate is met for calls, not yet for guides.** Recommendation: point the guide form's workflow back at "Website guide follow-up" (or fix "AI Guide Download": a first-name token, and `ns_guide_name` and `ns_guide_link` tokens in place of the fixed guide) before the merge. Re-enrollment on both means a repeat request gets the email again: Nate's call (#83 left it to the workflows).
+
