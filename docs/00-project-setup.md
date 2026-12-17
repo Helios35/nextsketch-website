@@ -44,4 +44,4 @@ Lint, typecheck, build green locally and in CI · build-notes written to `briefs
 
 **Was deferred at foundation (owner decision 2026-06-11); resolved in Sprint 02:**
 - [x] Vercel connected, preview deploy loads
-- [~] Env vars set in Vercel — the full lead-pipeline set (Sheet / Asana / Resend) is in `07-technical-spec.md` §Environment variables; `LEADS_SHEET_WEBHOOK_URL` gates capture and is set first. Live go-live verification is owner-gated (`08-runbook.md` smoke test).
+- [~] Env vars set in Vercel — the full lead-pipeline set (Sheet / Asana / Resend) is in `07-technical-spec.md` §Environment variables; `LEADS_SHEET_WEBHOOK_URL` gates capture and is set first. *(Since decision-log #101 the lead path reads no env var: HubSpot's IDs are public, in `src/lib/hubspot.ts`, and the six old variables are for Nate to remove; `resend`, added in setup step 2 above, is uninstalled.)* Live go-live verification is owner-gated (`08-runbook.md` smoke test).
