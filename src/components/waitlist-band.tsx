@@ -159,6 +159,9 @@ export function WaitlistBand() {
               method="post"
               encType="text/plain"
               onSubmit={handleSubmit}
+              // Not sent to HubSpot (#100: no HubSpot form for it yet);
+              // its tracking code's form collection must not capture it.
+              data-hs-do-not-collect="true"
               className="flex flex-col gap-3 sm:flex-row sm:items-end"
             >
               <label className="block grow">

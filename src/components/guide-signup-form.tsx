@@ -154,6 +154,9 @@ export function GuideSignupForm({
           }
         : {})}
       onSubmit={signup.submit}
+      // HubSpot gets this sign-up from the server (#100); its tracking
+      // code's form collection must not capture it a second time.
+      data-hs-do-not-collect="true"
       className={t.form}
     >
       <div className={t.grid}>

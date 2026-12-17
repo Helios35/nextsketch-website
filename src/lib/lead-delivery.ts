@@ -43,8 +43,10 @@ function errMsg(reason: unknown): string {
 /**
  * Durable hand-off seam for a validated lead (Sprint 02 Unit 02) — the
  * boundary `POST /api/qualify` hands a validated payload to. Two
- * destinations, no more (sprint plan Decision 2 — no CRM/HubSpot/
- * Klaviyo path):
+ * destinations here (sprint plan Decision 2). HubSpot, the CRM since
+ * decision-log #100, is not one of them: the route sends it on its own,
+ * best-effort and after the response (`src/lib/lead-hubspot.ts`), so it
+ * can never touch the verdict this seam gives:
  *
  *   • Google Sheet "Inbound Leads" — the **durable system of record**,
  *     the row Nate scans. A capture succeeds only once this row is

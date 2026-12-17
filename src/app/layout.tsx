@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ApolloTracker } from "@/components/apollo-tracker";
 import { GuideOffer } from "@/components/guide-offer";
+import { HubSpotTracker } from "@/components/hubspot-tracker";
 import { QualificationModalProvider } from "@/components/qualification-modal-provider";
 import { SHARE_PICTURE, SITE } from "@/content/copy";
 import "./globals.css";
@@ -91,13 +92,15 @@ export default function RootLayout({
           <GuideOffer />
           {children}
         </QualificationModalProvider>
-        {/* Both trackers sit together for readability, but they mount
+        {/* The trackers sit together for readability, but they mount
             differently: <Analytics /> is the first-party cookieless
-            pageview tracker and renders here, while <ApolloTracker />
+            pageview tracker and renders here, <ApolloTracker />
             self-hoists into <head> (beforeInteractive) regardless of
-            where it sits in this tree. */}
+            where it sits in this tree, and <HubSpotTracker /> (#100)
+            loads HubSpot's tracking code after hydration. */}
         <Analytics />
         <ApolloTracker />
+        <HubSpotTracker />
       </body>
     </html>
   );
