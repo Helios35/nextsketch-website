@@ -27,19 +27,19 @@ type Status = "idle" | "submitting" | "success" | "failure";
  *
  * **One capture path, not a second one.** It submits through the
  * modal's seam (`submitQualification` → `POST /api/qualify`), so the
- * entry is re-validated server-side, written to the Sheet that gates
- * success and alerted to Nate (Rule 2.4) under its own `[Waitlist]`
- * label (`kind: "waitlist"`). No Asana task and no auto-reply (owner
- * direction, 2026-10-15). It carries the same anti-bot guards (Rule
- * 2.8): the shared honeypot, and the minimum-time check measured from
- * when the band mounted. Its failure fallback (Rule 2.7) is its own
+ * entry is re-validated server-side and submitted to HubSpot's "Website
+ * Waitlist" form (`kind: "waitlist"`, Lead form `website_waitlist`,
+ * #101), which decides success and alerts Nate (Rule 2.4). No email to
+ * the visitor (owner direction, 2026-10-15). It carries the same
+ * anti-bot guards (Rule 2.8): the shared honeypot, and the minimum-time
+ * check measured from when the band mounted. Its failure fallback (Rule 2.7) is its own
  * copy (owner, 2026-10-15) over the modal's mechanics: the visitor's
  * entry preserved on screen, and the escape hatch with the entry in the
  * body under the band's own subject. The field, the honeypot, the
  * summary and the mailto builder are the modal's exports, not copies.
  *
  * **No success is shown for an entry that was not stored**: `ok` is the
- * server's verdict, which is true only once the Sheet row is written.
+ * server's verdict, which is true only once HubSpot accepted the entry.
  *
  * **No JS:** the form's action is the escape-hatch mailto, so a submit
  * still reaches a person (Business Rules E3) rather than putting the
@@ -159,8 +159,8 @@ export function WaitlistBand() {
               method="post"
               encType="text/plain"
               onSubmit={handleSubmit}
-              // Not sent to HubSpot (#100: no HubSpot form for it yet);
-              // its tracking code's form collection must not capture it.
+              // HubSpot gets this entry from the server (#101); its
+              // tracking code's form collection must not capture it twice.
               data-hs-do-not-collect="true"
               className="flex flex-col gap-3 sm:flex-row sm:items-end"
             >

@@ -182,9 +182,11 @@ export const SERVICES = [
  * the way the off-ramp's "Stay in Touch" was until it retired (#65): it asks for interest in a
  * product that does not exist yet, so a conversion CTA would promise
  * the wrong thing. The capture runs through the modal's seam and guards
- * (Rules 2.4, 2.8) and carries its own signal label, `[Waitlist]`; it
- * reaches the Sheet and Nate's alert, with no Asana task and no
- * auto-reply (the on-page confirmation is the whole acknowledgement).
+ * (Rules 2.4, 2.8) to HubSpot's "Website Waitlist" form under its own
+ * Lead form value, `website_waitlist` (#101), with no email to the
+ * visitor (the on-page confirmation is the whole acknowledgement; the
+ * success line's "when it's ready" is a later promise, not an email
+ * now).
  *
  * **`failure` is the band's own Rule 2.7 fallback** (owner copy,
  * 2026-10-15), not the modal's: the modal's speaks of "your answers",

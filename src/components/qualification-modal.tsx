@@ -248,8 +248,9 @@ interface QualificationModalProps {
  * D10), name, work email and company, all required, and an optional note.
  * "Book a 20-minute call" saves the lead first (#65's save-first rule),
  * then the success screen says we'll email to set a time (calls are
- * booked by email until the calendar sprint, #84). One
- * person is one lead (#83): the server keeps one Sheet row per email.
+ * booked by email until the calendar sprint, #84; HubSpot sends that
+ * email since #101). One person is one lead (#83): HubSpot keeps one
+ * contact per email.
  *
  * Mounted fresh on every open (E2: no cooldown, always fresh) on a
  * native <dialog> via showModal() — focus trap, Esc-to-close, and
