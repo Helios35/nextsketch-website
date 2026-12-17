@@ -76,6 +76,24 @@ const botGuards = {
 };
 
 /**
+ * The page the form was sent from (decision-log #100): its address and
+ * its title, which HubSpot records as where the lead came from. The
+ * browser adds it at the submit seam (`submitQualification`); the
+ * visitor never sees it, and neither the Sheet nor Asana reads it.
+ * **Lenient on purpose:** a missing or malformed value is dropped
+ * (`catch`), never a reason to refuse a lead.
+ */
+const pageContext = {
+  page: z
+    .object({
+      url: z.string().max(2048),
+      title: z.string().max(512),
+    })
+    .optional()
+    .catch(undefined),
+};
+
+/**
  * The call form (#82): which step, name, work email and company, all
  * required, and an optional note about what the team does by hand.
  */
@@ -87,6 +105,7 @@ export const callPayloadSchema = z.object({
   company: z.string().trim().min(1).max(100),
   details: z.string().trim().min(1).max(1000).optional(),
   ...botGuards,
+  ...pageContext,
 });
 
 /**
@@ -98,6 +117,7 @@ export const waitlistPayloadSchema = z.object({
   kind: z.literal("waitlist"),
   email: z.email(),
   ...botGuards,
+  ...pageContext,
 });
 
 /**
@@ -125,6 +145,7 @@ export const guidePayloadSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.email(),
   ...botGuards,
+  ...pageContext,
 });
 
 /**

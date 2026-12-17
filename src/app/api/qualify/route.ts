@@ -1,6 +1,7 @@
 import { after } from "next/server";
 
 import { deliverLead } from "@/lib/lead-delivery";
+import { hubSpotContextOf, sendLeadToHubSpot } from "@/lib/lead-hubspot";
 import { notifyLead } from "@/lib/lead-notify";
 import { leadPayloadSchema } from "@/lib/schema";
 
@@ -19,6 +20,10 @@ import { leadPayloadSchema } from "@/lib/schema";
  * empty honeypot and `_t >= 3000`, so honeypot and sub-3s submissions
  * are rejected here even on a direct POST that bypasses the client
  * (Business Rules 2.8 — exactly what the schema's own comment promises).
+ *
+ * HubSpot (#100): a valid call request or guide sign-up is also sent to
+ * its HubSpot form, best-effort, after the response, whatever the Sheet
+ * says (`src/lib/lead-hubspot.ts`). Still no other server surface.
  *
  * One person, one lead (#83): a call request or guide sign-up from an
  * email already in the Sheet updates that person's row, and the
@@ -52,6 +57,14 @@ export async function POST(request: Request): Promise<Response> {
   const payload = parsed.data;
   // The guide email links to the guide on the host the visitor is on.
   const origin = new URL(request.url).origin;
+
+  // HubSpot (decision-log #100): a call request or a guide sign-up also
+  // goes to its HubSpot form, started now so it runs beside the Sheet
+  // write, and handed to `after()` so the response never waits on it.
+  // Best-effort and independent of the Sheet's verdict: it never
+  // rejects, a failure is only logged, and nothing about the visitor's
+  // result changes.
+  after(sendLeadToHubSpot(payload, hubSpotContextOf(request, payload.page)));
 
   try {
     const delivery = await deliverLead(payload);

@@ -20,6 +20,11 @@ export interface QualifyResult {
  * catch runs the same fallback. The endpoint only reports `ok: true`
  * once a lead is durably handed off, so there is no fake success.
  * The lead ID the email-first form's step 2 needed retired with #82.
+ *
+ * **Every entry carries the page it was sent from** (decision-log #100):
+ * the address and the title the visitor is on, which the server hands
+ * to HubSpot as where the lead came from. Added here, at the one seam
+ * every form submits through, so no form has to remember it.
  */
 export async function submitQualification(
   payload: LeadPayload,
@@ -27,7 +32,10 @@ export async function submitQualification(
   const response = await fetch("/api/qualify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      page: { url: window.location.href, title: document.title },
+    }),
   });
   if (!response.ok) {
     return { ok: false };

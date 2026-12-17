@@ -428,7 +428,13 @@ export function QualificationModal({
               {/* Only when a step's button opened the form (#98). */}
               {initialStep !== undefined && ` ${MODAL_CALL.bodyStepPicked}`}
             </p>
-            <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+            <form
+              onSubmit={handleSubmit}
+              // HubSpot gets this request from the server (#100); its
+              // tracking code's form collection must not capture it twice.
+              data-hs-do-not-collect="true"
+              className="mt-8 space-y-6"
+            >
               <fieldset aria-describedby={stepError ? stepErrorId : undefined}>
                 <legend className={CAPTION_CLASS}>{MODAL_CALL.stepQuestion}</legend>
                 <div className="mt-2.5 space-y-3">
