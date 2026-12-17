@@ -74,17 +74,16 @@ function isOffPage(pathname: string): boolean {
  * **One capture path, not a second one.** It submits through the
  * modal's seam (`submitQualification` → `POST /api/qualify`) as `kind:
  * "guide"` naming its guide (#93), so the lead is re-validated
- * server-side, written to the Sheet that gates success, tasked in Asana
- * and alerted to Nate under `[Guide lead]`, and that guide's email goes
- * out in place of the auto-reply. Same anti-bot guards (Rule 2.8): the
- * modal's honeypot, and the minimum time measured from when the card
- * first appeared. The submit and the form are shared with the Guides
+ * server-side and submitted to HubSpot's guide form, which decides
+ * success; HubSpot sends the guide email and the alert (#101). Same
+ * anti-bot guards (Rule 2.8): the modal's honeypot, and the minimum
+ * time measured from when the card first appeared. The submit and the form are shared with the Guides
  * page and the guide pages (`useGuideSignup`, `GuideSignupForm` at its
  * `guide` tone, #93).
  *
  * **The download only follows a save.** `ok` is the server's verdict,
- * true only once the Sheet row is written; then the PDF downloads and
- * the thank-you shows. Anything else keeps what they typed and shows
+ * true only once HubSpot accepted the sign-up; then the PDF downloads
+ * and the thank-you shows. Anything else keeps what they typed and shows
  * the failure line with the escape hatch (Rule 2.7), nothing downloaded.
  *
  * **Indigo.** The card and the strip are the site's `chart-2` indigo,

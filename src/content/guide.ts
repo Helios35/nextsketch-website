@@ -15,8 +15,9 @@
  * time (`guideOfferBody`), which for The Small Business Guide to AI is
  * Part B's line exactly. The failure line is split around the address
  * only so the address can be the escape-hatch link; rendered, it reads
- * exactly as Part B wrote it. The guide email's copy lives with the
- * other emails in `email.ts`.
+ * exactly as Part B wrote it. The guide email itself is HubSpot's
+ * since decision-log #101 (its "Website guide follow-up" email, which
+ * takes the guide's name and link from the sign-up).
  *
  * No dependencies on purpose: `next.config.ts` imports the asset paths
  * from here for the PDF's download name, so this file stays a leaf.
@@ -74,12 +75,6 @@ export type Guide = {
    * Content-Disposition, `next.config.ts`).
    */
   readonly downloadName: string;
-  /**
-   * The guide email's pointer into this guide (#93): the line after the
-   * link, saying where to start. The rest of the email is the same for
-   * every guide (`LEAD_GUIDE_EMAIL`, `email.ts`).
-   */
-  readonly emailPointer: string;
 };
 
 /**
@@ -88,8 +83,6 @@ export type Guide = {
  * to 512px, nothing else changed (call O10: no newer files arrived for
  * V4). Its title, line and bullets are the V4 Guides board's, word for
  * word; `topic` is builder DRAFT (the board's tiles say only "Topic").
- * Its email pointer is the guide email's owner copy (#76, Part B),
- * moved here from `email.ts` unchanged.
  */
 const SMALL_BUSINESS_GUIDE = {
   slug: "small-business-guide-to-ai",
@@ -107,8 +100,6 @@ const SMALL_BUSINESS_GUIDE = {
   pdf: "/guides/small-business-guide-to-ai.pdf",
   cover: "/guides/small-business-guide-to-ai-cover.png",
   downloadName: "The Small Business Guide to AI.pdf",
-  emailPointer:
-    'Start with the "map one job this week" checklist near the end. It shows you where your first agent should go.',
 } as const satisfies Guide;
 
 /**
@@ -118,9 +109,8 @@ const SMALL_BUSINESS_GUIDE = {
  * cut from the PDF's own first page and set on black at 1024px, framed
  * like the Growing Your AI cover Nate supplied. The title, the line (the
  * PDF cover's), the page count, the read time and the bullets (its
- * "Inside this guide") are the guide's own words; `topic` and
- * `emailPointer` are builder DRAFT (the pointer is drawn from the
- * guide's "Try this" page, "Six questions before your first agent").
+ * "Inside this guide") are the guide's own words; `topic` is builder
+ * DRAFT.
  */
 const KEEPING_AI_IN_CHECK_GUIDE = {
   slug: "small-business-guide-to-keeping-ai-in-check",
@@ -138,9 +128,6 @@ const KEEPING_AI_IN_CHECK_GUIDE = {
   pdf: "/guides/small-business-guide-to-keeping-ai-in-check.pdf",
   cover: "/guides/small-business-guide-to-keeping-ai-in-check-cover.png",
   downloadName: "The Small Business Guide to Keeping AI in Check.pdf",
-  /** DRAFT. */
-  emailPointer:
-    "Start with the six questions near the end. Answer them with whoever does the job today, before your first agent goes in.",
 } as const satisfies Guide;
 
 /**
@@ -149,8 +136,7 @@ const KEEPING_AI_IN_CHECK_GUIDE = {
  * byte-identical as delivered (the cover is 1024px, book on black). The
  * title, the line (the PDF cover's), the page count, the read time and
  * the bullets (its "Inside this guide") are the guide's own words;
- * `topic` and `emailPointer` are builder DRAFT (the pointer is drawn
- * from its "Try this" page, "Grade the AI you have now").
+ * `topic` is builder DRAFT.
  */
 const GROWING_YOUR_AI_GUIDE = {
   slug: "small-business-guide-to-growing-your-ai",
@@ -168,9 +154,6 @@ const GROWING_YOUR_AI_GUIDE = {
   pdf: "/guides/small-business-guide-to-growing-your-ai.pdf",
   cover: "/guides/small-business-guide-to-growing-your-ai-cover.png",
   downloadName: "The Small Business Guide to Growing Your AI.pdf",
-  /** DRAFT. */
-  emailPointer:
-    'Start with "Grade the AI you have now" near the end. It shows how far the AI you already use can go.',
 } as const satisfies Guide;
 
 /**
@@ -213,10 +196,10 @@ export const POPUP_GUIDE: Guide = GUIDES[0];
 /**
  * **The guide a sign-up naming no guide is for: The Small Business Guide
  * to AI.** Every such sign-up predates #93 (a page cached from before
- * it), when the pop-up offered only this guide; so does a plain `guide`
- * in the Sheet's Asked For (#94). It was `POPUP_GUIDE` until #96 pointed
- * the pop-up at the newest guide; this keeps what those old sign-ups
- * meant.
+ * it), when the pop-up offered only this guide. It was `POPUP_GUIDE`
+ * until #96 pointed the pop-up at the newest guide; this keeps what
+ * those old sign-ups meant, and HubSpot gets that guide's name and link
+ * (#101).
  */
 export const UNNAMED_GUIDE: Guide = SMALL_BUSINESS_GUIDE;
 

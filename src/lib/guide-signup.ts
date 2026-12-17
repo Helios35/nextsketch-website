@@ -36,16 +36,15 @@ export function downloadGuide(file: GuideFile): void {
  * **One capture path.** It submits through the modal's seam
  * (`submitQualification` → `POST /api/qualify`) as `kind: "guide"`,
  * naming the guide by its slug (#93, amended: there are three guides),
- * so
- * the lead is re-validated server-side, written to the Sheet that gates
- * success (one person, one lead, #83: a repeat email updates that row
- * and gets no second guide email), tasked and alerted to Nate under
- * `[Guide lead]`, and the guide email goes out. Same anti-bot guards
+ * so the lead is re-validated server-side and submitted to HubSpot's
+ * guide form, which decides success (#101). HubSpot sends the guide
+ * email and Nate's alert, and keeps one contact per email (one person,
+ * one lead, #83). Same anti-bot guards
  * (Rule 2.8): the shared honeypot, and the minimum time measured from
  * `startedAt()` (when the pop-up appeared; when the card mounted).
  *
  * **The download only follows a save.** `ok` is the server's verdict,
- * true only once the Sheet row is written; then the PDF downloads and
+ * true only once HubSpot accepted the sign-up; then the PDF downloads and
  * the status turns `success`. Anything else keeps what they typed and
  * turns `failure`, nothing downloaded (Rule 2.7).
  *

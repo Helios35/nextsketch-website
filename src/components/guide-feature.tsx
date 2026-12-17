@@ -24,10 +24,10 @@ import { guideRoute } from "@/lib/types";
  * **The sign-up is the pop-up's** (`useGuideSignup` and
  * `GuideSignupForm` at the `card` tone): the same capture as `kind:
  * "guide"`, the same anti-bot guards (the minimum time runs from when
- * this card mounted), the download only once the save succeeds, the
- * guide email, and on a failure the typed answers kept with the escape
- * hatch. One person, one lead (#83) is the server's: a repeat email
- * updates that person's row and gets no second guide email.
+ * this card mounted), the download only once HubSpot has accepted the
+ * sign-up, and on a failure the typed answers kept with the escape
+ * hatch. The guide email and one person, one lead (#83) are HubSpot's
+ * since #101: it matches contacts by email.
  *
  * **Asked once.** A visitor who has already given a name and an email on
  * this browser (a guide sign-up anywhere, or a saved call request:

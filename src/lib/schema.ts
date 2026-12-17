@@ -5,18 +5,18 @@ import { guideBySlug } from "@/content/guide";
  * Lead payloads — the de-facto data contract (docs/07-technical-spec.md
  * §Data model). Shared client/server.
  *
- * A payload is a discriminated union on `kind`:
+ * A payload is a discriminated union on `kind`, and each kind goes to
+ * its own HubSpot form, the only lead destination (decision-log #101):
  *   • "call": the call form (decision-log #82, V4): which step,
  *     name, work email and company, all required, and an optional note.
- *     This is the lead: it is saved first, Nate is alerted every time,
- *     and the visitor gets one email the first time they ask for a call
- *     (one person, one lead, #83).
- *   • "waitlist" — the Services waitlist band (decision-log #58): an
- *     email and nothing else. Not a lead; it rides the same seam so it
- *     gets the same durable record, guards and failure fallback.
- *   • "guide" — the free guide card (decision-log #76): a name and an
- *     email for the guide. A lead, recorded and alerted like a call
- *     request, with the guide email in place of the call email.
+ *     This is the lead ("Book a Call").
+ *   • "waitlist" — the Home waitlist band (decision-log #58): an
+ *     email and nothing else. Interest in a product, not a call; it rides
+ *     the same seam so it gets the same guards and failure fallback
+ *     ("Website Waitlist", #101).
+ *   • "guide" — a guide sign-up (decision-log #76, #93, #95): a name and
+ *     an email for the guide ("Keeping AI in Check Guide", whichever
+ *     guide it is).
  *
  * The server re-validating with these schemas (POST /api/qualify) is what
  * keeps the guards un-bypassable by a direct POST: the honeypot (`_hp`)
@@ -26,9 +26,8 @@ import { guideBySlug } from "@/content/guide";
  * **Retired by #82:** the email-first form's two kinds, `quick` (step 1:
  * first and last name, email, the two offerings) and `followup` (step 2:
  * the four qualifier answers on the same lead, #65). The values below
- * that they stored stay exported, because rows in the Sheet still hold
- * their labels and the dormant step 2 copy in `src/content/modal.ts` is
- * typed by them.
+ * that they stored stay exported, because the dormant step 2 copy in
+ * `src/content/modal.ts` is typed by them.
  */
 
 /**
@@ -56,8 +55,9 @@ export const VALIDATION_VALUES = ["validated", "willing", "build_first"] as cons
 /**
  * The call form's answer to "Which step are you looking at?" (#82):
  * one of the three steps or "Not sure yet". Required: "Not sure yet"
- * counts as an answer (sprint decision D10). The Sheet stores the label
- * the visitor saw ("Step 1 · AI Strategy & Setup"), never this value.
+ * counts as an answer (sprint decision D10). HubSpot stores the Book a
+ * Call form's own option for it (`HUBSPOT_STEP_OPTIONS`), whose label
+ * matches the one the visitor saw ("Step 1 · AI Strategy & Setup").
  */
 export const STEP_CHOICES = ["step_1", "step_2", "step_3", "not_sure"] as const;
 
@@ -79,7 +79,7 @@ const botGuards = {
  * The page the form was sent from (decision-log #100): its address and
  * its title, which HubSpot records as where the lead came from. The
  * browser adds it at the submit seam (`submitQualification`); the
- * visitor never sees it, and neither the Sheet nor Asana reads it.
+ * visitor never sees it.
  * **Lenient on purpose:** a missing or malformed value is dropped
  * (`catch`), never a reason to refuse a lead.
  */
@@ -121,19 +121,17 @@ export const waitlistPayloadSchema = z.object({
 });
 
 /**
- * The free guide card (decision-log #76): a name and an email, both
- * required, for "The Small Business Guide to AI", and the same anti-bot
- * guards as every door, timed from when the card appeared. A lead in
- * its own right, recorded and alerted like a call request, under its
- * own label (`[Guide lead]`). Since #83 a sign-up from an email already
- * in the Sheet updates that person's row.
+ * A guide sign-up (decision-log #76): a name and an email, both
+ * required, and the same anti-bot guards as every door, timed from when
+ * the form appeared. A lead in its own right, sent to HubSpot's guide
+ * form with the guide's name and link (#100, #101).
  */
 export const guidePayloadSchema = z.object({
   kind: z.literal("guide"),
   /**
-   * Which guide (#93): a slug in `GUIDES`, so the guide email names and
-   * links the guide asked for, and Nate's alert and the Asana task say
-   * which. Optional so a page cached from before #93 still saves; a
+   * Which guide (#93): a slug in `GUIDES`, so HubSpot gets the name
+   * and link of the guide asked for (`ns_guide_name`, `ns_guide_link`).
+   * Optional so a page cached from before #93 still saves; a
    * sign-up that names none is for The Small Business Guide to AI
    * (`UNNAMED_GUIDE`).
    * An unknown slug fails validation, like any other bad field.
@@ -149,8 +147,7 @@ export const guidePayloadSchema = z.object({
 });
 
 /**
- * Every entry — the contract the endpoint and the delivery seam validate
- * against. Discriminated on `kind` so the right shape is enforced and a
+ * Every entry — the contract the endpoint validates against. Discriminated on `kind` so the right shape is enforced and a
  * direct POST can't smuggle one kind's fields past another's guards.
  */
 export const leadPayloadSchema = z.discriminatedUnion("kind", [
@@ -163,5 +160,3 @@ export type CallPayload = z.infer<typeof callPayloadSchema>;
 export type WaitlistPayload = z.infer<typeof waitlistPayloadSchema>;
 export type GuidePayload = z.infer<typeof guidePayloadSchema>;
 export type LeadPayload = z.infer<typeof leadPayloadSchema>;
-/** The kinds that are one person's lead, kept to one Sheet row each (#83). */
-export type PersonPayload = CallPayload | GuidePayload;

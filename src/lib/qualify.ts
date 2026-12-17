@@ -15,10 +15,10 @@ export interface QualifyResult {
  * 2.7 preserve-and-fallback on anything but `ok: true`.
  *
  * A non-2xx response resolves `{ ok: false }` (the server's honest
- * verdict — validation, an unwired/unreachable destination, or a
- * provider failure); a genuine network error throws and the caller's
- * catch runs the same fallback. The endpoint only reports `ok: true`
- * once a lead is durably handed off, so there is no fake success.
+ * verdict — validation, or HubSpot refusing, failing or not answering in
+ * time); a genuine network error throws and the caller's catch runs the
+ * same fallback. The endpoint only reports `ok: true` once HubSpot has
+ * accepted the entry (decision-log #101), so there is no fake success.
  * The lead ID the email-first form's step 2 needed retired with #82.
  *
  * **Every entry carries the page it was sent from** (decision-log #100):

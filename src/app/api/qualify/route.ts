@@ -1,40 +1,30 @@
-import { after } from "next/server";
-
-import { deliverLead } from "@/lib/lead-delivery";
 import { hubSpotContextOf, sendLeadToHubSpot } from "@/lib/lead-hubspot";
-import { notifyLead } from "@/lib/lead-notify";
 import { leadPayloadSchema } from "@/lib/schema";
 
 /**
  * POST /api/qualify — the site's only server-side surface
- * (docs/07-technical-spec.md §API; no database, no auth — owner
- * decision). Receives a call request from the call form (decision-log
- * #82: which step, name, work email, company, an optional note), a
- * waitlist email from the Services band (#58) or a name and email from
- * the free guide card (#76), re-validates it with the shared
- * `leadPayloadSchema`, and hands it to the durable delivery seam. Still
- * the only server-side surface (#8).
+ * (docs/07-technical-spec.md §API; no database, no auth, no backend
+ * beyond this route: decision-log #8). Receives a call request from the
+ * call form (#82: which step, name, work email, company, an optional
+ * note), a waitlist email from the Home band (#58) or a name and email
+ * from a guide sign-up (#76, #93, #95), re-validates it with the shared
+ * `leadPayloadSchema`, and submits it to its HubSpot form.
  *
  * Server-side re-validation is the security boundary: the discriminated
  * union enforces the right shape per `kind`, and every kind requires an
  * empty honeypot and `_t >= 3000`, so honeypot and sub-3s submissions
  * are rejected here even on a direct POST that bypasses the client
  * (Business Rules 2.8 — exactly what the schema's own comment promises).
+ * A rejected entry never reaches HubSpot.
  *
- * HubSpot (#100): a valid call request or guide sign-up is also sent to
- * its HubSpot form, best-effort, after the response, whatever the Sheet
- * says (`src/lib/lead-hubspot.ts`). Still no other server surface.
- *
- * One person, one lead (#83): a call request or guide sign-up from an
- * email already in the Sheet updates that person's row, and the
- * delivery seam reports what they had asked for before, so the visitor
- * gets each email once while Nate is alerted every time.
- *
- * Reports `{ ok }` honestly: success only once `deliverLead` durably
- * records the lead in the Google Sheet (Unit 02 wired the Sheet +
- * Asana destinations). If the durable record is unreachable — or not
- * yet configured, it resolves not-ok, the form runs its Rule 2.7
- * preserve-and-fallback, and no fake success is ever shown.
+ * **HubSpot is the only destination and alone decides success**
+ * (decision-log #101, superseding the Sheet as the record, #7 and #8).
+ * The response waits for HubSpot's answer (bounded, `lead-hubspot.ts`)
+ * and reports `{ ok }` honestly: `ok: true` only once HubSpot accepted
+ * the submission. A refusal, an error or a timeout answers 503, the
+ * form runs its Rule 2.7 preserve-and-fallback, and no fake success is
+ * ever shown. The site writes no Sheet row, makes no Asana task and
+ * sends no email: every follow-up is HubSpot's (#101).
  */
 export async function POST(request: Request): Promise<Response> {
   let body: unknown;
@@ -55,37 +45,28 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const payload = parsed.data;
-  // The guide email links to the guide on the host the visitor is on.
-  const origin = new URL(request.url).origin;
-
-  // HubSpot (decision-log #100): a call request or a guide sign-up also
-  // goes to its HubSpot form, started now so it runs beside the Sheet
-  // write, and handed to `after()` so the response never waits on it.
-  // Best-effort and independent of the Sheet's verdict: it never
-  // rejects, a failure is only logged, and nothing about the visitor's
-  // result changes.
-  after(sendLeadToHubSpot(payload, hubSpotContextOf(request, payload.page)));
 
   try {
-    const delivery = await deliverLead(payload);
-    if (delivery !== null) {
-      // Notify only once the lead is durably recorded (Unit 03): the
-      // visitor's email and Nate's alert run via `after()`, after the
-      // response is sent. Best-effort by construction: an email
-      // failure can never block or reverse a capture that already
-      // succeeded; we never acknowledge a lead that wasn't stored.
-      after(() => notifyLead(payload, delivery, origin));
-    }
-    // No fake success: ok:true only once the lead is durably recorded.
-    // 503 when it isn't (destination unreachable or not yet
-    // configured) so the client treats it as not-ok (Rule 2.7).
-    return delivery !== null
+    // HubSpot's answer is the visitor's answer (#101). It never
+    // rejects: a refusal, failure or timeout resolves false, already
+    // logged without the lead's values.
+    const accepted = await sendLeadToHubSpot(
+      payload,
+      hubSpotContextOf(request, payload.page),
+    );
+    // No fake success: 503 when HubSpot did not accept the entry, so
+    // the client treats it as not-ok (Rule 2.7).
+    return accepted
       ? Response.json({ ok: true })
       : Response.json({ ok: false }, { status: 503 });
   } catch (error) {
     // Structured failure, no stack trace to the client; logged for
-    // Vercel (docs/07-technical-spec.md §Error handling).
-    console.error("qualify: lead delivery failed", error);
+    // Vercel by name and message only, never the lead's values
+    // (docs/07-technical-spec.md §Error handling).
+    console.error(
+      "qualify: lead submission failed",
+      error instanceof Error ? `${error.name}: ${error.message}` : "unknown error",
+    );
     return Response.json({ ok: false }, { status: 500 });
   }
 }
